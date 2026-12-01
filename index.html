@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tabata A Transcista — Agendamento &amp; Catálogo</title>
-  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
     :root {
       --bg-black: #070709;
@@ -374,7 +373,7 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .section-header h2 {
@@ -384,6 +383,32 @@
     .sync-badge {
       color: var(--muted);
       font-size: 0.84rem;
+    }
+
+    .abas-genero {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .genero-btn {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--border-gold);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .genero-btn.active,
+    .genero-btn:hover {
+      background: var(--gold-grad);
+      color: #09080b;
+      border-color: transparent;
     }
 
     .catalogo-grid {
@@ -437,6 +462,12 @@
     .card-modelo h3 {
       font-size: 1.06rem;
       color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .tempo-modelo {
+      font-size: 0.78rem;
+      color: var(--muted);
       margin-bottom: 8px;
     }
 
@@ -455,96 +486,6 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 8px;
-    }
-
-    .provador-panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 30px;
-    }
-
-    .provador-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    .provador-palco {
-      position: relative;
-      width: 100%;
-      max-width: 360px;
-      aspect-ratio: 3 / 4;
-      margin: 0 auto;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #09080b;
-      border: 1px solid var(--border-gold);
-    }
-
-    .provador-palco img.foto-cliente {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .provador-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 18px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      gap: 8px;
-    }
-
-    .camada-tranca-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      transition: opacity 0.15s ease;
-    }
-
-    .camada-tranca-overlay svg {
-      width: var(--tranca-escala, 100%);
-      height: auto;
-      transform: translate(var(--tranca-x, 0%), var(--tranca-y, 8%));
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
-    }
-
-    .provador-acoes-auto {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .auto-status {
-      font-size: 0.82rem;
-      color: var(--gold-bright);
-    }
-
-    .controle-range {
-      width: 100%;
-      accent-color: var(--gold-bright);
-      cursor: pointer;
-    }
-
-    .provador-nota {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 8px;
     }
 
     .agenda-layout {
@@ -687,6 +628,59 @@
       color: #fecaca;
     }
 
+    .qr-pagamento-box {
+      margin-top: 16px;
+      background: #0d0c11;
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
+      text-align: center;
+    }
+
+    .qr-pagamento-box.show {
+      display: block;
+    }
+
+    .timer-pix {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .qr-visual {
+      width: 170px;
+      height: 170px;
+      margin: 12px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      color: #09080b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    .pix-copia-cola {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+      text-align: center;
+    }
+
     .recibo-box {
       margin-top: 16px;
       background: #0b0a0e;
@@ -741,7 +735,6 @@
 
     @media (max-width: 900px) {
       .hero-grid,
-      .provador-grid,
       .agenda-layout {
         grid-template-columns: 1fr;
         gap: 12px;
@@ -875,38 +868,17 @@
 
       .card-modelo h3 {
         font-size: 0.92rem;
+        margin-bottom: 4px;
+      }
+
+      .tempo-modelo {
+        font-size: 0.72rem;
         margin-bottom: 6px;
       }
 
       .tag-preco {
         font-size: 0.7rem;
         padding: 2px 6px;
-      }
-
-      .provador-panel {
-        padding: 14px;
-        border-radius: 16px;
-        margin-bottom: 18px;
-      }
-
-      .provador-palco {
-        max-width: 250px;
-        aspect-ratio: 4 / 5;
-        border-radius: 12px;
-      }
-
-      .provador-panel .field {
-        margin-bottom: 9px;
-      }
-
-      .provador-panel .field label {
-        font-size: 0.78rem;
-      }
-
-      .provador-panel .field input,
-      .provador-panel .field select {
-        padding: 8px 10px;
-        font-size: 0.86rem;
       }
 
       .form-grid,
@@ -997,82 +969,16 @@
         <span id="info-sync-catalogo" class="sync-badge">Atualização automática ativa...</span>
       </div>
 
-      <div class="catalogo-grid" id="grid-catalogo"></div>
-
-      <div class="provador-panel">
-        <div class="section-header">
-          <h2 class="texto-ouro-glitter">Provador de Esboço de Tranças</h2>
-          <span class="sync-badge">Localiza o rosto/cabeça na foto e aplica o esboço do modelo</span>
-        </div>
-
-        <div class="provador-grid">
-          <div class="provador-palco" id="palco-provador">
-            <div class="provador-placeholder" id="placeholder-provador">
-              <strong style="color:var(--gold-bright);">Nenhuma foto enviada ainda</strong>
-              <span>Escolha uma foto de frente da cliente ao lado para testar o esboço do cabelo.</span>
-            </div>
-            <img id="img-provador-cliente" class="foto-cliente" alt="Foto da cliente" style="display:none;" />
-            <div class="camada-tranca-overlay" id="camada-tranca-overlay" style="display:none;">
-              <svg id="svg-tranca-sobreposta" viewBox="0 0 300 380" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
-            </div>
-          </div>
-
-          <div>
-            <div class="field">
-              <label for="inp-foto-cliente">1. Foto de Frente (Celular ou PC)</label>
-              <input type="file" id="inp-foto-cliente" accept="image/*" onchange="carregarFotoProvador(event)" />
-            </div>
-
-            <div class="provador-acoes-auto">
-              <button type="button" class="btn btn-ouro-glitter" onclick="detectarRostoEAplicarEsboco()">
-                Detectar Rosto e Aplicar Esboço
-              </button>
-              <span id="status-auto-provador" class="auto-status">Aguardando foto</span>
-            </div>
-
-            <div class="form-grid">
-              <div class="field">
-                <label for="sel-estilo-provador">2. Modelo de Trança Testado</label>
-                <select id="sel-estilo-provador" onchange="atualizarProvador()">
-                  <option value="box-braids">Box Braids / Knotless</option>
-                  <option value="nago">Nagô / Boxeadora</option>
-                  <option value="gypsy">Gypsy / Boho (ondulada)</option>
-                  <option value="twists">Twists / Fulani</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="sel-cor-provador">3. Tom do Cabelo</label>
-                <select id="sel-cor-provador" onchange="atualizarProvador()">
-                  <option value="#141118">Preto (#1)</option>
-                  <option value="#3b2314">Castanho Escuro</option>
-                  <option value="#6e3f1d">Castanho Mel / Chocolate</option>
-                  <option value="#a86428">Ruivo / Cobre</option>
-                  <option value="#d4af37">Dourado / Loiro</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="rng-escala-provador">Tamanho / Largura: <span id="lbl-escala-provador">100%</span></label>
-              <input type="range" id="rng-escala-provador" class="controle-range" min="65" max="145" value="100" oninput="atualizarProvador()" />
-            </div>
-
-            <div class="field">
-              <label for="rng-pos-provador">Altura na Cabeça: <span id="lbl-pos-provador">8%</span></label>
-              <input type="range" id="rng-pos-provador" class="controle-range" min="-15" max="35" value="8" oninput="atualizarProvador()" />
-            </div>
-
-            <div class="field">
-              <label for="rng-opacidade-provador">Transparência do Esboço: <span id="lbl-opacidade-provador">82%</span></label>
-              <input type="range" id="rng-opacidade-provador" class="controle-range" min="30" max="100" value="82" oninput="atualizarProvador()" />
-            </div>
-
-            <p class="provador-nota">
-              * Usa detecção facial no navegador para posicionar o esboço do modelo escolhido sobre a cabeça/rosto e permite ajuste fino manual se necessário.
-            </p>
-          </div>
-        </div>
+      <div class="abas-genero" role="tablist" aria-label="Categorias de modelos">
+        <button type="button" class="genero-btn active" data-genero="feminino" onclick="selecionarGeneroCatalogo('feminino')">
+          Modelos Femininos
+        </button>
+        <button type="button" class="genero-btn" data-genero="masculino" onclick="selecionarGeneroCatalogo('masculino')">
+          Modelos Masculinos
+        </button>
       </div>
+
+      <div class="catalogo-grid" id="grid-catalogo"></div>
     </section>
 
     <section id="tab-agendar" class="section">
@@ -1159,7 +1065,7 @@
           </div>
 
           <div class="acoes-conclusao">
-            <button class="btn btn-ouro-glitter" onclick="confirmarNoSite()">
+            <button class="btn btn-ouro-glitter" onclick="abrirGeradorQrCodePix()">
               Pagar Sinal 50% e Confirmar no Site
             </button>
             <button class="btn btn-outline-gold" onclick="finalizarNoWhatsApp()">
@@ -1168,6 +1074,17 @@
           </div>
 
           <div id="status-agendamento" class="status-msg"></div>
+
+          <div id="qr-pagamento-box" class="qr-pagamento-box">
+            <h3 class="texto-ouro-glitter">QR Code Pix — Sinal de 50%</h3>
+            <div id="timer-pix" class="timer-pix">Tempo restante: 10:00</div>
+            <p id="qr-detalhe-valor" style="font-size:0.9rem;color:var(--muted);margin-top:6px;"></p>
+            <div id="qr-visual" class="qr-visual">
+              Gerando QR Code...
+            </div>
+            <input id="pix-copia-cola" class="pix-copia-cola" type="text" readonly value="" />
+            <p id="status-pix-polling" style="font-size:0.8rem;color:var(--muted);margin-top:8px;"></p>
+          </div>
 
           <div id="recibo-box" class="recibo-box">
             <h3 class="texto-ouro-glitter" style="margin-bottom:8px;">Recibo de Agendamento</h3>
@@ -1191,17 +1108,57 @@
   <script>
     const SB_URL = "https://fhgaezrrhddiydtqqoar.supabase.co";
     const SB_KEY = "sb_publishable_pvG6ItIdzc6uY3ZZ3z1hNA_eGECB_Ku";
+    const PIX_FUNCTION_URL = `${SB_URL}/functions/v1/pagamento-pix`;
     const WHATSAPP_TABATA = "5513996221534";
     const EMAIL_NOTIFICACAO_TABATA = "tabataaretha91@gmail.com";
     const DIAS_ANTECEDENCIA_MIN = 2;
+    const TEMPO_EXPIRACAO_PIX_SEG = 10 * 60;
 
     document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
 
     const SERVICOS_PADRAO = [
-      { nome: "Nagô", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 80, precoMedio: 110, precoLongo: 140 },
-      { nome: "Box Braids", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 200, precoMedio: 260, precoLongo: 340 },
-      { nome: "Gypsy / Boho", curtoMin: 210, medioMin: 280, longoMin: 360, precoCurto: 240, precoMedio: 310, precoLongo: 400 },
-      { nome: "Twists", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 160, precoMedio: 220, precoLongo: 280 }
+      // Femininos
+      { genero: "feminino", nome: "Boxeadora", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 90, precoMedio: 110, precoLongo: 140 },
+      { genero: "feminino", nome: "Tiara", curtoMin: 75, medioMin: 95, longoMin: 120, precoCurto: 60, precoMedio: 80, precoLongo: 100 },
+      { genero: "feminino", nome: "Nagô", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 80, precoMedio: 110, precoLongo: 140 },
+      { genero: "feminino", nome: "Twister", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 160, precoMedio: 220, precoLongo: 280 },
+      { genero: "feminino", nome: "Ghana Braids", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 160, precoMedio: 200, precoLongo: 250 },
+      { genero: "feminino", nome: "Stich", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 150, precoMedio: 190, precoLongo: 240 },
+      { genero: "feminino", nome: "Boho Braids", curtoMin: 210, medioMin: 280, longoMin: 360, precoCurto: 240, precoMedio: 310, precoLongo: 400 },
+      { genero: "feminino", nome: "French Curl", curtoMin: 180, medioMin: 240, longoMin: 320, precoCurto: 220, precoMedio: 290, precoLongo: 370 },
+      { genero: "feminino", nome: "Fulani Braids", curtoMin: 180, medioMin: 240, longoMin: 320, precoCurto: 260, precoMedio: 340, precoLongo: 420 },
+      { genero: "feminino", nome: "Gipsy Braids", curtoMin: 210, medioMin: 280, longoMin: 360, precoCurto: 240, precoMedio: 310, precoLongo: 400 },
+      { genero: "feminino", nome: "Box Braids", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 200, precoMedio: 260, precoLongo: 340 },
+      { genero: "feminino", nome: "Topo", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 110, precoMedio: 140, precoLongo: 170 },
+      { genero: "feminino", nome: "Lateral", curtoMin: 75, medioMin: 100, longoMin: 125, precoCurto: 90, precoMedio: 120, precoLongo: 150 },
+      { genero: "feminino", nome: "Topo Todo", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 140, precoMedio: 180, precoLongo: 220 },
+      { genero: "feminino", nome: "Knotless Braids", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 220, precoMedio: 290, precoLongo: 380 },
+      { genero: "feminino", nome: "Goddess Braids", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 240, precoMedio: 320, precoLongo: 420 },
+      { genero: "feminino", nome: "Triangle Braids", curtoMin: 180, medioMin: 240, longoMin: 320, precoCurto: 210, precoMedio: 280, precoLongo: 360 },
+      { genero: "feminino", nome: "Faux Locks", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 220, precoMedio: 290, precoLongo: 370 },
+      { genero: "feminino", nome: "Lemonade", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 150, precoMedio: 190, precoLongo: 240 },
+      { genero: "feminino", nome: "Entrelace", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 160, precoMedio: 200, precoLongo: 250 },
+      { genero: "feminino", nome: "Crochet Braids", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 150, precoMedio: 190, precoLongo: 240 },
+
+      // Masculinos
+      { genero: "masculino", nome: "Boxeadora", curtoMin: 80, medioMin: 105, longoMin: 130, precoCurto: 85, precoMedio: 110, precoLongo: 135 },
+      { genero: "masculino", nome: "Tiara", curtoMin: 65, medioMin: 85, longoMin: 110, precoCurto: 60, precoMedio: 80, precoLongo: 100 },
+      { genero: "masculino", nome: "Nagô", curtoMin: 75, medioMin: 100, longoMin: 125, precoCurto: 80, precoMedio: 100, precoLongo: 130 },
+      { genero: "masculino", nome: "Twister", curtoMin: 120, medioMin: 160, longoMin: 210, precoCurto: 140, precoMedio: 180, precoLongo: 230 },
+      { genero: "masculino", nome: "Ghana Braids", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 150, precoMedio: 190, precoLongo: 230 },
+      { genero: "masculino", nome: "Stich", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 140, precoMedio: 180, precoLongo: 220 },
+      { genero: "masculino", nome: "Fulani Braids", curtoMin: 150, medioMin: 200, longoMin: 260, precoCurto: 220, precoMedio: 280, precoLongo: 350 },
+      { genero: "masculino", nome: "Gipsy Braids", curtoMin: 165, medioMin: 220, longoMin: 280, precoCurto: 210, precoMedio: 270, precoLongo: 340 },
+      { genero: "masculino", nome: "Box Braids", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 180, precoMedio: 240, precoLongo: 300 },
+      { genero: "masculino", nome: "Topo", curtoMin: 80, medioMin: 105, longoMin: 130, precoCurto: 100, precoMedio: 130, precoLongo: 160 },
+      { genero: "masculino", nome: "Topo Todo", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 130, precoMedio: 165, precoLongo: 200 },
+      { genero: "masculino", nome: "Knotless Braids", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 200, precoMedio: 260, precoLongo: 330 },
+      { genero: "masculino", nome: "Goddess Braids", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 220, precoMedio: 290, precoLongo: 360 },
+      { genero: "masculino", nome: "Triangle Braids", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 190, precoMedio: 250, precoLongo: 320 },
+      { genero: "masculino", nome: "Faux Locks", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 200, precoMedio: 260, precoLongo: 330 },
+      { genero: "masculino", nome: "Lemonade", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 140, precoMedio: 175, precoLongo: 215 },
+      { genero: "masculino", nome: "Entrelace", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 150, precoMedio: 190, precoLongo: 230 },
+      { genero: "masculino", nome: "Crochet Braids", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 140, precoMedio: 175, precoLongo: 215 }
     ];
 
     let estadoSite = {
@@ -1211,9 +1168,12 @@
       dadosConsolidados: null
     };
 
+    let generoCatalogoAtivo = "feminino";
     let horarioSelecionado = "";
     let ultimoReciboTexto = "";
-    let modelosFaceProntos = false;
+    let intervaloPixTimer = null;
+    let intervaloPollingPix = null;
+    let pagamentoJaConfirmado = false;
 
     function obterDataMinimaIso() {
       const dt = new Date();
@@ -1279,122 +1239,6 @@
       setTimeout(() => { wrap.innerHTML = ""; }, 2500);
     }
 
-    async function garantirDetectorFacial() {
-      if (modelosFaceProntos) return true;
-      if (!window.faceapi || !window.faceapi.nets || !window.faceapi.nets.tinyFaceDetector) {
-        return false;
-      }
-      try {
-        const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
-        await window.faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-        modelosFaceProntos = true;
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function carregarFotoProvador(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = document.getElementById("img-provador-cliente");
-        const ph = document.getElementById("placeholder-provador");
-        img.onload = function () {
-          document.getElementById("camada-tranca-overlay").style.display = "flex";
-          detectarRostoEAplicarEsboco();
-        };
-        img.src = e.target.result;
-        img.style.display = "block";
-        ph.style.display = "none";
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function detectarRostoEAplicarEsboco() {
-      const img = document.getElementById("img-provador-cliente");
-      const statusEl = document.getElementById("status-auto-provador");
-      if (!img || !img.src || img.style.display === "none" || !img.naturalWidth) {
-        statusEl.textContent = "Envie uma foto primeiro";
-        return;
-      }
-
-      statusEl.textContent = "Detectando rosto e cabeça...";
-      let deslocX = 0;
-      let deslocY = 8;
-      let escala = 100;
-
-      const pronto = await garantirDetectorFacial();
-      if (pronto) {
-        try {
-          const det = await window.faceapi.detectSingleFace(
-            img,
-            new window.faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.35 })
-          );
-          if (det && det.box) {
-            const box = det.box;
-            const centroX = (box.x + box.width * 0.5) / img.naturalWidth;
-            const topoRosto = box.y / img.naturalHeight;
-            const largRel = box.width / img.naturalWidth;
-
-            deslocX = Math.max(-22, Math.min(22, Math.round((centroX - 0.5) * 80)));
-            deslocY = Math.max(-15, Math.min(32, Math.round((topoRosto - 0.16) * 65)));
-            escala = Math.max(75, Math.min(138, Math.round((largRel / 0.42) * 100)));
-            statusEl.textContent = `Rosto detectado • esboço alinhado (${escala}%)`;
-          } else {
-            statusEl.textContent = "Rosto não destacado • esboço central aplicado";
-          }
-        } catch (_) {
-          statusEl.textContent = "Esboço central aplicado";
-        }
-      } else {
-        statusEl.textContent = "Detector offline • esboço central aplicado";
-      }
-
-      document.getElementById("rng-pos-provador").value = String(deslocY);
-      document.getElementById("rng-escala-provador").value = String(escala);
-      document.getElementById("camada-tranca-overlay").style.setProperty("--tranca-x", `${deslocX}%`);
-      atualizarProvador();
-    }
-
-    function atualizarProvador() {
-      const estilo = document.getElementById("sel-estilo-provador").value;
-      const cor = document.getElementById("sel-cor-provador").value;
-      const escala = Number(document.getElementById("rng-escala-provador").value || 100);
-      const posY = Number(document.getElementById("rng-pos-provador").value || 8);
-      const opacidade = Number(document.getElementById("rng-opacidade-provador").value || 82);
-
-      document.getElementById("lbl-escala-provador").textContent = `${escala}%`;
-      document.getElementById("lbl-pos-provador").textContent = `${posY}%`;
-      document.getElementById("lbl-opacidade-provador").textContent = `${opacidade}%`;
-
-      const overlay = document.getElementById("camada-tranca-overlay");
-      overlay.style.setProperty("--tranca-escala", `${escala}%`);
-      overlay.style.setProperty("--tranca-y", `${posY}%`);
-      overlay.style.opacity = String(opacidade / 100);
-
-      const svg = document.getElementById("svg-tranca-sobreposta");
-      let linhas = "";
-      for (let i = 0; i < 19; i++) {
-        const xBase = 52 + i * 10.5;
-        if (estilo === "nago") {
-          linhas += `<path d="M${xBase} 38 Q${xBase + 6} 110 ${xBase - 4} 175" stroke="${cor}" stroke-width="5.5" stroke-linecap="round"/>`;
-        } else if (estilo === "gypsy") {
-          linhas += `<path d="M${xBase} 42 Q${xBase - 12} 140 ${xBase + 10} 230 T${xBase - 6} 345" stroke="${cor}" stroke-width="5" stroke-linecap="round"/>`;
-        } else if (estilo === "twists") {
-          linhas += `<path d="M${xBase} 42 L${xBase} 315" stroke="${cor}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="10 4"/>`;
-        } else {
-          linhas += `<path d="M${xBase} 42 L${xBase - 4} 330" stroke="${cor}" stroke-width="5.5" stroke-linecap="round"/>`;
-        }
-      }
-
-      svg.innerHTML = `
-        <path d="M46 82 C52 24, 248 24, 254 82 L254 115 L46 115 Z" fill="${cor}" opacity="0.92"/>
-        ${linhas}
-      `;
-    }
-
     function atualizarRelogio() {
       const el = document.getElementById("relogio-ao-vivo");
       if (!el) return;
@@ -1406,17 +1250,24 @@
       });
     }
 
-    function slugArquivoModelo(nomeServico) {
-      const slug = String(nomeServico || "")
+    function slugArquivoModelo(nomeServico, genero = "feminino") {
+      const base = `${genero}-${nomeServico || "cabelo"}`
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
-      return `modelo-${slug || "cabelo"}.png`;
+      return `modelo-${base || "cabelo"}.png`;
     }
 
-    function esbocoSvgMarkup(titulo) {
+    function formatarDuracaoTexto(min) {
+      const total = Number(min || 0);
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      return `${h}h${String(m).padStart(2, "0")}`;
+    }
+
+    function esbocoSvgMarkup(titulo, subtitulo) {
       return `<svg class="esboco-bg" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="480" height="320" fill="#0d0c11"/>
         <rect x="14" y="14" width="452" height="292" rx="16" fill="none" stroke="#f8d66d" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 6"/>
@@ -1426,9 +1277,18 @@
         <line x1="226" y1="68" x2="220" y2="200" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 4"/>
         <line x1="254" y1="68" x2="260" y2="200" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 4"/>
         <line x1="268" y1="74" x2="280" y2="195" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 4"/>
-        <rect x="30" y="232" width="420" height="46" rx="10" fill="#17141d" stroke="#f8d66d" stroke-opacity="0.45"/>
-        <text x="240" y="261" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#f8d66d" text-anchor="middle">${titulo}</text>
+        <rect x="30" y="226" width="420" height="52" rx="10" fill="#17141d" stroke="#f8d66d" stroke-opacity="0.45"/>
+        <text x="240" y="251" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#f8d66d" text-anchor="middle">${titulo}</text>
+        <text x="240" y="270" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#b8b09a" text-anchor="middle">${subtitulo}</text>
       </svg>`;
+    }
+
+    function selecionarGeneroCatalogo(genero) {
+      generoCatalogoAtivo = genero === "masculino" ? "masculino" : "feminino";
+      document.querySelectorAll(".genero-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.genero === generoCatalogoAtivo);
+      });
+      renderizarCatalogo();
     }
 
     function trocarAba(aba) {
@@ -1499,6 +1359,7 @@
 
         if (Array.isArray(servicosRows) && servicosRows.length > 0) {
           estadoSite.servicos = servicosRows.map(s => ({
+            genero: s.genero === "masculino" ? "masculino" : "feminino",
             nome: s.nome,
             curtoMin: s.curto_min || 90,
             medioMin: s.medio_min || 120,
@@ -1508,7 +1369,10 @@
             precoLongo: s.preco_longo || 0
           }));
         } else if (dadosJson && Array.isArray(dadosJson.servicos) && dadosJson.servicos.length > 0) {
-          estadoSite.servicos = dadosJson.servicos;
+          estadoSite.servicos = dadosJson.servicos.map(s => ({
+            ...s,
+            genero: s.genero === "masculino" ? "masculino" : "feminino"
+          }));
         }
 
         const listaAg = [];
@@ -1571,22 +1435,30 @@
 
     function renderizarCatalogo() {
       const grid = document.getElementById("grid-catalogo");
-      grid.innerHTML = estadoSite.servicos.map((srv, idx) => {
-        const arquivoImg = slugArquivoModelo(srv.nome);
+      const itensFiltrados = estadoSite.servicos
+        .map((srv, idxGlobal) => ({ srv, idxGlobal }))
+        .filter(item => (item.srv.genero || "feminino") === generoCatalogoAtivo);
+
+      grid.innerHTML = itensFiltrados.map(({ srv, idxGlobal }) => {
+        const genero = srv.genero === "masculino" ? "masculino" : "feminino";
+        const rotuloGenero = genero === "masculino" ? "Masculino" : "Feminino";
+        const arquivoImg = slugArquivoModelo(srv.nome, genero);
+        const tempoRef = `${formatarDuracaoTexto(srv.curtoMin)} a ${formatarDuracaoTexto(srv.longoMin)}`;
         return `
           <article class="card-modelo">
             <div class="card-media">
-              ${esbocoSvgMarkup(srv.nome)}
-              <img src="${arquivoImg}" alt="Modelo ${srv.nome}" onerror="this.style.display='none'" />
+              ${esbocoSvgMarkup(srv.nome, `${rotuloGenero} • ${tempoRef}`)}
+              <img src="${arquivoImg}" alt="Modelo ${srv.nome} ${rotuloGenero}" onerror="this.style.display='none'" />
             </div>
             <div class="card-modelo-body">
               <h3>${srv.nome}</h3>
+              <div class="tempo-modelo">${rotuloGenero} • Tempo est.: ${tempoRef}</div>
               <div class="precos-mini">
                 <span class="tag-preco">Curto: ${formatarMoeda(srv.precoCurto)}</span>
                 <span class="tag-preco">Médio: ${formatarMoeda(srv.precoMedio)}</span>
                 <span class="tag-preco">Longo: ${formatarMoeda(srv.precoLongo)}</span>
               </div>
-              <button class="btn btn-ouro-glitter" style="width:100%;" onclick="escolherServicoParaAgendar(${idx})">
+              <button class="btn btn-ouro-glitter" style="width:100%;" onclick="escolherServicoParaAgendar(${idxGlobal})">
                 Escolher este cabelo
               </button>
             </div>
@@ -1598,12 +1470,15 @@
     function popularSelectServicos() {
       const sel = document.getElementById("sel-servico");
       const atual = Number(sel.value || 0);
-      sel.innerHTML = estadoSite.servicos.map((s, i) => `<option value="${i}">${s.nome}</option>`).join("");
+      sel.innerHTML = estadoSite.servicos.map((s, i) => {
+        const rotulo = s.genero === "masculino" ? "Masculino" : "Feminino";
+        return `<option value="${i}">${rotulo} — ${s.nome}</option>`;
+      }).join("");
       sel.value = String(Math.min(atual, Math.max(0, estadoSite.servicos.length - 1)));
     }
 
-    function escolherServicoParaAgendar(idx) {
-      document.getElementById("sel-servico").value = String(idx);
+    function escolherServicoParaAgendar(idxGlobal) {
+      document.getElementById("sel-servico").value = String(idxGlobal);
       trocarAba("agendar");
     }
 
@@ -1714,9 +1589,7 @@
       aplicarLimiteMinimoData();
       const det = obterDetalheServico();
       const dataIso = document.getElementById("inp-data").value;
-      const horas = Math.floor(det.durMin / 60);
-      const mins = det.durMin % 60;
-      document.getElementById("res-duracao").textContent = `${horas}h${String(mins).padStart(2, "0")}`;
+      document.getElementById("res-duracao").textContent = formatarDuracaoTexto(det.durMin);
       document.getElementById("res-total").textContent = formatarMoeda(det.preco);
       document.getElementById("res-sinal").textContent = formatarMoeda(det.preco * 0.5);
       calcularHorariosDisponiveis(dataIso, det.durMin, 60);
@@ -1728,16 +1601,184 @@
       el.textContent = msg;
     }
 
-    async function confirmarNoSite() {
+    function pararTimersPix() {
+      if (intervaloPixTimer) {
+        clearInterval(intervaloPixTimer);
+        intervaloPixTimer = null;
+      }
+      if (intervaloPollingPix) {
+        clearInterval(intervaloPollingPix);
+        intervaloPollingPix = null;
+      }
+    }
+
+    function iniciarCronometroPix(segundosTotais = TEMPO_EXPIRACAO_PIX_SEG) {
+      pararTimersPix();
+      let restante = segundosTotais;
+      const timerEl = document.getElementById("timer-pix");
+      const visualEl = document.getElementById("qr-visual");
+      const copiaEl = document.getElementById("pix-copia-cola");
+      const pollEl = document.getElementById("status-pix-polling");
+
+      const atualizarContagem = () => {
+        if (pagamentoJaConfirmado) return;
+        const min = Math.floor(restante / 60);
+        const seg = restante % 60;
+        timerEl.textContent = `Tempo restante: ${String(min).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
+
+        if (restante <= 0) {
+          pararTimersPix();
+          timerEl.textContent = "QR Code expirado (10:00)";
+          visualEl.innerHTML = "QR Code expirado.<br/>Gere novamente para pagar.";
+          copiaEl.value = "QR Code Pix expirado após 10 minutos.";
+          pollEl.textContent = "Tempo encerrado sem confirmação de pagamento.";
+        }
+        restante -= 1;
+      };
+
+      atualizarContagem();
+      intervaloPixTimer = setInterval(atualizarContagem, 1000);
+    }
+
+    async function chamarFuncaoPix(payload) {
+      const resp = await fetch(PIX_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SB_KEY,
+          "Authorization": `Bearer ${SB_KEY}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(typeof data.error === "string" ? data.error : JSON.stringify(data.error || data));
+      }
+      return data;
+    }
+
+    function calcularHoraTermino(horaInicio, duracaoMin) {
+      const ini = horaParaMin(horaInicio);
+      if (ini === null) return "";
+      const fim = ini + Number(duracaoMin || 120);
+      const h = Math.floor(fim / 60);
+      const m = fim % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    async function registrarAgendamentoConfirmado(dadosAgendamento, paymentId) {
+      const horaTermino = calcularHoraTermino(dadosAgendamento.hora, dadosAgendamento.duracaoMin);
+      const registro = {
+        data: dadosAgendamento.dataIso,
+        horaInicio: dadosAgendamento.hora,
+        horaTermino,
+        duracaoMin: dadosAgendamento.duracaoMin,
+        folgaMin: 60,
+        bloqueioDia: false,
+        servico: dadosAgendamento.servico,
+        cliente: dadosAgendamento.cliente.nome,
+        telefone: dadosAgendamento.cliente.telefone,
+        cpf: dadosAgendamento.cliente.cpf,
+        endereco: dadosAgendamento.cliente.endereco,
+        preferencia: dadosAgendamento.cliente.preferencia,
+        valorTotal: dadosAgendamento.valorTotal,
+        valorSinal: dadosAgendamento.valorSinal,
+        paymentId,
+        emailNotificacao: EMAIL_NOTIFICACAO_TABATA
+      };
+
+      await sbFetch("agenda_agendamentos", {
+        method: "POST",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({
+          data: registro.data,
+          hora_inicio: registro.horaInicio,
+          hora_termino: registro.horaTermino,
+          duracao_min: registro.duracaoMin,
+          folga_min: registro.folgaMin,
+          bloqueio_dia: false,
+          servico: registro.servico,
+          cliente: registro.cliente
+        })
+      }).catch(() => null);
+
+      const estadoAtual = estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object"
+        ? { ...estadoSite.dadosConsolidados }
+        : {};
+      const registrosAtuais = Array.isArray(estadoAtual.registros) ? [...estadoAtual.registros] : [];
+      registrosAtuais.push(registro);
+      estadoAtual.registros = registrosAtuais;
+
+      await sbFetch("agenda_estado?id=eq.principal", {
+        method: "PATCH",
+        body: JSON.stringify({ dados: estadoAtual })
+      }).catch(() => null);
+
+      ultimoReciboTexto = [
+        "TABATA A TRANSCISTA — COMPROVANTE DE AGENDAMENTO",
+        `Pagamento Pix Confirmado (ID: ${paymentId})`,
+        `Notificação registrada para: ${EMAIL_NOTIFICACAO_TABATA}`,
+        `Cliente: ${registro.cliente}`,
+        `Telefone: ${registro.telefone}`,
+        `CPF: ${registro.cpf}`,
+        `Serviço: ${registro.servico}`,
+        `Data: ${formatarDataBr(registro.data)} às ${registro.horaInicio}`,
+        `Duração estimada: ${formatarDuracaoTexto(registro.duracaoMin)}`,
+        `Valor total: ${formatarMoeda(registro.valorTotal)}`,
+        `Sinal pago (50%): ${formatarMoeda(registro.valorSinal)}`
+      ].join("\n");
+
+      document.getElementById("recibo-conteudo").textContent = ultimoReciboTexto;
+      document.getElementById("recibo-box").classList.add("show");
+      mostrarStatus("Pagamento confirmado! Agendamento registrado e recibo gerado.", "ok");
+      await carregarDadosSupabase(false);
+    }
+
+    function iniciarMonitoramentoPagamento(paymentId, dadosAgendamento) {
+      const pollEl = document.getElementById("status-pix-polling");
+      pollEl.textContent = "Aguardando confirmação do pagamento Pix...";
+
+      if (intervaloPollingPix) {
+        clearInterval(intervaloPollingPix);
+      }
+
+      intervaloPollingPix = setInterval(async () => {
+        if (pagamentoJaConfirmado) {
+          clearInterval(intervaloPollingPix);
+          return;
+        }
+        try {
+          const res = await chamarFuncaoPix({ acao: "status", paymentId });
+          if (res.status === "approved") {
+            pagamentoJaConfirmado = true;
+            pararTimersPix();
+            document.getElementById("timer-pix").textContent = "Pagamento confirmado!";
+            pollEl.textContent = "Sinal aprovado pelo Mercado Pago.";
+            await registrarAgendamentoConfirmado(dadosAgendamento, paymentId);
+          } else if (res.status === "cancelled" || res.status === "rejected" || res.status === "expired") {
+            pararTimersPix();
+            pollEl.textContent = `Pagamento ${res.status}. Gere um novo QR Code se necessário.`;
+          }
+        } catch (_) {
+          pollEl.textContent = "Aguardando pagamento Pix...";
+        }
+      }, 4000);
+    }
+
+    async function abrirGeradorQrCodePix() {
       const nome = document.getElementById("cli-nome").value.trim();
       const cpf = document.getElementById("cli-cpf").value.trim();
-      const telefone = document.getElementById("cli-tel").value.trim();
+      const tel = document.getElementById("cli-tel").value.trim();
+      const end = document.getElementById("cli-end").value.trim();
+      const pref = document.getElementById("cli-pref").value.trim();
       const dataIso = document.getElementById("inp-data").value;
       const minIso = obterDataMinimaIso();
       const det = obterDetalheServico();
+      const sinal = Number((det.preco * 0.5).toFixed(2));
+      const rotuloGenero = det.srv.genero === "masculino" ? "Masculino" : "Feminino";
 
-      if (!nome || !cpf || !telefone) {
-        mostrarStatus("Preencha Nome, CPF e Telefone/WhatsApp para verificar os dados do agendamento.", "err");
+      if (!nome || !cpf || !tel) {
+        mostrarStatus("Preencha nome completo, CPF e telefone/WhatsApp antes de gerar o Pix.", "err");
         return;
       }
       if (!dataIso || dataIso < minIso) {
@@ -1749,18 +1790,65 @@
         return;
       }
 
+      pagamentoJaConfirmado = false;
+      pararTimersPix();
+      document.getElementById("status-agendamento").className = "status-msg";
       document.getElementById("recibo-box").classList.remove("show");
-      mostrarStatus(
-        `Pagamento do sinal (${formatarMoeda(det.preco * 0.5)}) ainda não confirmado. ` +
-        `O cliente e o agendamento só entram na agenda, disparam aviso para ${EMAIL_NOTIFICACAO_TABATA} e geram recibo após a confirmação do pagamento.`,
-        "err"
-      );
+      document.getElementById("qr-pagamento-box").classList.add("show");
+      document.getElementById("qr-detalhe-valor").textContent =
+        `${rotuloGenero} • ${det.srv.nome} (${det.tam}) • ${formatarDataBr(dataIso)} às ${horarioSelecionado} • Sinal 50%: ${formatarMoeda(sinal)}`;
+      document.getElementById("qr-visual").innerHTML = "Gerando QR Code...";
+      document.getElementById("pix-copia-cola").value = "";
+      document.getElementById("status-pix-polling").textContent = "Conectando ao Mercado Pago...";
+
+      const dadosAgendamento = {
+        servico: `${rotuloGenero} — ${det.srv.nome} (${det.tam})`,
+        duracaoMin: det.durMin,
+        valorTotal: det.preco,
+        valorSinal: sinal,
+        dataIso,
+        hora: horarioSelecionado,
+        cliente: {
+          nome,
+          cpf,
+          telefone: tel,
+          endereco: end,
+          preferencia: pref,
+          email: EMAIL_NOTIFICACAO_TABATA
+        }
+      };
+
+      try {
+        const cobranca = await chamarFuncaoPix({
+          acao: "criar",
+          valor: sinal,
+          cliente: dadosAgendamento.cliente,
+          agendamento: dadosAgendamento
+        });
+
+        if (cobranca.qrCodeBase64) {
+          document.getElementById("qr-visual").innerHTML =
+            `<img src="data:image/png;base64,${cobranca.qrCodeBase64}" alt="QR Code Pix" style="width:100%;height:100%;object-fit:contain;" />`;
+        } else {
+          document.getElementById("qr-visual").innerHTML = `QR Code Pix<br/>${formatarMoeda(sinal)}`;
+        }
+        document.getElementById("pix-copia-cola").value = cobranca.copiaCola || "";
+
+        iniciarCronometroPix(TEMPO_EXPIRACAO_PIX_SEG);
+        if (cobranca.paymentId) {
+          iniciarMonitoramentoPagamento(cobranca.paymentId, dadosAgendamento);
+        }
+      } catch (err) {
+        mostrarStatus(`Erro ao gerar QR Code Pix: ${err.message}`, "err");
+        document.getElementById("status-pix-polling").textContent = "Falha ao gerar cobrança Pix.";
+      }
     }
 
     function finalizarNoWhatsApp() {
       const det = obterDetalheServico();
       const dataIso = document.getElementById("inp-data").value;
       const nomeOpcional = document.getElementById("cli-nome").value.trim();
+      const rotuloGenero = det.srv.genero === "masculino" ? "masculino" : "feminino";
 
       if (!dataIso || !horarioSelecionado) {
         mostrarStatus("Escolha um dia e um horário disponível antes de abrir o WhatsApp.", "err");
@@ -1770,7 +1858,7 @@
       const saudacao = nomeOpcional ? `Oi, eu sou ${nomeOpcional}` : "Oi, eu sou uma cliente";
       const dataBr = formatarDataBr(dataIso);
       const mensagem =
-        `${saudacao}, escolhi o cabelo ${det.srv.nome.toLowerCase()}, ` +
+        `${saudacao}, escolhi o cabelo ${det.srv.nome.toLowerCase()} (${rotuloGenero}), ` +
         `tamanho ${det.tam.toLowerCase()}, no dia ${dataBr}, ` +
         `no horário ${horarioSelecionado} e gostaria de concluir o pedido com você.`;
 
@@ -1792,9 +1880,10 @@
     (function init() {
       aplicarLimiteMinimoData();
       dispararBrilhosEntrada();
-      atualizarProvador();
       atualizarRelogio();
       setInterval(atualizarRelogio, 1000);
+      renderizarCatalogo();
+      popularSelectServicos();
       carregarDadosSupabase(false);
       setInterval(() => carregarDadosSupabase(false), 15000);
     })();
