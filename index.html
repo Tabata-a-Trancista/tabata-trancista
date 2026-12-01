@@ -413,7 +413,7 @@
 
     .catalogo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 18px;
       margin-bottom: 34px;
     }
@@ -431,7 +431,7 @@
     .card-media {
       position: relative;
       width: 100%;
-      height: 180px;
+      height: 245px;
       background: #09080b;
       border-bottom: 1px solid var(--border-gold);
       overflow: hidden;
@@ -443,6 +443,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
       display: block;
     }
 
@@ -456,44 +457,47 @@
     }
 
     .card-modelo-body {
-      padding: 15px;
+      padding: 12px 13px 13px;
     }
 
     .card-modelo h3 {
-      font-size: 1.06rem;
+      font-size: 1.04rem;
       color: var(--text);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .tempo-modelo {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      line-height: 1.3;
     }
 
     .bloco-jumbo-cat {
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      color: var(--text);
-      margin-top: 6px;
-      margin-bottom: 4px;
+      color: var(--muted);
+      margin-top: 5px;
+      margin-bottom: 3px;
     }
 
     .precos-mini {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
     .tag-preco {
       background: var(--gold-soft);
       border: 1px solid var(--border-gold);
       color: var(--gold-bright);
-      font-size: 0.75rem;
+      font-size: 0.67rem;
       font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 8px;
+      padding: 3px 5px;
+      border-radius: 7px;
+      text-align: center;
+      line-height: 1.25;
     }
 
     .agenda-layout {
@@ -867,26 +871,38 @@
       }
 
       .card-media {
-        height: 125px;
+        height: 165px;
       }
 
       .card-modelo-body {
-        padding: 10px;
+        padding: 9px 10px 10px;
       }
 
       .card-modelo h3 {
         font-size: 0.92rem;
-        margin-bottom: 4px;
+        margin-bottom: 2px;
       }
 
       .tempo-modelo {
-        font-size: 0.72rem;
-        margin-bottom: 6px;
+        font-size: 0.68rem;
+        margin-bottom: 4px;
+      }
+
+      .bloco-jumbo-cat {
+        font-size: 0.64rem;
+        margin-top: 4px;
+        margin-bottom: 2px;
+      }
+
+      .precos-mini {
+        grid-template-columns: 1fr;
+        gap: 3px;
+        margin-bottom: 5px;
       }
 
       .tag-preco {
-        font-size: 0.7rem;
-        padding: 2px 6px;
+        font-size: 0.65rem;
+        padding: 2px 5px;
       }
 
       .form-grid,
@@ -1140,8 +1156,6 @@
 
     document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
 
-    // Valores baseados no padrão médio/médio-alto de trancista especializada na região/litoral (Itanhaém/SP)
-    // Cada item possui Curto, Médio e Longo tanto SEM JUMBO quanto COM JUMBO, com tempos estimados
     const SERVICOS_PADRAO = [
       // === FEMININOS (21) ===
       {
@@ -1190,7 +1204,7 @@
         genero: "feminino", nome: "Boho Braids",
         curtoMin: 200, medioMin: 260, longoMin: 340,
         precoCurto: 220, precoMedio: 285, precoLongo: 365,
-        jumboCurtoMin: 220, jumboMedioMin: 290, longoMin: 370,
+        jumboCurtoMin: 220, jumboMedioMin: 290, jumboLongoMin: 370,
         precoJumboCurto: 265, precoJumboMedio: 340, precoJumboLongo: 430
       },
       {
@@ -1757,19 +1771,19 @@
 
               <div class="bloco-jumbo-cat">Sem Jumbo:</div>
               <div class="precos-mini">
-                <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.curtoMin)}): ${formatarMoeda(srv.precoCurto)}</span>
-                <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.medioMin)}): ${formatarMoeda(srv.precoMedio)}</span>
-                <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.longoMin)}): ${formatarMoeda(srv.precoLongo)}</span>
+                <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</span>
+                <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(srv.precoMedio)}</span>
+                <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.longoMin)})<br/>${formatarMoeda(srv.precoLongo)}</span>
               </div>
 
               <div class="bloco-jumbo-cat">Com Jumbo:</div>
               <div class="precos-mini">
-                <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.jumboCurtoMin)}): ${formatarMoeda(srv.precoJumboCurto)}</span>
-                <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)}): ${formatarMoeda(srv.precoJumboMedio)}</span>
-                <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.jumboLongoMin)}): ${formatarMoeda(srv.precoJumboLongo)}</span>
+                <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.jumboCurtoMin)})<br/>${formatarMoeda(srv.precoJumboCurto)}</span>
+                <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)})<br/>${formatarMoeda(srv.precoJumboMedio)}</span>
+                <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.jumboLongoMin)})<br/>${formatarMoeda(srv.precoJumboLongo)}</span>
               </div>
 
-              <button class="btn btn-ouro-glitter" style="width:100%;" onclick="escolherServicoParaAgendar(${idxGlobal})">
+              <button class="btn btn-ouro-glitter" style="width:100%;margin-top:4px;" onclick="escolherServicoParaAgendar(${idxGlobal})">
                 Escolher este cabelo
               </button>
             </div>
