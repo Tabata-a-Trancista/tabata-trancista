@@ -707,6 +707,12 @@
       min-height: 20px;
     }
 
+    .aviso-antecedencia {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .wpp-flutuante {
       position: fixed;
       right: 16px;
@@ -1098,6 +1104,7 @@
             <div class="field">
               <label for="inp-data">Dia Desejado</label>
               <input type="date" id="inp-data" onchange="atualizarResumoEHorarios()" />
+              <div class="aviso-antecedencia">Disponível a partir de 2 dias à frente. Para hoje/amanhã, chame no WhatsApp.</div>
               <div id="obs-do-dia" class="obs-dia"></div>
             </div>
             <div class="field">
@@ -1185,7 +1192,8 @@
     const SB_URL = "https://fhgaezrrhddiydtqqoar.supabase.co";
     const SB_KEY = "sb_publishable_pvG6ItIdzc6uY3ZZ3z1hNA_eGECB_Ku";
     const WHATSAPP_TABATA = "5513996221534";
-    const EMAIL_NOTIFICACAO_TABATA = "tabatata@gmail.com";
+    const EMAIL_NOTIFICACAO_TABATA = "tabataaretha91@gmail.com";
+    const DIAS_ANTECEDENCIA_MIN = 2;
 
     document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
 
@@ -1206,6 +1214,26 @@
     let horarioSelecionado = "";
     let ultimoReciboTexto = "";
     let modelosFaceProntos = false;
+
+    function obterDataMinimaIso() {
+      const dt = new Date();
+      dt.setHours(0, 0, 0, 0);
+      dt.setDate(dt.getDate() + DIAS_ANTECEDENCIA_MIN);
+      const yyyy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function aplicarLimiteMinimoData() {
+      const inp = document.getElementById("inp-data");
+      if (!inp) return;
+      const minIso = obterDataMinimaIso();
+      inp.min = minIso;
+      if (!inp.value || inp.value < minIso) {
+        inp.value = minIso;
+      }
+    }
 
     function estrelaSvgMarkup() {
       return `<svg viewBox="0 0 24 24" fill="#f8d66d" xmlns="http://www.w3.org/2000/svg">
@@ -1409,6 +1437,7 @@
       document.getElementById(`tab-${aba}`).classList.add("active");
       document.querySelector(`.nav-btn[data-tab="${aba}"]`).classList.add("active");
       if (aba === "agendar") {
+        aplicarLimiteMinimoData();
         carregarDadosSupabase(false);
         atualizarResumoEHorarios();
       }
@@ -1429,12 +1458,6 @@
       const [h, m] = hhmm.split(":").map(Number);
       if (Number.isNaN(h) || Number.isNaN(m)) return null;
       return h * 60 + m;
-    }
-
-    function minParaHora(min) {
-      const h = Math.floor(min / 60) % 24;
-      const m = min % 60;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
     async function sbFetch(path, options = {}) {
@@ -1624,6 +1647,13 @@
         return;
       }
 
+      const minIso = obterDataMinimaIso();
+      if (dataIso < minIso) {
+        box.innerHTML = `<span style="color:#fca5a5;font-size:0.88rem;">Agendamento pelo site somente a partir de ${formatarDataBr(minIso)}. Para hoje/amanhã, chame no WhatsApp.</span>`;
+        horarioSelecionado = "";
+        return;
+      }
+
       const infoDia = estadoSite.dias[dataIso] || { fechadoManual: false, observacao: "" };
       if (infoDia.observacao) {
         obsEl.textContent = `Observação do dia: ${infoDia.observacao}`;
@@ -1681,6 +1711,7 @@
     }
 
     function atualizarResumoEHorarios() {
+      aplicarLimiteMinimoData();
       const det = obterDetalheServico();
       const dataIso = document.getElementById("inp-data").value;
       const horas = Math.floor(det.durMin / 60);
@@ -1697,124 +1728,33 @@
       el.textContent = msg;
     }
 
-    function lerFormularioCliente() {
+    async function confirmarNoSite() {
       const nome = document.getElementById("cli-nome").value.trim();
       const cpf = document.getElementById("cli-cpf").value.trim();
       const telefone = document.getElementById("cli-tel").value.trim();
-      const endereco = document.getElementById("cli-end").value.trim();
-      const preferencia = document.getElementById("cli-pref").value.trim();
       const dataIso = document.getElementById("inp-data").value;
+      const minIso = obterDataMinimaIso();
       const det = obterDetalheServico();
 
       if (!nome || !cpf || !telefone) {
-        throw new Error("Preencha Nome, CPF e Telefone/WhatsApp para confirmar pelo site.");
+        mostrarStatus("Preencha Nome, CPF e Telefone/WhatsApp para verificar os dados do agendamento.", "err");
+        return;
       }
-      if (!dataIso || !horarioSelecionado) {
-        throw new Error("Escolha um dia e um horário disponível.");
+      if (!dataIso || dataIso < minIso) {
+        mostrarStatus(`Escolha uma data a partir de ${formatarDataBr(minIso)} (mínimo de 2 dias à frente).`, "err");
+        return;
+      }
+      if (!horarioSelecionado) {
+        mostrarStatus("Escolha um horário disponível.", "err");
+        return;
       }
 
-      const iniMin = horaParaMin(horarioSelecionado);
-      const fimStr = minParaHora(iniMin + det.durMin);
-
-      return {
-        cliente: { nome, cpf, telefone, endereco, preferencia },
-        agendamento: {
-          data: dataIso,
-          hora_inicio: horarioSelecionado,
-          hora_termino: fimStr,
-          duracao_min: det.durMin,
-          folga_min: 60,
-          bloqueio_dia: false,
-          concluido: false,
-          servico: `${det.srv.nome} (${det.tam})`,
-          cliente: nome,
-          cabelo_info: preferencia || det.srv.nome,
-          dificuldade_cabelo: "Medio",
-          valor_total: det.preco,
-          sinal_pago: true,
-          origem: "SITE"
-        },
-        det,
-        dataIso
-      };
-    }
-
-    async function notificarEmailTabata(cliente, agendamento, det, origemTexto) {
-      if (!EMAIL_NOTIFICACAO_TABATA) return;
-      try {
-        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(EMAIL_NOTIFICACAO_TABATA)}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            _subject: `Novo Agendamento — ${cliente.nome} (${agendamento.data} ${agendamento.hora_inicio})`,
-            Origem: origemTexto,
-            Cliente: cliente.nome,
-            CPF: cliente.cpf,
-            Telefone: cliente.telefone,
-            Endereco: cliente.endereco || "Não informado",
-            Servico: agendamento.servico,
-            Preferencia_Cabelo: cliente.preferencia || "Não informada",
-            Data: agendamento.data,
-            Horario: `${agendamento.hora_inicio} até ${agendamento.hora_termino}`,
-            Valor_Total: formatarMoeda(det.preco),
-            Sinal_50_Porcento: formatarMoeda(det.preco * 0.5)
-          })
-        });
-      } catch (_) {}
-    }
-
-    async function salvarNoSupabaseSemBloquear(cliente, agendamento) {
-      try {
-        await sbFetch("agenda_clientes", {
-          method: "POST",
-          headers: { "Prefer": "return=minimal" },
-          body: JSON.stringify(cliente)
-        });
-        await sbFetch("agenda_agendamentos", {
-          method: "POST",
-          headers: { "Prefer": "return=minimal" },
-          body: JSON.stringify(agendamento)
-        });
-      } catch (_) {
-        // Ignora bloqueio de permissao do banco para nao travar o fluxo da cliente
-      }
-    }
-
-    function gerarReciboTexto(cliente, agendamento, det, statusPgto) {
-      const sinal = det.preco * 0.5;
-      const restante = det.preco - sinal;
-      return [
-        "TABATA A TRANSCISTA — COMPROVANTE DE AGENDAMENTO",
-        "------------------------------------------------",
-        `Cliente: ${cliente.nome}`,
-        `CPF: ${cliente.cpf}`,
-        `WhatsApp: ${cliente.telefone}`,
-        cliente.endereco ? `Endereço: ${cliente.endereco}` : null,
-        `Data: ${agendamento.data} às ${agendamento.hora_inicio} (até ${agendamento.hora_termino})`,
-        `Serviço: ${agendamento.servico}`,
-        `Valor Total: ${formatarMoeda(det.preco)}`,
-        `Sinal (50%): ${formatarMoeda(sinal)} — ${statusPgto}`,
-        `Restante no dia: ${formatarMoeda(restante)}`
-      ].filter(Boolean).join("\n");
-    }
-
-    async function confirmarNoSite() {
-      try {
-        const { cliente, agendamento, det } = lerFormularioCliente();
-        await salvarNoSupabaseSemBloquear(cliente, agendamento);
-        await notificarEmailTabata(cliente, agendamento, det, "Confirmado direto no site");
-
-        const recibo = gerarReciboTexto(cliente, agendamento, det, "Sinal 50% registrado no site");
-        ultimoReciboTexto = recibo;
-        document.getElementById("recibo-conteudo").textContent = recibo;
-        document.getElementById("recibo-box").classList.add("show");
-        mostrarStatus(`Agendamento registrado, aviso enviado para ${EMAIL_NOTIFICACAO_TABATA} e recibo liberado!`, "ok");
-      } catch (err) {
-        mostrarStatus(err.message, "err");
-      }
+      document.getElementById("recibo-box").classList.remove("show");
+      mostrarStatus(
+        `Pagamento do sinal (${formatarMoeda(det.preco * 0.5)}) ainda não confirmado. ` +
+        `O cliente e o agendamento só entram na agenda, disparam aviso para ${EMAIL_NOTIFICACAO_TABATA} e geram recibo após a confirmação do pagamento.`,
+        "err"
+      );
     }
 
     function finalizarNoWhatsApp() {
@@ -1850,11 +1790,7 @@
     }
 
     (function init() {
-      const hoje = new Date();
-      const yyyy = hoje.getFullYear();
-      const mm = String(hoje.getMonth() + 1).padStart(2, "0");
-      const dd = String(hoje.getDate()).padStart(2, "0");
-      document.getElementById("inp-data").value = `${yyyy}-${mm}-${dd}`;
+      aplicarLimiteMinimoData();
       dispararBrilhosEntrada();
       atualizarProvador();
       atualizarRelogio();
