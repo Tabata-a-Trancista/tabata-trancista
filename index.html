@@ -12,13 +12,14 @@
       --bg-card: #1b1821;
       --bg-input: #0b0a0e;
       --gold: #d4af37;
-      --gold-bright: #f5ce56;
+      --gold-bright: #f8d66d;
       --gold-soft: rgba(212, 175, 55, 0.14);
-      --border-gold: rgba(212, 175, 55, 0.34);
+      --border-gold: rgba(248, 214, 109, 0.42);
       --text: #f7f4eb;
       --muted: #b8b09a;
       --ok: #22c55e;
       --err: #ef4444;
+      --gold-grad: linear-gradient(125deg, #8f6814 0%, #d4af37 24%, #fff3b0 48%, #c99824 72%, #f5ce56 100%);
     }
 
     * {
@@ -29,11 +30,55 @@
     }
 
     body {
-      background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.09), transparent 45%),
+      background: radial-gradient(circle at top right, rgba(248, 214, 109, 0.11), transparent 45%),
                   linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-black) 100%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
+    }
+
+    @keyframes brilhoOuro {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes glitterPulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.03); }
+    }
+
+    .texto-ouro-glitter {
+      background: var(--gold-grad);
+      background-size: 240% 240%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: brilhoOuro 5s ease infinite;
+      filter: drop-shadow(0 0 8px rgba(248, 214, 109, 0.25));
+    }
+
+    .btn-ouro-glitter {
+      position: relative;
+      overflow: hidden;
+      background: var(--gold-grad);
+      background-size: 220% 220%;
+      color: #09080b;
+      animation: brilhoOuro 4.5s ease infinite;
+      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.28);
+    }
+
+    .btn-ouro-glitter::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 1px, transparent 1.4px),
+        radial-gradient(circle, rgba(255, 248, 200, 0.75) 1px, transparent 1.5px);
+      background-size: 26px 26px, 38px 38px;
+      background-position: 4px 6px, 16px 14px;
+      animation: glitterPulse 2.4s ease-in-out infinite;
     }
 
     header {
@@ -82,9 +127,9 @@
     }
 
     .logo-fallback {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      color: var(--gold);
+      color: var(--gold-bright);
       text-align: center;
       line-height: 1.1;
       padding: 4px;
@@ -93,13 +138,32 @@
     .brand-title {
       font-size: 1.2rem;
       font-weight: 800;
-      color: var(--gold-bright);
       letter-spacing: 0.3px;
     }
 
     .brand-sub {
       font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .relogio-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--gold-bright);
     }
 
     nav {
@@ -122,7 +186,7 @@
 
     .nav-btn.active,
     .nav-btn:hover {
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+      background: var(--gold-grad);
       color: #09080b;
       border-color: transparent;
     }
@@ -161,7 +225,7 @@
     }
 
     .hero {
-      background: linear-gradient(145deg, rgba(212, 175, 55, 0.11), rgba(20, 18, 24, 0.95));
+      background: linear-gradient(145deg, rgba(248, 214, 109, 0.12), rgba(20, 18, 24, 0.96));
       border: 1px solid var(--border-gold);
       border-radius: 20px;
       padding: 28px;
@@ -173,7 +237,6 @@
 
     .hero h1 {
       font-size: clamp(1.75rem, 3.6vw, 2.45rem);
-      color: var(--gold-bright);
       line-height: 1.15;
       margin-bottom: 8px;
     }
@@ -209,7 +272,7 @@
       width: 76px;
       height: 76px;
       border-radius: 22px;
-      border: 2px solid var(--gold);
+      border: 2px solid var(--gold-bright);
       background: var(--gold-soft);
       display: grid;
       place-items: center;
@@ -218,7 +281,6 @@
 
     .insta-destaque h3 {
       font-size: 1.15rem;
-      color: var(--gold-bright);
     }
 
     .insta-destaque p {
@@ -239,11 +301,6 @@
       cursor: pointer;
       text-decoration: none;
       transition: 0.2s ease;
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: #09080b;
     }
 
     .btn-outline-gold {
@@ -268,7 +325,6 @@
 
     .section-header h2 {
       font-size: 1.35rem;
-      color: var(--gold-bright);
     }
 
     .sync-badge {
@@ -292,13 +348,31 @@
       justify-content: space-between;
     }
 
-    .card-modelo img {
+    .card-media {
+      position: relative;
       width: 100%;
-      height: 175px;
-      object-fit: cover;
-      display: block;
+      height: 180px;
       background: #09080b;
       border-bottom: 1px solid var(--border-gold);
+      overflow: hidden;
+    }
+
+    .card-media img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-media svg.esboco-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .card-modelo-body {
@@ -350,7 +424,6 @@
     .panel h3 {
       font-size: 1.08rem;
       margin-bottom: 14px;
-      color: var(--gold-bright);
     }
 
     .form-grid {
@@ -413,7 +486,7 @@
     }
 
     .slot-btn.selected {
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+      background: var(--gold-grad);
       border-color: transparent;
       color: #09080b;
     }
@@ -480,7 +553,7 @@
     .recibo-box {
       margin-top: 16px;
       background: #0b0a0e;
-      border: 1px dashed var(--gold);
+      border: 1px dashed var(--gold-bright);
       border-radius: 14px;
       padding: 16px;
       display: none;
@@ -497,7 +570,6 @@
       min-height: 20px;
     }
 
-    /* Botao fixo WhatsApp no canto inferior direito */
     .wpp-flutuante {
       position: fixed;
       right: 18px;
@@ -510,7 +582,7 @@
       border-radius: 999px;
       background: #121016;
       color: var(--gold-bright);
-      border: 1px solid var(--gold);
+      border: 1px solid var(--border-gold);
       font-weight: 800;
       font-size: 0.92rem;
       text-decoration: none;
@@ -519,7 +591,7 @@
     }
 
     .wpp-flutuante:hover {
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+      background: var(--gold-grad);
       color: #09080b;
       transform: translateY(-2px);
     }
@@ -536,14 +608,25 @@
           <span class="logo-fallback" id="logo-txt-fallback">LOGO<br/>SITE</span>
         </div>
         <div>
-          <div class="brand-title">Tabata A Transcista</div>
+          <div class="brand-title texto-ouro-glitter">Tabata A Transcista</div>
           <div class="brand-sub">Tranças &amp; Penteados • Agendamento Online</div>
         </div>
       </div>
-      <nav>
-        <button class="nav-btn active" data-tab="inicio" onclick="trocarAba('inicio')">Início</button>
-        <button class="nav-btn" data-tab="agendar" onclick="trocarAba('agendar')">Agendar Agora</button>
-      </nav>
+
+      <div class="header-right">
+        <div class="relogio-box" title="Hora atual">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="relogio-ao-vivo">--:--:--</span>
+        </div>
+
+        <nav>
+          <button class="nav-btn active" data-tab="inicio" onclick="trocarAba('inicio')">Início</button>
+          <button class="nav-btn" data-tab="agendar" onclick="trocarAba('agendar')">Agendar Agora</button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -553,14 +636,14 @@
       <div class="hero-grid">
         <div class="hero">
           <div>
-            <h1>Tabata A Transcista</h1>
+            <h1 class="texto-ouro-glitter">Tabata A Transcista</h1>
             <p>
               Realce sua beleza com tranças feitas com cuidado, acabamento impecável e horários combinados
               em sincronia com a agenda. Escolha seu modelo, veja os valores por tamanho e reserve seu horário.
             </p>
           </div>
           <div class="hero-actions">
-            <button class="btn btn-gold" onclick="trocarAba('agendar')">Montar Meu Agendamento</button>
+            <button class="btn btn-ouro-glitter" onclick="trocarAba('agendar')">Montar Meu Agendamento</button>
           </div>
         </div>
 
@@ -572,16 +655,16 @@
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
             </svg>
           </div>
-          <h3>Instagram Oficial</h3>
+          <h3 class="texto-ouro-glitter">Instagram Oficial</h3>
           <p>Acompanhe fotos reais de tranças, finalizações e novidades no perfil @tabata_atrancista.</p>
-          <a class="btn btn-gold" style="width:100%;" href="https://www.instagram.com/tabata_atrancista/" target="_blank" rel="noopener">
+          <a class="btn btn-ouro-glitter" style="width:100%;" href="https://www.instagram.com/tabata_atrancista/" target="_blank" rel="noopener">
             Veja meus trabalhos
           </a>
         </div>
       </div>
 
       <div class="section-header">
-        <h2>Catálogo de Cabelos &amp; Modelos</h2>
+        <h2 class="texto-ouro-glitter">Catálogo de Cabelos &amp; Modelos</h2>
         <span id="info-sync-catalogo" class="sync-badge">Atualização automática ativa...</span>
       </div>
 
@@ -591,13 +674,13 @@
     <!-- ABA AGENDAR -->
     <section id="tab-agendar" class="section">
       <div class="section-header">
-        <h2>Agendar Atendimento — Tabata A Transcista</h2>
+        <h2 class="texto-ouro-glitter">Agendar Atendimento — Tabata A Transcista</h2>
         <span id="info-sync-agenda" class="sync-badge">Atualização automática ativa...</span>
       </div>
 
       <div class="agenda-layout">
         <div class="panel">
-          <h3>1. Escolha o Cabelo, Tamanho, Dia e Horário</h3>
+          <h3 class="texto-ouro-glitter">1. Escolha o Cabelo, Tamanho, Dia e Horário</h3>
 
           <div class="form-grid">
             <div class="field">
@@ -643,7 +726,7 @@
         </div>
 
         <div class="panel">
-          <h3>2. Seus Dados &amp; Confirmação</h3>
+          <h3 class="texto-ouro-glitter">2. Seus Dados &amp; Confirmação</h3>
 
           <div class="field">
             <label for="cli-nome">Nome Completo *</label>
@@ -672,7 +755,7 @@
           </div>
 
           <div class="acoes-conclusao">
-            <button class="btn btn-gold" onclick="confirmarNoSite()">
+            <button class="btn btn-ouro-glitter" onclick="confirmarNoSite()">
               Pagar Sinal 50% e Confirmar no Site
             </button>
             <button class="btn btn-outline-gold" onclick="finalizarNoWhatsApp()">
@@ -683,7 +766,7 @@
           <div id="status-agendamento" class="status-msg"></div>
 
           <div id="recibo-box" class="recibo-box">
-            <h3 style="margin-bottom:8px;">Recibo de Agendamento</h3>
+            <h3 class="texto-ouro-glitter" style="margin-bottom:8px;">Recibo de Agendamento</h3>
             <div id="recibo-conteudo" style="font-size:0.9rem; white-space:pre-line;"></div>
             <div style="margin-top:12px;">
               <button class="btn btn-outline-gold" onclick="baixarRecibo()">Baixar Recibo</button>
@@ -725,20 +808,40 @@
     let horarioSelecionado = "";
     let ultimoReciboTexto = "";
 
-    function esbocoModeloDataUrl(titulo) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+    function atualizarRelogio() {
+      const el = document.getElementById("relogio-ao-vivo");
+      if (!el) return;
+      const agora = new Date();
+      el.textContent = agora.toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function slugArquivoModelo(nomeServico) {
+      const slug = String(nomeServico || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return `modelo-${slug || "cabelo"}.png`;
+    }
+
+    function esbocoSvgMarkup(titulo) {
+      return `<svg class="esboco-bg" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="480" height="320" fill="#0d0c11"/>
-        <rect x="14" y="14" width="452" height="292" rx="16" fill="none" stroke="#d4af37" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 6"/>
-        <circle cx="240" cy="96" r="36" fill="none" stroke="#f5ce56" stroke-width="2.5"/>
-        <path d="M188 188 C188 144, 292 144, 292 188" fill="none" stroke="#f5ce56" stroke-width="2.5"/>
+        <rect x="14" y="14" width="452" height="292" rx="16" fill="none" stroke="#f8d66d" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 6"/>
+        <circle cx="240" cy="96" r="36" fill="none" stroke="#f8d66d" stroke-width="2.5"/>
+        <path d="M188 188 C188 144, 292 144, 292 188" fill="none" stroke="#f8d66d" stroke-width="2.5"/>
         <line x1="212" y1="74" x2="200" y2="195" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 4"/>
         <line x1="226" y1="68" x2="220" y2="200" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 4"/>
         <line x1="254" y1="68" x2="260" y2="200" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 4"/>
         <line x1="268" y1="74" x2="280" y2="195" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 4"/>
-        <rect x="30" y="232" width="420" height="46" rx="10" fill="#17141d" stroke="#d4af37" stroke-opacity="0.5"/>
-        <text x="240" y="261" font-family="Segoe UI, sans-serif" font-size="17" font-weight="700" fill="#f5ce56" text-anchor="middle">${titulo}</text>
+        <rect x="30" y="232" width="420" height="46" rx="10" fill="#17141d" stroke="#f8d66d" stroke-opacity="0.45"/>
+        <text x="240" y="261" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#f8d66d" text-anchor="middle">${titulo}</text>
       </svg>`;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
     function trocarAba(aba) {
@@ -881,10 +984,13 @@
     function renderizarCatalogo() {
       const grid = document.getElementById("grid-catalogo");
       grid.innerHTML = estadoSite.servicos.map((srv, idx) => {
-        const imgSrc = esbocoModeloDataUrl(srv.nome);
+        const arquivoImg = slugArquivoModelo(srv.nome);
         return `
           <article class="card-modelo">
-            <img src="${imgSrc}" alt="Esboço de ${srv.nome}" />
+            <div class="card-media">
+              ${esbocoSvgMarkup(srv.nome)}
+              <img src="${arquivoImg}" alt="Modelo ${srv.nome}" onerror="this.style.display='none'" />
+            </div>
             <div class="card-modelo-body">
               <h3>${srv.nome}</h3>
               <div class="precos-mini">
@@ -892,7 +998,7 @@
                 <span class="tag-preco">Médio: ${formatarMoeda(srv.precoMedio)}</span>
                 <span class="tag-preco">Longo: ${formatarMoeda(srv.precoLongo)}</span>
               </div>
-              <button class="btn btn-gold" style="width:100%;" onclick="escolherServicoParaAgendar(${idx})">
+              <button class="btn btn-ouro-glitter" style="width:100%;" onclick="escolherServicoParaAgendar(${idx})">
                 Escolher este cabelo
               </button>
             </div>
@@ -934,11 +1040,10 @@
       return diaSem === 0 || diaSem === 1;
     }
 
-    // Limite noturno: ate 19:00 (1140 min) padrao; se for cabelo leve (<= 120 min), aceita finalizar ate 19:30 (1170 min)
     function respeitaLimiteNoturno(iniMin, durMin) {
       const fimServico = iniMin + durMin;
-      const limitePadrao = 19 * 60;       // 19:00
-      const limiteCabeloLeve = 19 * 60 + 30; // 19:30 para servico leve
+      const limitePadrao = 19 * 60;
+      const limiteCabeloLeve = 19 * 60 + 30;
       if (fimServico <= limitePadrao) return true;
       if (durMin <= 120 && fimServico <= limiteCabeloLeve) return true;
       return false;
@@ -1197,6 +1302,8 @@
       const mm = String(hoje.getMonth() + 1).padStart(2, "0");
       const dd = String(hoje.getDate()).padStart(2, "0");
       document.getElementById("inp-data").value = `${yyyy}-${mm}-${dd}`;
+      atualizarRelogio();
+      setInterval(atualizarRelogio, 1000);
       carregarDadosSupabase(false);
       setInterval(() => carregarDadosSupabase(false), 15000);
     })();
