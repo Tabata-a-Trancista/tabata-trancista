@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thábata Transcista — Agendamento & Catálogo</title>
+  <style>
+    :root {
+      --bg-dark: #11081f;
+      --bg-panel: #1b0e30;
+      --bg-card: #241340;
+      --bg-input: #140a26;
+      --accent: #a855f7;
+      --accent-2: #ec4899;
+      --gold: #f5b942;
+      --text: #f8f5ff;
+      --muted: #b9a8d9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(168, 85, 247, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #28124a 0%, var(--bg-dark) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 8, 31, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--gold);
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 620px;
+      font-size: 0.98rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+
+    .btn-wpp {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-insta {
+      background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-header h2 {
+      font-size: 1.35rem;
+    }
+
+    .section-header span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .catalogo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    .card-modelo {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-modelo img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      display: block;
+      background: #120922;
+    }
+
+    .card-modelo-body {
+      padding: 16px;
+    }
+
+    .card-modelo h3 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+
+    .precos-mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .tag-preco {
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .agenda-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .agenda-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .panel h3 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      color: var(--gold);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .horarios-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .slot-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .slot-btn.selected {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .resumo-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    .resumo-linha {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    .resumo-destaque {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    .acoes-conclusao {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .acoes-conclusao {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-msg.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+
+    .status-msg.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .recibo-box {
+      margin-top: 16px;
+      background: #120922;
+      border: 1px dashed var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
+    }
+
+    .recibo-box.show {
+      display: block;
+    }
+
+    .obs-dia {
+      font-size: 0.85rem;
+      color: var(--gold);
+      margin-top: 4px;
+      min-height: 20px;
+    }
+
+    .sync-badge {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">TT</div>
+        <div>
+          <div class="brand-title">Thábata Transcista</div>
+          <div class="brand-sub">Tranças &amp; Penteados • Agendamento Online</div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-tab="inicio" onclick="trocarAba('inicio')">Início</button>
+        <button class="nav-btn" data-tab="agendar" onclick="trocarAba('agendar')">Agendar Agora</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ABA INICIO -->
+    <section id="tab-inicio" class="section active">
+      <div class="hero">
+        <div>
+          <h1>Thábata Transcista</h1>
+          <p>
+            Realce sua beleza com tranças feitas com cuidado, acabamento impecável e horários combinados
+            em sincronia com a agenda. Escolha seu modelo, veja os valores por tamanho e reserve seu horário.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-wpp" id="link-wpp-topo" href="https://wa.me/5513999999999" target="_blank" rel="noopener">
+              WhatsApp da Thábata
+            </a>
+            <a class="btn btn-insta" href="https://www.instagram.com/tabata_atrancista/" target="_blank" rel="noopener">
+              Instagram (@tabata_atrancista)
+            </a>
+            <button class="btn btn-primary" onclick="trocarAba('agendar')">
+              Montar Meu Agendamento
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Catálogo de Cabelos &amp; Modelos</h2>
+        <span id="info-sync-catalogo" class="sync-badge">Sincronizando com a agenda...</span>
+      </div>
+
+      <div class="catalogo-grid" id="grid-catalogo"></div>
+    </section>
+
+    <!-- ABA AGENDAR -->
+    <section id="tab-agendar" class="section">
+      <div class="section-header">
+        <h2>Agendar Atendimento — Thábata Transcista</h2>
+        <button class="btn btn-outline" onclick="carregarDadosSupabase(true)">Atualizar Horários</button>
+      </div>
+
+      <div class="agenda-layout">
+        <div class="panel">
+          <h3>1. Escolha o Cabelo, Tamanho, Dia e Horário</h3>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="sel-servico">Modelo de Cabelo</label>
+              <select id="sel-servico" onchange="atualizarResumoEHorarios()"></select>
+            </div>
+            <div class="field">
+              <label for="sel-tamanho">Tamanho do Cabelo</label>
+              <select id="sel-tamanho" onchange="atualizarResumoEHorarios()">
+                <option value="curto">Curto</option>
+                <option value="medio" selected>Médio</option>
+                <option value="longo">Longo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="inp-data">Dia Desejado</label>
+              <input type="date" id="inp-data" onchange="atualizarResumoEHorarios()" />
+              <div id="obs-do-dia" class="obs-dia"></div>
+            </div>
+            <div class="field">
+              <label>Horários Disponíveis</label>
+              <div id="lista-horarios" class="horarios-box"></div>
+            </div>
+          </div>
+
+          <div class="resumo-box">
+            <div class="resumo-linha">
+              <span>Duração estimada:</span>
+              <strong id="res-duracao">2h00</strong>
+            </div>
+            <div class="resumo-linha">
+              <span>Valor total do serviço:</span>
+              <strong id="res-total">R$ 0,00</strong>
+            </div>
+            <div class="resumo-linha resumo-destaque">
+              <span>Sinal pré-definido (50%):</span>
+              <span id="res-sinal">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>2. Seus Dados &amp; Confirmação</h3>
+
+          <div class="field">
+            <label for="cli-nome">Nome Completo *</label>
+            <input type="text" id="cli-nome" placeholder="Ex: Maria Clara Silva" />
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="cli-cpf">CPF *</label>
+              <input type="text" id="cli-cpf" placeholder="000.000.000-00" maxlength="14" />
+            </div>
+            <div class="field">
+              <label for="cli-tel">Telefone / WhatsApp *</label>
+              <input type="text" id="cli-tel" placeholder="(13) 99999-9999" maxlength="16" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cli-end">Endereço</label>
+            <input type="text" id="cli-end" placeholder="Rua, número, bairro, cidade" />
+          </div>
+
+          <div class="field">
+            <label for="cli-pref">Preferência de Cabelo / Cor do Jumbo</label>
+            <input type="text" id="cli-pref" placeholder="Ex: Jumbo Preto nº 1, comprimento na cintura" />
+          </div>
+
+          <div class="acoes-conclusao">
+            <button class="btn btn-primary" onclick="confirmarNoSite()">
+              Pagar Sinal 50% e Confirmar no Site
+            </button>
+            <button class="btn btn-wpp" onclick="finalizarNoWhatsApp()">
+              Concluir pelo WhatsApp
+            </button>
+          </div>
+
+          <div id="status-agendamento" class="status-msg"></div>
+
+          <div id="recibo-box" class="recibo-box">
+            <h3 style="margin-bottom:8px;">Recibo de Agendamento</h3>
+            <div id="recibo-conteudo" style="font-size:0.9rem; white-space:pre-line;"></div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-outline" onclick="baixarRecibo()">Baixar Recibo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SB_URL = "https://fhgaezrrhddiydtqqoar.supabase.co";
+    const SB_KEY = "sb_publishable_pvG6ItIdzc6uY3ZZ3z1hNA_eGECB_Ku";
+    const WHATSAPP_THABATA = "5513999999999"; // Troque pelo número com DDI+DDD se quiser
+
+    document.getElementById("link-wpp-topo").href = `https://wa.me/${WHATSAPP_THABATA}`;
+
+    const SERVICOS_PADRAO = [
+      { nome: "Nagô / Boxeadora", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 80, precoMedio: 110, precoLongo: 140 },
+      { nome: "Box Braids", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 200, precoMedio: 260, precoLongo: 340 },
+      { nome: "Knotless Braids", curtoMin: 210, medioMin: 270, longoMin: 360, precoCurto: 230, precoMedio: 300, precoLongo: 390 },
+      { nome: "Gypsy Braids", curtoMin: 210, medioMin: 280, longoMin: 360, precoCurto: 240, precoMedio: 310, precoLongo: 400 }
+    ];
+
+    let estadoSite = {
+      servicos: [...SERVICOS_PADRAO],
+      agendamentos: [],
+      dias: {},
+      dadosConsolidados: null
+    };
+
+    let horarioSelecionado = "";
+    let ultimoReciboTexto = "";
+
+    function svgModeloDataUrl(titulo, corA, corB) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${corA}"/>
+            <stop offset="100%" stop-color="${corB}"/>
+          </linearGradient>
+        </defs>
+        <rect width="480" height="320" fill="url(#g)"/>
+        <circle cx="240" cy="112" r="46" fill="#2c164b" stroke="#f5b942" stroke-width="3"/>
+        <path d="M165 258 C165 198, 315 198, 315 258" fill="#2c164b" stroke="#f5b942" stroke-width="3"/>
+        <rect x="24" y="254" width="432" height="44" rx="10" fill="rgba(17,8,31,0.78)"/>
+        <text x="240" y="282" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8f5ff" text-anchor="middle">${titulo}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function trocarAba(aba) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${aba}`).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${aba}"]`).classList.add("active");
+      if (aba === "agendar") atualizarResumoEHorarios();
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function horaParaMin(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return null;
+      const [h, m] = hhmm.split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function minParaHora(min) {
+      const h = Math.floor(min / 60) % 24;
+      const m = min % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    async function sbFetch(path, options = {}) {
+      const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          "apikey": SB_KEY,
+          "Authorization": `Bearer ${SB_KEY}`,
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt}`);
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    async function carregarDadosSupabase(mostrarFeedback = false) {
+      const badge = document.getElementById("info-sync-catalogo");
+      try {
+        const [estadoRows, servicosRows, agRows, diasRows] = await Promise.all([
+          sbFetch("agenda_estado?id=eq.principal&select=dados").catch(() => null),
+          sbFetch("agenda_servicos?select=*").catch(() => null),
+          sbFetch("agenda_agendamentos?select=*").catch(() => null),
+          sbFetch("agenda_dias?select=*").catch(() => null)
+        ]);
+
+        let dadosJson = null;
+        if (Array.isArray(estadoRows) && estadoRows[0] && estadoRows[0].dados) {
+          dadosJson = typeof estadoRows[0].dados === "string"
+            ? JSON.parse(estadoRows[0].dados)
+            : estadoRows[0].dados;
+        }
+        estadoSite.dadosConsolidados = dadosJson;
+
+        if (Array.isArray(servicosRows) && servicosRows.length > 0) {
+          estadoSite.servicos = servicosRows.map(s => ({
+            nome: s.nome,
+            curtoMin: s.curto_min || 90,
+            medioMin: s.medio_min || 120,
+            longoMin: s.longo_min || 150,
+            precoCurto: s.preco_curto || 0,
+            precoMedio: s.preco_medio || 0,
+            precoLongo: s.preco_longo || 0
+          }));
+        } else if (dadosJson && Array.isArray(dadosJson.servicos) && dadosJson.servicos.length > 0) {
+          estadoSite.servicos = dadosJson.servicos;
+        }
+
+        const listaAg = [];
+        if (Array.isArray(agRows)) {
+          agRows.forEach(r => listaAg.push({
+            data: r.data,
+            horaInicio: r.hora_inicio,
+            horaTermino: r.hora_termino,
+            duracaoMin: r.duracao_min || 120,
+            folgaMin: r.folga_min || 60,
+            bloqueioDia: Boolean(r.bloqueio_dia),
+            servico: r.servico || "",
+            cliente: r.cliente || ""
+          }));
+        }
+        if (dadosJson && Array.isArray(dadosJson.registros)) {
+          dadosJson.registros.forEach(r => {
+            const jaExiste = listaAg.some(x => x.data === r.data && x.horaInicio === r.horaInicio);
+            if (!jaExiste) listaAg.push(r);
+          });
+        }
+        estadoSite.agendamentos = listaAg;
+
+        const mapaDias = {};
+        if (dadosJson && dadosJson.diasInfo && typeof dadosJson.diasInfo === "object") {
+          Object.entries(dadosJson.diasInfo).forEach(([dt, info]) => {
+            mapaDias[dt] = {
+              fechadoManual: Boolean(info.fechadoManual),
+              observacao: info.observacao || ""
+            };
+          });
+        }
+        if (Array.isArray(diasRows)) {
+          diasRows.forEach(d => {
+            mapaDias[d.data] = {
+              fechadoManual: Boolean(d.fechado_manual),
+              observacao: d.observacao || ""
+            };
+          });
+        }
+        estadoSite.dias = mapaDias;
+
+        renderizarCatalogo();
+        popularSelectServicos();
+        atualizarResumoEHorarios();
+
+        const agoraStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        badge.textContent = `Sincronizado às ${agoraStr}`;
+        if (mostrarFeedback) mostrarStatus("Horários e valores atualizados com a agenda!", "ok");
+      } catch (err) {
+        badge.textContent = "Usando dados base (verifique conexão)";
+        renderizarCatalogo();
+        popularSelectServicos();
+        atualizarResumoEHorarios();
+        if (mostrarFeedback) mostrarStatus(`Aviso ao sincronizar: ${err.message}`, "err");
+      }
+    }
+
+    function renderizarCatalogo() {
+      const grid = document.getElementById("grid-catalogo");
+      const cores = [
+        ["#581c87", "#9d174d"],
+        ["#4c1d95", "#be185d"],
+        ["#6b21a8", "#b45309"],
+        ["#3b0764", "#831843"]
+      ];
+      grid.innerHTML = estadoSite.servicos.map((srv, idx) => {
+        const [c1, c2] = cores[idx % cores.length];
+        const imgSrc = svgModeloDataUrl(srv.nome, c1, c2);
+        return `
+          <article class="card-modelo">
+            <img src="${imgSrc}" alt="${srv.nome}" />
+            <div class="card-modelo-body">
+              <h3>${srv.nome}</h3>
+              <div class="precos-mini">
+                <span class="tag-preco">Curto: ${formatarMoeda(srv.precoCurto)}</span>
+                <span class="tag-preco">Médio: ${formatarMoeda(srv.precoMedio)}</span>
+                <span class="tag-preco">Longo: ${formatarMoeda(srv.precoLongo)}</span>
+              </div>
+              <button class="btn btn-primary" style="width:100%;" onclick="escolherServicoParaAgendar(${idx})">
+                Escolher este cabelo
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function popularSelectServicos() {
+      const sel = document.getElementById("sel-servico");
+      const atual = Number(sel.value || 0);
+      sel.innerHTML = estadoSite.servicos.map((s, i) => `<option value="${i}">${s.nome}</option>`).join("");
+      sel.value = String(Math.min(atual, Math.max(0, estadoSite.servicos.length - 1)));
+    }
+
+    function escolherServicoParaAgendar(idx) {
+      document.getElementById("sel-servico").value = String(idx);
+      trocarAba("agendar");
+    }
+
+    function obterDetalheServico() {
+      const idx = Number(document.getElementById("sel-servico").value || 0);
+      const tam = document.getElementById("sel-tamanho").value;
+      const srv = estadoSite.servicos[idx] || SERVICOS_PADRAO[0];
+      if (tam === "curto") {
+        return { srv, tam: "Curto", durMin: srv.curtoMin || 90, preco: srv.precoCurto || 0 };
+      }
+      if (tam === "longo") {
+        return { srv, tam: "Longo", durMin: srv.longoMin || 150, preco: srv.precoLongo || 0 };
+      }
+      return { srv, tam: "Médio", durMin: srv.medioMin || 120, preco: srv.precoMedio || 0 };
+    }
+
+    function ehFolgaFixaDataIso(dataIso) {
+      if (!dataIso) return false;
+      const [y, m, d] = dataIso.split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      const diaSem = dt.getDay(); // 0 = Dom, 1 = Seg
+      return diaSem === 0 || diaSem === 1;
+    }
+
+    function calcularHorariosDisponiveis(dataIso, durMin, folgaMin = 60) {
+      const box = document.getElementById("lista-horarios");
+      const obsEl = document.getElementById("obs-do-dia");
+      obsEl.textContent = "";
+
+      if (!dataIso) {
+        box.innerHTML = `<span style="color:var(--muted);font-size:0.88rem;">Selecione um dia.</span>`;
+        horarioSelecionado = "";
+        return;
+      }
+
+      const infoDia = estadoSite.dias[dataIso] || { fechadoManual: false, observacao: "" };
+      if (infoDia.observacao) {
+        obsEl.textContent = `Observação do dia: ${infoDia.observacao}`;
+      }
+
+      if (ehFolgaFixaDataIso(dataIso) || infoDia.fechadoManual) {
+        box.innerHTML = `<span style="color:#fca5a5;font-size:0.88rem;">Dia indisponível / fechado para agendamento.</span>`;
+        horarioSelecionado = "";
+        return;
+      }
+
+      const regsDia = estadoSite.agendamentos.filter(r => r.data === dataIso);
+      if (regsDia.some(r => r.bloqueioDia)) {
+        box.innerHTML = `<span style="color:#fca5a5;font-size:0.88rem;">Dia bloqueado na agenda.</span>`;
+        horarioSelecionado = "";
+        return;
+      }
+
+      const candidatos = ["08:00", "09:00", "10:00", "13:00", "14:00", "15:00", "16:00"];
+      const livres = candidatos.filter(hhmm => {
+        const iniA = horaParaMin(hhmm);
+        const fimA = iniA + durMin + folgaMin;
+        return !regsDia.some(r => {
+          const iniB = horaParaMin(r.horaInicio);
+          if (iniB === null) return false;
+          const durB = r.duracaoMin || 120;
+          const folgaB = r.folgaMin || 60;
+          const fimB = iniB + durB + folgaB;
+          return iniA < fimB && fimA > iniB;
+        });
+      });
+
+      if (livres.length === 0) {
+        box.innerHTML = `<span style="color:#fca5a5;font-size:0.88rem;">Sem horários livres compatíveis neste dia.</span>`;
+        horarioSelecionado = "";
+        return;
+      }
+
+      if (!livres.includes(horarioSelecionado)) {
+        horarioSelecionado = livres[0];
+      }
+
+      box.innerHTML = livres.map(h => `
+        <button type="button" class="slot-btn ${h === horarioSelecionado ? "selected" : ""}" onclick="selecionarHorario('${h}')">
+          ${h}
+        </button>
+      `).join("");
+    }
+
+    function selecionarHorario(h) {
+      horarioSelecionado = h;
+      atualizarResumoEHorarios();
+    }
+
+    function atualizarResumoEHorarios() {
+      const det = obterDetalheServico();
+      const dataIso = document.getElementById("inp-data").value;
+      const horas = Math.floor(det.durMin / 60);
+      const mins = det.durMin % 60;
+      document.getElementById("res-duracao").textContent = `${horas}h${String(mins).padStart(2, "0")}`;
+      document.getElementById("res-total").textContent = formatarMoeda(det.preco);
+      document.getElementById("res-sinal").textContent = formatarMoeda(det.preco * 0.5);
+      calcularHorariosDisponiveis(dataIso, det.durMin, 60);
+    }
+
+    function mostrarStatus(msg, tipo = "ok") {
+      const el = document.getElementById("status-agendamento");
+      el.className = `status-msg ${tipo}`;
+      el.textContent = msg;
+    }
+
+    function lerFormularioCliente() {
+      const nome = document.getElementById("cli-nome").value.trim();
+      const cpf = document.getElementById("cli-cpf").value.trim();
+      const telefone = document.getElementById("cli-tel").value.trim();
+      const endereco = document.getElementById("cli-end").value.trim();
+      const preferencia = document.getElementById("cli-pref").value.trim();
+      const dataIso = document.getElementById("inp-data").value;
+      const det = obterDetalheServico();
+
+      if (!nome || !cpf || !telefone) {
+        throw new Error("Preencha Nome, CPF e Telefone/WhatsApp para continuar.");
+      }
+      if (!dataIso || !horarioSelecionado) {
+        throw new Error("Escolha um dia e um horário disponível.");
+      }
+
+      const iniMin = horaParaMin(horarioSelecionado);
+      const fimStr = minParaHora(iniMin + det.durMin);
+
+      return {
+        cliente: { nome, cpf, telefone, endereco, preferencia },
+        agendamento: {
+          data: dataIso,
+          hora_inicio: horarioSelecionado,
+          hora_termino: fimStr,
+          duracao_min: det.durMin,
+          folga_min: 60,
+          bloqueio_dia: false,
+          concluido: false,
+          servico: `${det.srv.nome} (${det.tam})`,
+          cliente: nome,
+          cabelo_info: preferencia || det.srv.nome,
+          dificuldade_cabelo: "Medio",
+          valor_total: det.preco,
+          sinal_pago: true,
+          origem: "SITE"
+        },
+        det,
+        dataIso
+      };
+    }
+
+    async function salvarNoSupabase(cliente, agendamento, origemOverride = null) {
+      const agFinal = origemOverride ? { ...agendamento, origem: origemOverride, sinal_pago: origemOverride === "SITE" } : agendamento;
+
+      await sbFetch("agenda_clientes", {
+        method: "POST",
+        headers: { "Prefer": "return=minimal" },
+        body: JSON.stringify(cliente)
+      });
+
+      await sbFetch("agenda_agendamentos", {
+        method: "POST",
+        headers: { "Prefer": "return=minimal" },
+        body: JSON.stringify(agFinal)
+      });
+
+      if (estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object") {
+        const consolidado = { ...estadoSite.dadosConsolidados };
+        consolidado.clientes = Array.isArray(consolidado.clientes) ? [...consolidado.clientes, cliente] : [cliente];
+        consolidado.registros = Array.isArray(consolidado.registros) ? [...consolidado.registros] : [];
+        consolidado.registros.push({
+          data: agFinal.data,
+          horaInicio: agFinal.hora_inicio,
+          horaTermino: agFinal.hora_termino,
+          duracaoMin: agFinal.duracao_min,
+          folgaMin: agFinal.folga_min,
+          bloqueioDia: false,
+          concluido: false,
+          servico: agFinal.servico,
+          cliente: agFinal.cliente,
+          cabeloInfo: agFinal.cabelo_info,
+          dificuldadeCabelo: agFinal.dificuldade_cabelo,
+          valorTotal: agFinal.valor_total,
+          sinalPago: agFinal.sinal_pago,
+          origem: agFinal.origem
+        });
+
+        await sbFetch("agenda_estado?on_conflict=id", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({ id: "principal", dados: consolidado })
+        });
+      }
+    }
+
+    function gerarReciboTexto(cliente, agendamento, det, statusPgto) {
+      const sinal = det.preco * 0.5;
+      const restante = det.preco - sinal;
+      return [
+        "THÁBATA TRANSCISTA — COMPROVANTE DE AGENDAMENTO",
+        "-----------------------------------------------",
+        `Cliente: ${cliente.nome}`,
+        `CPF: ${cliente.cpf}`,
+        `WhatsApp: ${cliente.telefone}`,
+        cliente.endereco ? `Endereço: ${cliente.endereco}` : null,
+        `Data: ${agendamento.data} às ${agendamento.hora_inicio} (até ${agendamento.hora_termino})`,
+        `Serviço: ${agendamento.servico}`,
+        `Valor Total: ${formatarMoeda(det.preco)}`,
+        `Sinal (50%): ${formatarMoeda(sinal)} — ${statusPgto}`,
+        `Restante no dia: ${formatarMoeda(restante)}`
+      ].filter(Boolean).join("\n");
+    }
+
+    async function confirmarNoSite() {
+      try {
+        const { cliente, agendamento, det } = lerFormularioCliente();
+        await salvarNoSupabase(cliente, agendamento, "SITE");
+
+        const recibo = gerarReciboTexto(cliente, agendamento, det, "Sinal 50% confirmado no site");
+        ultimoReciboTexto = recibo;
+        document.getElementById("recibo-conteudo").textContent = recibo;
+        document.getElementById("recibo-box").classList.add("show");
+        mostrarStatus("Agendamento confirmado, cliente salva e recibo liberado!", "ok");
+        await carregarDadosSupabase(false);
+      } catch (err) {
+        mostrarStatus(err.message, "err");
+      }
+    }
+
+    async function finalizarNoWhatsApp() {
+      try {
+        const { cliente, agendamento, det } = lerFormularioCliente();
+        await salvarNoSupabase(cliente, agendamento, "WHATSAPP_PENDENTE");
+
+        const sinal = formatarMoeda(det.preco * 0.5);
+        const total = formatarMoeda(det.preco);
+        const textoWpp = encodeURIComponent(
+          `Olá Thábata! Quero concluir meu agendamento:\n` +
+          `• Nome: ${cliente.nome}\n` +
+          `• Telefone: ${cliente.telefone}\n` +
+          `• CPF: ${cliente.cpf}\n` +
+          `• Serviço: ${agendamento.servico}\n` +
+          `• Data/Hora: ${agendamento.data} às ${agendamento.hora_inicio}\n` +
+          `• Total: ${total} | Sinal 50%: ${sinal}`
+        );
+
+        const recibo = gerarReciboTexto(cliente, agendamento, det, "Enviado para conclusão via WhatsApp");
+        ultimoReciboTexto = recibo;
+        document.getElementById("recibo-conteudo").textContent = recibo;
+        document.getElementById("recibo-box").classList.add("show");
+        mostrarStatus("Dados enviados para o sistema e abrindo o WhatsApp da Thábata...", "ok");
+
+        window.open(`https://wa.me/${WHATSAPP_THABATA}?text=${textoWpp}`, "_blank", "noopener");
+        await carregarDadosSupabase(false);
+      } catch (err) {
+        mostrarStatus(err.message, "err");
+      }
+    }
+
+    function baixarRecibo() {
+      if (!ultimoReciboTexto) return;
+      const blob = new Blob([ultimoReciboTexto], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "recibo-thabata-transcista.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    (function init() {
+      const hoje = new Date();
+      const yyyy = hoje.getFullYear();
+      const mm = String(hoje.getMonth() + 1).padStart(2, "0");
+      const dd = String(hoje.getDate()).padStart(2, "0");
+      document.getElementById("inp-data").value = `${yyyy}-${mm}-${dd}`;
+      carregarDadosSupabase(false);
+    })();
+  </script>
+</body>
+</html>
