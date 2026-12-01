@@ -431,7 +431,7 @@
     .card-media {
       position: relative;
       width: 100%;
-      height: 245px;
+      height: 295px;
       background: #09080b;
       border-bottom: 1px solid var(--border-gold);
       overflow: hidden;
@@ -442,9 +442,20 @@
       z-index: 2;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center 20%;
+      object-fit: contain;
+      object-position: center top;
       display: block;
+    }
+
+    .card-media img.ajuste-auto-cover {
+      object-fit: cover;
+      object-position: center 15%;
+    }
+
+    .card-media img.ajuste-auto-contain {
+      object-fit: contain;
+      object-position: center top;
+      background: #09080b;
     }
 
     .card-media svg.esboco-bg {
@@ -457,47 +468,47 @@
     }
 
     .card-modelo-body {
-      padding: 12px 13px 13px;
+      padding: 10px 11px 11px;
     }
 
     .card-modelo h3 {
-      font-size: 1.04rem;
+      font-size: 1rem;
       color: var(--text);
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .tempo-modelo {
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       color: var(--muted);
-      margin-bottom: 6px;
-      line-height: 1.3;
+      margin-bottom: 4px;
+      line-height: 1.25;
     }
 
     .bloco-jumbo-cat {
-      font-size: 0.7rem;
+      font-size: 0.67rem;
       font-weight: 700;
-      color: var(--muted);
-      margin-top: 5px;
-      margin-bottom: 3px;
+      color: var(--gold-bright);
+      margin-top: 4px;
+      margin-bottom: 2px;
     }
 
     .precos-mini {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin-bottom: 6px;
+      gap: 3px;
+      margin-bottom: 4px;
     }
 
     .tag-preco {
       background: var(--gold-soft);
       border: 1px solid var(--border-gold);
       color: var(--gold-bright);
-      font-size: 0.67rem;
+      font-size: 0.64rem;
       font-weight: 700;
-      padding: 3px 5px;
-      border-radius: 7px;
+      padding: 2px 4px;
+      border-radius: 6px;
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .agenda-layout {
@@ -871,38 +882,38 @@
       }
 
       .card-media {
-        height: 165px;
+        height: 195px;
       }
 
       .card-modelo-body {
-        padding: 9px 10px 10px;
+        padding: 8px 9px 9px;
       }
 
       .card-modelo h3 {
-        font-size: 0.92rem;
-        margin-bottom: 2px;
+        font-size: 0.9rem;
+        margin-bottom: 1px;
       }
 
       .tempo-modelo {
-        font-size: 0.68rem;
-        margin-bottom: 4px;
+        font-size: 0.65rem;
+        margin-bottom: 3px;
       }
 
       .bloco-jumbo-cat {
-        font-size: 0.64rem;
-        margin-top: 4px;
+        font-size: 0.62rem;
+        margin-top: 3px;
         margin-bottom: 2px;
       }
 
       .precos-mini {
         grid-template-columns: 1fr;
-        gap: 3px;
-        margin-bottom: 5px;
+        gap: 2px;
+        margin-bottom: 4px;
       }
 
       .tag-preco {
-        font-size: 0.65rem;
-        padding: 2px 5px;
+        font-size: 0.62rem;
+        padding: 2px 4px;
       }
 
       .form-grid,
@@ -1583,6 +1594,25 @@
       return `modelo-${base || "cabelo"}.png`;
     }
 
+    function ajustarEnquadramentoAutomatico(imgEl) {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const box = imgEl.parentElement;
+      const boxW = (box && box.clientWidth) ? box.clientWidth : 265;
+      const boxH = (box && box.clientHeight) ? box.clientHeight : 295;
+      const ratioBox = boxW / Math.max(1, boxH);
+      const ratioImg = imgEl.naturalWidth / Math.max(1, imgEl.naturalHeight);
+
+      imgEl.classList.remove("ajuste-auto-cover", "ajuste-auto-contain");
+      // Se a foto for mais alta/longa que o quadro (ou muito mais larga), usa contain para não cortar tranças;
+      // se tiver proporção parecida com o quadro, preenche com cover sem cortar as bordas principais.
+      const distorcao = Math.max(ratioBox / ratioImg, ratioImg / ratioBox);
+      if (distorcao > 1.28) {
+        imgEl.classList.add("ajuste-auto-contain");
+      } else {
+        imgEl.classList.add("ajuste-auto-cover");
+      }
+    }
+
     function formatarDuracaoTexto(min) {
       const total = Number(min || 0);
       const h = Math.floor(total / 60);
@@ -1763,7 +1793,7 @@
           <article class="card-modelo">
             <div class="card-media">
               ${esbocoSvgMarkup(srv.nome, `${rotuloGenero} • Curto / Médio / Longo`)}
-              <img src="${arquivoImg}" alt="Modelo ${srv.nome} ${rotuloGenero}" onerror="this.style.display='none'" />
+              <img src="${arquivoImg}" alt="Modelo ${srv.nome} ${rotuloGenero}" onload="ajustarEnquadramentoAutomatico(this)" onerror="this.style.display='none'" />
             </div>
             <div class="card-modelo-body">
               <h3>${srv.nome}</h3>
@@ -1783,7 +1813,7 @@
                 <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.jumboLongoMin)})<br/>${formatarMoeda(srv.precoJumboLongo)}</span>
               </div>
 
-              <button class="btn btn-ouro-glitter" style="width:100%;margin-top:4px;" onclick="escolherServicoParaAgendar(${idxGlobal})">
+              <button class="btn btn-ouro-glitter" style="width:100%;margin-top:4px;padding:8px 12px;font-size:0.84rem;" onclick="escolherServicoParaAgendar(${idxGlobal})">
                 Escolher este cabelo
               </button>
             </div>
