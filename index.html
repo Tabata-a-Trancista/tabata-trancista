@@ -163,29 +163,33 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
-    /* Moldura redonda para a logo */
+    /* Moldura circular centralizada permitindo que galinhos/detalhes passem para fora */
     .logo-wrap {
-      width: 50px;
-      height: 50px;
+      position: relative;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       border: 1.5px solid var(--gold-bright);
       background: var(--bg-card);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
       flex-shrink: 0;
-      box-shadow: 0 0 14px rgba(248, 214, 109, 0.2);
+      box-shadow: 0 0 14px rgba(248, 214, 109, 0.22);
     }
 
     .logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
+      width: 122%;
+      height: 122%;
+      max-width: none;
+      object-fit: contain;
+      object-position: center center;
       display: block;
+      pointer-events: none;
     }
 
     .logo-fallback {
@@ -593,6 +597,14 @@
       border-radius: 10px;
       font-size: 0.94rem;
       outline: none;
+      color-scheme: dark;
+    }
+
+    /* Deixa o icone de calendario claro e visivel no Chrome desktop */
+    .field input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(1.35);
+      opacity: 0.95;
+      cursor: pointer;
     }
 
     .field input:focus,
@@ -738,8 +750,8 @@
       }
 
       .logo-wrap {
-        width: 40px;
-        height: 40px;
+        width: 42px;
+        height: 42px;
         border-radius: 50%;
       }
 
@@ -1588,8 +1600,7 @@
       if (!dataIso) return false;
       const [y, m, d] = dataIso.split("-").map(Number);
       const dt = new Date(y, (m || 1) - 1, d || 1);
-      const diaSem = dt.getDay();
-      return diaSem === 0 || diaSem === 1;
+      return dt.getDay() === 0;
     }
 
     function respeitaLimiteNoturno(iniMin, durMin) {
