@@ -166,7 +166,6 @@
       gap: 14px;
     }
 
-    /* Moldura circular centralizada permitindo que galinhos/detalhes passem para fora */
     .logo-wrap {
       position: relative;
       width: 52px;
@@ -600,7 +599,6 @@
       color-scheme: dark;
     }
 
-    /* Deixa o icone de calendario claro e visivel no Chrome desktop */
     .field input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(1) brightness(1.35);
       opacity: 0.95;
@@ -955,7 +953,6 @@
   </header>
 
   <main class="container">
-    <!-- ABA INICIO -->
     <section id="tab-inicio" class="section active">
       <div class="hero-grid">
         <div class="hero">
@@ -996,7 +993,6 @@
 
       <div class="catalogo-grid" id="grid-catalogo"></div>
 
-      <!-- PROVADOR COM DETECCAO DE ROSTO/CABECA -->
       <div class="provador-panel">
         <div class="section-header">
           <h2 class="texto-ouro-glitter">Provador de Esboço de Tranças</h2>
@@ -1073,7 +1069,6 @@
       </div>
     </section>
 
-    <!-- ABA AGENDAR -->
     <section id="tab-agendar" class="section">
       <div class="section-header">
         <h2 class="texto-ouro-glitter">Agendar Atendimento — Tabata A Transcista</h2>
@@ -1423,6 +1418,12 @@
       return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
+    function formatarDataBr(dataIso) {
+      if (!dataIso || !dataIso.includes("-")) return dataIso || "";
+      const [y, m, d] = dataIso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
     function horaParaMin(hhmm) {
       if (!hhmm || !hhmm.includes(":")) return null;
       const [h, m] = hhmm.split(":").map(Number);
@@ -1706,7 +1707,7 @@
       const det = obterDetalheServico();
 
       if (!nome || !cpf || !telefone) {
-        throw new Error("Preencha Nome, CPF e Telefone/WhatsApp para continuar.");
+        throw new Error("Preencha Nome, CPF e Telefone/WhatsApp para confirmar pelo site.");
       }
       if (!dataIso || !horarioSelecionado) {
         throw new Error("Escolha um dia e um horário disponível.");
@@ -1762,9 +1763,7 @@
             Sinal_50_Porcento: formatarMoeda(det.preco * 0.5)
           })
         });
-      } catch (_) {
-        // Nao bloqueia a confirmacao do agendamento se o envio de e-mail falhar
-      }
+      } catch (_) {}
     }
 
     async function salvarNoSupabase(cliente, agendamento, origemOverride = null) {
@@ -1848,35 +1847,25 @@
       }
     }
 
-    async function finalizarNoWhatsApp() {
-      try {
-        const { cliente, agendamento, det } = lerFormularioCliente();
-        await salvarNoSupabase(cliente, agendamento, "WHATSAPP_PENDENTE");
-        await notificarEmailTabata(cliente, agendamento, det, "Enviado para conclusão via WhatsApp");
+    function finalizarNoWhatsApp() {
+      const det = obterDetalheServico();
+      const dataIso = document.getElementById("inp-data").value;
+      const nomeOpcional = document.getElementById("cli-nome").value.trim();
 
-        const sinal = formatarMoeda(det.preco * 0.5);
-        const total = formatarMoeda(det.preco);
-        const textoWpp = encodeURIComponent(
-          `Olá Tabata A Transcista! Quero concluir meu agendamento:\n` +
-          `• Nome: ${cliente.nome}\n` +
-          `• Telefone: ${cliente.telefone}\n` +
-          `• CPF: ${cliente.cpf}\n` +
-          `• Serviço: ${agendamento.servico}\n` +
-          `• Data/Hora: ${agendamento.data} às ${agendamento.hora_inicio}\n` +
-          `• Total: ${total} | Sinal 50%: ${sinal}`
-        );
-
-        const recibo = gerarReciboTexto(cliente, agendamento, det, "Enviado para conclusão via WhatsApp");
-        ultimoReciboTexto = recibo;
-        document.getElementById("recibo-conteudo").textContent = recibo;
-        document.getElementById("recibo-box").classList.add("show");
-        mostrarStatus("Dados enviados para o sistema e abrindo o WhatsApp...", "ok");
-
-        window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${textoWpp}`, "_blank", "noopener");
-        await carregarDadosSupabase(false);
-      } catch (err) {
-        mostrarStatus(err.message, "err");
+      if (!dataIso || !horarioSelecionado) {
+        mostrarStatus("Escolha um dia e um horário disponível antes de abrir o WhatsApp.", "err");
+        return;
       }
+
+      const saudacao = nomeOpcional ? `Oi, eu sou ${nomeOpcional}` : "Oi, eu sou uma cliente";
+      const dataBr = formatarDataBr(dataIso);
+      const mensagem =
+        `${saudacao}, escolhi o cabelo ${det.srv.nome.toLowerCase()}, ` +
+        `tamanho ${det.tam.toLowerCase()}, no dia ${dataBr}, ` +
+        `no horário ${horarioSelecionado} e gostaria de concluir o pedido com você.`;
+
+      mostrarStatus("Abrindo o WhatsApp com os detalhes escolhidos...", "ok");
+      window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(mensagem)}`, "_blank", "noopener");
     }
 
     function baixarRecibo() {
