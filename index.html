@@ -413,7 +413,7 @@
 
     .catalogo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
       gap: 18px;
       margin-bottom: 34px;
     }
@@ -471,20 +471,28 @@
       margin-bottom: 8px;
     }
 
+    .bloco-jumbo-cat {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
     .precos-mini {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .tag-preco {
       background: var(--gold-soft);
       border: 1px solid var(--border-gold);
       color: var(--gold-bright);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 8px;
     }
 
@@ -1007,15 +1015,27 @@
 
           <div class="form-grid">
             <div class="field">
-              <label id="lbl-opcao-tamanho" for="sel-tamanho">Tamanho do Cabelo</label>
-              <select id="sel-tamanho" onchange="atualizarResumoEHorarios()"></select>
+              <label id="lbl-opcao-tamanho" for="sel-tamanho">Tamanho do Cabelo (Curto / Médio / Longo)</label>
+              <select id="sel-tamanho" onchange="atualizarResumoEHorarios()">
+                <option value="curto">Curto</option>
+                <option value="medio" selected>Médio</option>
+                <option value="longo">Longo</option>
+              </select>
             </div>
             <div class="field">
-              <label for="inp-data">Dia Desejado</label>
-              <input type="date" id="inp-data" onchange="atualizarResumoEHorarios()" />
-              <div class="aviso-antecedencia">Disponível a partir de 2 dias à frente. Para hoje/amanhã, chame no WhatsApp.</div>
-              <div id="obs-do-dia" class="obs-dia"></div>
+              <label for="sel-jumbo">Opção com Jumbo ou Sem Jumbo</label>
+              <select id="sel-jumbo" onchange="atualizarResumoEHorarios()">
+                <option value="sem_jumbo" selected>Sem Jumbo</option>
+                <option value="com_jumbo">Com Jumbo</option>
+              </select>
             </div>
+          </div>
+
+          <div class="field">
+            <label for="inp-data">Dia Desejado</label>
+            <input type="date" id="inp-data" onchange="atualizarResumoEHorarios()" />
+            <div class="aviso-antecedencia">Disponível a partir de 2 dias à frente. Para hoje/amanhã, chame no WhatsApp.</div>
+            <div id="obs-do-dia" class="obs-dia"></div>
           </div>
 
           <div class="field">
@@ -1120,52 +1140,285 @@
 
     document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
 
-    // 21 Modelos Femininos separados (com Curto, Medio, Longo e tempo estimado)
-    // + 18 Modelos Masculinos separados (com Sem Jumbo e Com Jumbo e tempo estimado)
+    // Valores baseados no padrão médio/médio-alto de trancista especializada na região/litoral (Itanhaém/SP)
+    // Cada item possui Curto, Médio e Longo tanto SEM JUMBO quanto COM JUMBO, com tempos estimados
     const SERVICOS_PADRAO = [
       // === FEMININOS (21) ===
-      { genero: "feminino", nome: "Boxeadora", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 90, precoMedio: 115, precoLongo: 145 },
-      { genero: "feminino", nome: "Tiara", curtoMin: 75, medioMin: 95, longoMin: 120, precoCurto: 65, precoMedio: 85, precoLongo: 105 },
-      { genero: "feminino", nome: "Nagô", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 80, precoMedio: 110, precoLongo: 140 },
-      { genero: "feminino", nome: "Twister", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 160, precoMedio: 220, precoLongo: 280 },
-      { genero: "feminino", nome: "Ghana Braids", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 160, precoMedio: 200, precoLongo: 250 },
-      { genero: "feminino", nome: "Stich", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 150, precoMedio: 190, precoLongo: 240 },
-      { genero: "feminino", nome: "Boho Braids", curtoMin: 210, medioMin: 280, longoMin: 360, precoCurto: 240, precoMedio: 310, precoLongo: 400 },
-      { genero: "feminino", nome: "French Curl", curtoMin: 180, medioMin: 240, longoMin: 320, precoCurto: 220, precoMedio: 290, precoLongo: 370 },
-      { genero: "feminino", nome: "Fulani Braids", curtoMin: 180, medioMin: 240, longoMin: 320, precoCurto: 260, precoMedio: 340, precoLongo: 420 },
-      { genero: "feminino", nome: "Gipsy Braids", curtoMin: 210, medioMin: 280, longoMin: 360, precoCurto: 240, precoMedio: 310, precoLongo: 400 },
-      { genero: "feminino", nome: "Box Braids", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 200, precoMedio: 260, precoLongo: 340 },
-      { genero: "feminino", nome: "Topo", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 110, precoMedio: 140, precoLongo: 170 },
-      { genero: "feminino", nome: "Lateral", curtoMin: 75, medioMin: 100, longoMin: 125, precoCurto: 90, precoMedio: 120, precoLongo: 150 },
-      { genero: "feminino", nome: "Topo Todo", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 140, precoMedio: 180, precoLongo: 220 },
-      { genero: "feminino", nome: "Knotless Braids", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 220, precoMedio: 290, precoLongo: 380 },
-      { genero: "feminino", nome: "Goddess Braids", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 240, precoMedio: 320, precoLongo: 420 },
-      { genero: "feminino", nome: "Triangle Braids", curtoMin: 180, medioMin: 240, longoMin: 320, precoCurto: 210, precoMedio: 280, precoLongo: 360 },
-      { genero: "feminino", nome: "Faux Locks", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 220, precoMedio: 290, precoLongo: 370 },
-      { genero: "feminino", nome: "Lemonade", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 150, precoMedio: 190, precoLongo: 240 },
-      { genero: "feminino", nome: "Entrelace", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 160, precoMedio: 200, precoLongo: 250 },
-      { genero: "feminino", nome: "Crochet Braids", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 180, precoMedio: 230, precoLongo: 290 },
+      {
+        genero: "feminino", nome: "Boxeadora",
+        curtoMin: 80, medioMin: 110, longoMin: 140,
+        precoCurto: 90, precoMedio: 115, precoLongo: 145,
+        jumboCurtoMin: 105, jumboMedioMin: 135, jumboLongoMin: 165,
+        precoJumboCurto: 120, precoJumboMedio: 150, precoJumboLongo: 185
+      },
+      {
+        genero: "feminino", nome: "Tiara",
+        curtoMin: 75, medioMin: 95, longoMin: 120,
+        precoCurto: 75, precoMedio: 95, precoLongo: 120,
+        jumboCurtoMin: 95, jumboMedioMin: 120, jumboLongoMin: 145,
+        precoJumboCurto: 105, precoJumboMedio: 130, precoJumboLongo: 160
+      },
+      {
+        genero: "feminino", nome: "Nagô",
+        curtoMin: 90, medioMin: 120, longoMin: 150,
+        precoCurto: 85, precoMedio: 115, precoLongo: 145,
+        jumboCurtoMin: 115, jumboMedioMin: 145, jumboLongoMin: 180,
+        precoJumboCurto: 120, precoJumboMedio: 155, precoJumboLongo: 190
+      },
+      {
+        genero: "feminino", nome: "Twister",
+        curtoMin: 150, medioMin: 210, longoMin: 270,
+        precoCurto: 170, precoMedio: 230, precoLongo: 295,
+        jumboCurtoMin: 180, jumboMedioMin: 240, jumboLongoMin: 300,
+        precoJumboCurto: 210, precoJumboMedio: 275, precoJumboLongo: 345
+      },
+      {
+        genero: "feminino", nome: "Ghana Braids",
+        curtoMin: 120, medioMin: 150, longoMin: 190,
+        precoCurto: 145, precoMedio: 185, precoLongo: 230,
+        jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
+        precoJumboCurto: 180, precoJumboMedio: 225, precoJumboLongo: 275
+      },
+      {
+        genero: "feminino", nome: "Stich",
+        curtoMin: 120, medioMin: 155, longoMin: 195,
+        precoCurto: 140, precoMedio: 180, precoLongo: 225,
+        jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
+        precoJumboCurto: 175, precoJumboMedio: 220, precoJumboLongo: 270
+      },
+      {
+        genero: "feminino", nome: "Boho Braids",
+        curtoMin: 200, medioMin: 260, longoMin: 340,
+        precoCurto: 220, precoMedio: 285, precoLongo: 365,
+        jumboCurtoMin: 220, jumboMedioMin: 290, longoMin: 370,
+        precoJumboCurto: 265, precoJumboMedio: 340, precoJumboLongo: 430
+      },
+      {
+        genero: "feminino", nome: "French Curl",
+        curtoMin: 180, medioMin: 240, longoMin: 320,
+        precoCurto: 205, precoMedio: 270, precoLongo: 345,
+        jumboCurtoMin: 200, jumboMedioMin: 265, jumboLongoMin: 340,
+        precoJumboCurto: 245, precoJumboMedio: 320, precoJumboLongo: 405
+      },
+      {
+        genero: "feminino", nome: "Fulani Braids",
+        curtoMin: 170, medioMin: 230, longoMin: 300,
+        precoCurto: 210, precoMedio: 275, precoLongo: 350,
+        jumboCurtoMin: 195, jumboMedioMin: 255, jumboLongoMin: 330,
+        precoJumboCurto: 250, precoJumboMedio: 325, precoJumboLongo: 410
+      },
+      {
+        genero: "feminino", nome: "Gipsy Braids",
+        curtoMin: 200, medioMin: 265, longoMin: 345,
+        precoCurto: 215, precoMedio: 280, precoLongo: 360,
+        jumboCurtoMin: 220, jumboMedioMin: 290, jumboLongoMin: 370,
+        precoJumboCurto: 260, precoJumboMedio: 335, precoJumboLongo: 425
+      },
+      {
+        genero: "feminino", nome: "Box Braids",
+        curtoMin: 180, medioMin: 240, longoMin: 330,
+        precoCurto: 185, precoMedio: 240, precoLongo: 310,
+        jumboCurtoMin: 195, jumboMedioMin: 260, jumboLongoMin: 345,
+        precoJumboCurto: 225, precoJumboMedio: 290, precoJumboLongo: 375
+      },
+      {
+        genero: "feminino", nome: "Topo",
+        curtoMin: 85, medioMin: 115, longoMin: 145,
+        precoCurto: 95, precoMedio: 125, precoLongo: 155,
+        jumboCurtoMin: 105, jumboMedioMin: 135, jumboLongoMin: 170,
+        precoJumboCurto: 125, precoJumboMedio: 160, precoJumboLongo: 195
+      },
+      {
+        genero: "feminino", nome: "Lateral",
+        curtoMin: 75, medioMin: 100, longoMin: 130,
+        precoCurto: 85, precoMedio: 110, precoLongo: 140,
+        jumboCurtoMin: 95, jumboMedioMin: 125, jumboLongoMin: 155,
+        precoJumboCurto: 115, precoJumboMedio: 145, precoJumboLongo: 180
+      },
+      {
+        genero: "feminino", nome: "Topo Todo",
+        curtoMin: 115, medioMin: 145, longoMin: 180,
+        precoCurto: 125, precoMedio: 160, precoLongo: 195,
+        jumboCurtoMin: 135, jumboMedioMin: 170, jumboLongoMin: 210,
+        precoJumboCurto: 155, precoJumboMedio: 195, precoJumboLongo: 240
+      },
+      {
+        genero: "feminino", nome: "Knotless Braids",
+        curtoMin: 180, medioMin: 240, longoMin: 330,
+        precoCurto: 205, precoMedio: 270, precoLongo: 350,
+        jumboCurtoMin: 205, jumboMedioMin: 275, jumboLongoMin: 360,
+        precoJumboCurto: 245, precoJumboMedio: 320, precoJumboLongo: 410
+      },
+      {
+        genero: "feminino", nome: "Goddess Braids",
+        curtoMin: 185, medioMin: 250, longoMin: 335,
+        precoCurto: 220, precoMedio: 290, precoLongo: 375,
+        jumboCurtoMin: 210, jumboMedioMin: 280, jumboLongoMin: 365,
+        precoJumboCurto: 265, precoJumboMedio: 345, precoJumboLongo: 440
+      },
+      {
+        genero: "feminino", nome: "Triangle Braids",
+        curtoMin: 175, medioMin: 235, longoMin: 315,
+        precoCurto: 195, precoMedio: 255, precoLongo: 330,
+        jumboCurtoMin: 200, jumboMedioMin: 265, jumboLongoMin: 350,
+        precoJumboCurto: 235, precoJumboMedio: 305, precoJumboLongo: 390
+      },
+      {
+        genero: "feminino", nome: "Faux Locks",
+        curtoMin: 180, medioMin: 240, longoMin: 330,
+        precoCurto: 200, precoMedio: 265, precoLongo: 340,
+        jumboCurtoMin: 205, jumboMedioMin: 270, jumboLongoMin: 355,
+        precoJumboCurto: 240, precoJumboMedio: 315, precoJumboLongo: 400
+      },
+      {
+        genero: "feminino", nome: "Lemonade",
+        curtoMin: 120, medioMin: 155, longoMin: 195,
+        precoCurto: 140, precoMedio: 180, precoLongo: 225,
+        jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
+        precoJumboCurto: 175, precoJumboMedio: 220, precoJumboLongo: 270
+      },
+      {
+        genero: "feminino", nome: "Entrelace",
+        curtoMin: 120, medioMin: 150, longoMin: 185,
+        precoCurto: 150, precoMedio: 190, precoLongo: 235,
+        jumboCurtoMin: 140, jumboMedioMin: 175, jumboLongoMin: 210,
+        precoJumboCurto: 185, precoJumboMedio: 230, precoJumboLongo: 280
+      },
+      {
+        genero: "feminino", nome: "Crochet Braids",
+        curtoMin: 120, medioMin: 150, longoMin: 185,
+        precoCurto: 165, precoMedio: 210, precoLongo: 260,
+        jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
+        precoJumboCurto: 200, precoJumboMedio: 250, precoJumboLongo: 305
+      },
 
       // === MASCULINOS (18) ===
-      // Sem Jumbo -> precoCurto / curtoMin | Com Jumbo -> precoMedio / medioMin
-      { genero: "masculino", nome: "Boxeadora", curtoMin: 75, medioMin: 105, longoMin: 105, precoCurto: 75, precoMedio: 105, precoLongo: 105 },
-      { genero: "masculino", nome: "Tiara", curtoMin: 60, medioMin: 85, longoMin: 85, precoCurto: 60, precoMedio: 80, precoLongo: 80 },
-      { genero: "masculino", nome: "Nagô", curtoMin: 70, medioMin: 100, longoMin: 100, precoCurto: 70, precoMedio: 95, precoLongo: 95 },
-      { genero: "masculino", nome: "Twister", curtoMin: 110, medioMin: 150, longoMin: 150, precoCurto: 120, precoMedio: 160, precoLongo: 160 },
-      { genero: "masculino", nome: "Ghana Braids", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 130, precoMedio: 170, precoLongo: 170 },
-      { genero: "masculino", nome: "Stich", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 120, precoMedio: 160, precoLongo: 160 },
-      { genero: "masculino", nome: "Fulani Braids", curtoMin: 130, medioMin: 180, longoMin: 180, precoCurto: 180, precoMedio: 240, precoLongo: 240 },
-      { genero: "masculino", nome: "Gipsy Braids", curtoMin: 140, medioMin: 190, longoMin: 190, precoCurto: 175, precoMedio: 230, precoLongo: 230 },
-      { genero: "masculino", nome: "Box Braids", curtoMin: 135, medioMin: 185, longoMin: 185, precoCurto: 150, precoMedio: 200, precoLongo: 200 },
-      { genero: "masculino", nome: "Topo", curtoMin: 75, medioMin: 105, longoMin: 105, precoCurto: 85, precoMedio: 115, precoLongo: 115 },
-      { genero: "masculino", nome: "Topo Todo", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 110, precoMedio: 145, precoLongo: 145 },
-      { genero: "masculino", nome: "Knotless Braids", curtoMin: 135, medioMin: 185, longoMin: 185, precoCurto: 170, precoMedio: 220, precoLongo: 220 },
-      { genero: "masculino", nome: "Goddess Braids", curtoMin: 145, medioMin: 195, longoMin: 195, precoCurto: 185, precoMedio: 245, precoLongo: 245 },
-      { genero: "masculino", nome: "Triangle Braids", curtoMin: 135, medioMin: 185, longoMin: 185, precoCurto: 160, precoMedio: 210, precoLongo: 210 },
-      { genero: "masculino", nome: "Faux Locks", curtoMin: 135, medioMin: 185, longoMin: 185, precoCurto: 170, precoMedio: 220, precoLongo: 220 },
-      { genero: "masculino", nome: "Lemonade", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 120, precoMedio: 160, precoLongo: 160 },
-      { genero: "masculino", nome: "Entrelace", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 130, precoMedio: 170, precoLongo: 170 },
-      { genero: "masculino", nome: "Crochet Braids", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 125, precoMedio: 165, precoLongo: 165 }
+      {
+        genero: "masculino", nome: "Boxeadora",
+        curtoMin: 70, medioMin: 95, longoMin: 120,
+        precoCurto: 75, precoMedio: 95, precoLongo: 120,
+        jumboCurtoMin: 90, jumboMedioMin: 120, jumboLongoMin: 150,
+        precoJumboCurto: 105, precoJumboMedio: 130, precoJumboLongo: 160
+      },
+      {
+        genero: "masculino", nome: "Tiara",
+        curtoMin: 60, medioMin: 80, longoMin: 105,
+        precoCurto: 65, precoMedio: 85, precoLongo: 105,
+        jumboCurtoMin: 80, jumboMedioMin: 105, jumboLongoMin: 130,
+        precoJumboCurto: 90, precoJumboMedio: 115, precoJumboLongo: 140
+      },
+      {
+        genero: "masculino", nome: "Nagô",
+        curtoMin: 70, medioMin: 95, longoMin: 125,
+        precoCurto: 75, precoMedio: 95, precoLongo: 120,
+        jumboCurtoMin: 95, jumboMedioMin: 125, jumboLongoMin: 155,
+        precoJumboCurto: 105, precoJumboMedio: 135, precoJumboLongo: 165
+      },
+      {
+        genero: "masculino", nome: "Twister",
+        curtoMin: 110, medioMin: 145, longoMin: 185,
+        precoCurto: 125, precoMedio: 160, precoLongo: 200,
+        jumboCurtoMin: 135, jumboMedioMin: 175, jumboLongoMin: 215,
+        precoJumboCurto: 160, precoJumboMedio: 200, precoJumboLongo: 245
+      },
+      {
+        genero: "masculino", nome: "Ghana Braids",
+        curtoMin: 95, medioMin: 125, longoMin: 160,
+        precoCurto: 120, precoMedio: 155, precoLongo: 190,
+        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
+        precoJumboCurto: 150, precoJumboMedio: 190, precoJumboLongo: 230
+      },
+      {
+        genero: "masculino", nome: "Stich",
+        curtoMin: 95, medioMin: 125, longoMin: 160,
+        precoCurto: 115, precoMedio: 150, precoLongo: 185,
+        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
+        precoJumboCurto: 145, precoJumboMedio: 185, precoJumboLongo: 225
+      },
+      {
+        genero: "masculino", nome: "Fulani Braids",
+        curtoMin: 130, medioMin: 170, longoMin: 215,
+        precoCurto: 160, precoMedio: 205, precoLongo: 255,
+        jumboCurtoMin: 150, jumboMedioMin: 195, jumboLongoMin: 240,
+        precoJumboCurto: 195, precoJumboMedio: 245, precoJumboLongo: 300
+      },
+      {
+        genero: "masculino", nome: "Gipsy Braids",
+        curtoMin: 140, medioMin: 185, longoMin: 235,
+        precoCurto: 165, precoMedio: 210, precoLongo: 265,
+        jumboCurtoMin: 160, jumboMedioMin: 205, jumboLongoMin: 255,
+        precoJumboCurto: 200, precoJumboMedio: 250, precoJumboLongo: 310
+      },
+      {
+        genero: "masculino", nome: "Box Braids",
+        curtoMin: 135, medioMin: 180, longoMin: 230,
+        precoCurto: 145, precoMedio: 190, precoLongo: 240,
+        jumboCurtoMin: 150, jumboMedioMin: 195, jumboLongoMin: 245,
+        precoJumboCurto: 180, precoJumboMedio: 230, precoJumboLongo: 285
+      },
+      {
+        genero: "masculino", nome: "Topo",
+        curtoMin: 75, medioMin: 100, longoMin: 130,
+        precoCurto: 85, precoMedio: 110, precoLongo: 135,
+        jumboCurtoMin: 95, jumboMedioMin: 125, jumboLongoMin: 155,
+        precoJumboCurto: 110, precoJumboMedio: 140, precoJumboLongo: 170
+      },
+      {
+        genero: "masculino", nome: "Topo Todo",
+        curtoMin: 95, medioMin: 125, longoMin: 160,
+        precoCurto: 105, precoMedio: 135, precoLongo: 170,
+        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
+        precoJumboCurto: 135, precoJumboMedio: 170, precoJumboLongo: 210
+      },
+      {
+        genero: "masculino", nome: "Knotless Braids",
+        curtoMin: 135, medioMin: 180, longoMin: 230,
+        precoCurto: 160, precoMedio: 205, precoLongo: 260,
+        jumboCurtoMin: 155, jumboMedioMin: 200, jumboLongoMin: 250,
+        precoJumboCurto: 195, precoJumboMedio: 245, precoJumboLongo: 300
+      },
+      {
+        genero: "masculino", nome: "Goddess Braids",
+        curtoMin: 145, medioMin: 190, longoMin: 245,
+        precoCurto: 175, precoMedio: 225, precoLongo: 280,
+        jumboCurtoMin: 165, jumboMedioMin: 215, jumboLongoMin: 270,
+        precoJumboCurto: 210, precoJumboMedio: 265, precoJumboLongo: 325
+      },
+      {
+        genero: "masculino", nome: "Triangle Braids",
+        curtoMin: 135, medioMin: 180, longoMin: 230,
+        precoCurto: 155, precoMedio: 200, precoLongo: 250,
+        jumboCurtoMin: 155, jumboMedioMin: 200, jumboLongoMin: 250,
+        precoJumboCurto: 190, precoJumboMedio: 240, precoJumboLongo: 295
+      },
+      {
+        genero: "masculino", nome: "Faux Locks",
+        curtoMin: 135, medioMin: 180, longoMin: 230,
+        precoCurto: 160, precoMedio: 205, precoLongo: 255,
+        jumboCurtoMin: 155, jumboMedioMin: 200, jumboLongoMin: 250,
+        precoJumboCurto: 195, precoJumboMedio: 245, precoJumboLongo: 295
+      },
+      {
+        genero: "masculino", nome: "Lemonade",
+        curtoMin: 95, medioMin: 125, longoMin: 160,
+        precoCurto: 115, precoMedio: 150, precoLongo: 185,
+        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
+        precoJumboCurto: 145, precoJumboMedio: 185, precoJumboLongo: 225
+      },
+      {
+        genero: "masculino", nome: "Entrelace",
+        curtoMin: 95, medioMin: 125, longoMin: 160,
+        precoCurto: 125, precoMedio: 160, precoLongo: 195,
+        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
+        precoJumboCurto: 155, precoJumboMedio: 195, precoJumboLongo: 235
+      },
+      {
+        genero: "masculino", nome: "Crochet Braids",
+        curtoMin: 95, medioMin: 125, longoMin: 160,
+        precoCurto: 120, precoMedio: 155, precoLongo: 190,
+        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
+        precoJumboCurto: 150, precoJumboMedio: 190, precoJumboLongo: 230
+      }
     ];
 
     function mesclarServicosComPadrao(servicosRemotos = []) {
@@ -1179,17 +1432,22 @@
           mapaRemoto.set(chave, {
             genero,
             nome: nomeLimpo,
-            curtoMin: Number(s.curtoMin || s.curto_min || 90),
-            medioMin: Number(s.medioMin || s.medio_min || 120),
-            longoMin: Number(s.longoMin || s.longo_min || 150),
+            curtoMin: Number(s.curtoMin || s.curto_min || 0),
+            medioMin: Number(s.medioMin || s.medio_min || 0),
+            longoMin: Number(s.longoMin || s.longo_min || 0),
             precoCurto: Number(s.precoCurto || s.preco_curto || 0),
             precoMedio: Number(s.precoMedio || s.preco_medio || 0),
-            precoLongo: Number(s.precoLongo || s.preco_longo || 0)
+            precoLongo: Number(s.precoLongo || s.preco_longo || 0),
+            jumboCurtoMin: Number(s.jumboCurtoMin || s.jumbo_curto_min || 0),
+            jumboMedioMin: Number(s.jumboMedioMin || s.jumbo_medio_min || 0),
+            jumboLongoMin: Number(s.jumboLongoMin || s.jumbo_longo_min || 0),
+            precoJumboCurto: Number(s.precoJumboCurto || s.preco_jumbo_curto || 0),
+            precoJumboMedio: Number(s.precoJumboMedio || s.preco_jumbo_medio || 0),
+            precoJumboLongo: Number(s.precoJumboLongo || s.preco_jumbo_longo || 0)
           });
         });
       }
 
-      // Sempre parte dos 21 femininos e 18 masculinos exatos da lista oficial
       return SERVICOS_PADRAO.map(padrao => {
         const chave = `${padrao.genero}::${padrao.nome.toLowerCase()}`;
         const remoto = mapaRemoto.get(chave);
@@ -1201,7 +1459,13 @@
           longoMin: remoto.longoMin || padrao.longoMin,
           precoCurto: remoto.precoCurto || padrao.precoCurto,
           precoMedio: remoto.precoMedio || padrao.precoMedio,
-          precoLongo: remoto.precoLongo || padrao.precoLongo
+          precoLongo: remoto.precoLongo || padrao.precoLongo,
+          jumboCurtoMin: remoto.jumboCurtoMin || padrao.jumboCurtoMin,
+          jumboMedioMin: remoto.jumboMedioMin || padrao.jumboMedioMin,
+          jumboLongoMin: remoto.jumboLongoMin || padrao.jumboLongoMin,
+          precoJumboCurto: remoto.precoJumboCurto || padrao.precoJumboCurto,
+          precoJumboMedio: remoto.precoJumboMedio || padrao.precoJumboMedio,
+          precoJumboLongo: remoto.precoJumboLongo || padrao.precoJumboLongo
         };
       });
     }
@@ -1455,7 +1719,7 @@
         atualizarResumoEHorarios();
 
         const agoraStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-        const txtSync = `Auto-atualizado às ${agoraStr}`;
+        const txtSync = `Auto-atualizado às ${agoraStr} • Agenda sincronizada`;
         if (badgeCat) badgeCat.textContent = txtSync;
         if (badgeAg) badgeAg.textContent = txtSync;
       } catch (err) {
@@ -1478,46 +1742,33 @@
         const genero = srv.genero === "masculino" ? "masculino" : "feminino";
         const rotuloGenero = genero === "masculino" ? "Masculino" : "Feminino";
         const arquivoImg = slugArquivoModelo(srv.nome, genero);
+        const tempoSemRef = `${formatarDuracaoTexto(srv.curtoMin)} a ${formatarDuracaoTexto(srv.longoMin)}`;
+        const tempoComRef = `${formatarDuracaoTexto(srv.jumboCurtoMin)} a ${formatarDuracaoTexto(srv.jumboLongoMin)}`;
 
-        if (genero === "masculino") {
-          const tempoSemJumbo = formatarDuracaoTexto(srv.curtoMin);
-          const tempoComJumbo = formatarDuracaoTexto(srv.medioMin);
-          return `
-            <article class="card-modelo">
-              <div class="card-media">
-                ${esbocoSvgMarkup(srv.nome, `Masculino • ${tempoSemJumbo} a ${tempoComJumbo}`)}
-                <img src="${arquivoImg}" alt="Modelo ${srv.nome} Masculino" onerror="this.style.display='none'" />
-              </div>
-              <div class="card-modelo-body">
-                <h3>${srv.nome}</h3>
-                <div class="tempo-modelo">Masculino • Sem jumbo: ${tempoSemJumbo} | Com jumbo: ${tempoComJumbo}</div>
-                <div class="precos-mini">
-                  <span class="tag-preco">Sem Jumbo: ${formatarMoeda(srv.precoCurto)}</span>
-                  <span class="tag-preco">Com Jumbo: ${formatarMoeda(srv.precoMedio)}</span>
-                </div>
-                <button class="btn btn-ouro-glitter" style="width:100%;" onclick="escolherServicoParaAgendar(${idxGlobal})">
-                  Escolher este cabelo
-                </button>
-              </div>
-            </article>
-          `;
-        }
-
-        const tempoRef = `${formatarDuracaoTexto(srv.curtoMin)} a ${formatarDuracaoTexto(srv.longoMin)}`;
         return `
           <article class="card-modelo">
             <div class="card-media">
-              ${esbocoSvgMarkup(srv.nome, `Feminino • ${tempoRef}`)}
-              <img src="${arquivoImg}" alt="Modelo ${srv.nome} Feminino" onerror="this.style.display='none'" />
+              ${esbocoSvgMarkup(srv.nome, `${rotuloGenero} • Curto / Médio / Longo`)}
+              <img src="${arquivoImg}" alt="Modelo ${srv.nome} ${rotuloGenero}" onerror="this.style.display='none'" />
             </div>
             <div class="card-modelo-body">
               <h3>${srv.nome}</h3>
-              <div class="tempo-modelo">Feminino • Tempo est.: ${tempoRef}</div>
+              <div class="tempo-modelo">${rotuloGenero} • Sem jumbo: ${tempoSemRef} | Com jumbo: ${tempoComRef}</div>
+
+              <div class="bloco-jumbo-cat">Sem Jumbo:</div>
               <div class="precos-mini">
-                <span class="tag-preco">Curto: ${formatarMoeda(srv.precoCurto)}</span>
-                <span class="tag-preco">Médio: ${formatarMoeda(srv.precoMedio)}</span>
-                <span class="tag-preco">Longo: ${formatarMoeda(srv.precoLongo)}</span>
+                <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.curtoMin)}): ${formatarMoeda(srv.precoCurto)}</span>
+                <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.medioMin)}): ${formatarMoeda(srv.precoMedio)}</span>
+                <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.longoMin)}): ${formatarMoeda(srv.precoLongo)}</span>
               </div>
+
+              <div class="bloco-jumbo-cat">Com Jumbo:</div>
+              <div class="precos-mini">
+                <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.jumboCurtoMin)}): ${formatarMoeda(srv.precoJumboCurto)}</span>
+                <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)}): ${formatarMoeda(srv.precoJumboMedio)}</span>
+                <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.jumboLongoMin)}): ${formatarMoeda(srv.precoJumboLongo)}</span>
+              </div>
+
               <button class="btn btn-ouro-glitter" style="width:100%;" onclick="escolherServicoParaAgendar(${idxGlobal})">
                 Escolher este cabelo
               </button>
@@ -1527,30 +1778,8 @@
       }).join("");
     }
 
-    function sincronizarOpcoesTamanhoPorGenero(genero, valorDesejado = "") {
-      const lbl = document.getElementById("lbl-opcao-tamanho");
-      const selTam = document.getElementById("sel-tamanho");
-      if (genero === "masculino") {
-        lbl.textContent = "Acabamento (Com Jumbo ou Sem Jumbo)";
-        selTam.innerHTML = `
-          <option value="curto">Sem Jumbo</option>
-          <option value="medio">Com Jumbo</option>
-        `;
-        selTam.value = (valorDesejado === "medio") ? "medio" : "curto";
-      } else {
-        lbl.textContent = "Tamanho do Cabelo (Curto / Médio / Longo)";
-        selTam.innerHTML = `
-          <option value="curto">Curto</option>
-          <option value="medio">Médio</option>
-          <option value="longo">Longo</option>
-        `;
-        selTam.value = ["curto", "medio", "longo"].includes(valorDesejado) ? valorDesejado : "medio";
-      }
-    }
-
     function aoMudarGeneroAgenda() {
       const generoSel = document.getElementById("sel-genero-agenda").value === "masculino" ? "masculino" : "feminino";
-      sincronizarOpcoesTamanhoPorGenero(generoSel);
       popularSelectServicos(generoSel);
       atualizarResumoEHorarios();
     }
@@ -1583,7 +1812,6 @@
     function escolherServicoParaAgendar(idxGlobal) {
       const srv = estadoSite.servicos[idxGlobal] || SERVICOS_PADRAO[0];
       const genero = srv.genero === "masculino" ? "masculino" : "feminino";
-      sincronizarOpcoesTamanhoPorGenero(genero);
       popularSelectServicos(genero, idxGlobal);
       trocarAba("agendar");
     }
@@ -1596,22 +1824,29 @@
         if (idx < 0) idx = 0;
       }
       const srv = estadoSite.servicos[idx] || SERVICOS_PADRAO[0];
-      const tam = document.getElementById("sel-tamanho").value || (generoAtivo === "masculino" ? "curto" : "medio");
+      const tamKey = document.getElementById("sel-tamanho").value || "medio";
+      const comJumbo = (document.getElementById("sel-jumbo").value || "sem_jumbo") === "com_jumbo";
 
-      if (generoAtivo === "masculino") {
-        if (tam === "medio") {
-          return { srv, tam: "Com Jumbo", durMin: srv.medioMin || 130, preco: srv.precoMedio || 0 };
+      const rotuloTam = tamKey === "curto" ? "Curto" : (tamKey === "longo" ? "Longo" : "Médio");
+      const rotuloJumbo = comJumbo ? "Com Jumbo" : "Sem Jumbo";
+
+      if (comJumbo) {
+        if (tamKey === "curto") {
+          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboCurtoMin || srv.curtoMin || 90, preco: srv.precoJumboCurto || srv.precoCurto || 0 };
         }
-        return { srv, tam: "Sem Jumbo", durMin: srv.curtoMin || 95, preco: srv.precoCurto || 0 };
+        if (tamKey === "longo") {
+          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboLongoMin || srv.longoMin || 150, preco: srv.precoJumboLongo || srv.precoLongo || 0 };
+        }
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboMedioMin || srv.medioMin || 120, preco: srv.precoJumboMedio || srv.precoMedio || 0 };
       }
 
-      if (tam === "curto") {
-        return { srv, tam: "Curto", durMin: srv.curtoMin || 90, preco: srv.precoCurto || 0 };
+      if (tamKey === "curto") {
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.curtoMin || 90, preco: srv.precoCurto || 0 };
       }
-      if (tam === "longo") {
-        return { srv, tam: "Longo", durMin: srv.longoMin || 150, preco: srv.precoLongo || 0 };
+      if (tamKey === "longo") {
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.longoMin || 150, preco: srv.precoLongo || 0 };
       }
-      return { srv, tam: "Médio", durMin: srv.medioMin || 120, preco: srv.precoMedio || 0 };
+      return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.medioMin || 120, preco: srv.precoMedio || 0 };
     }
 
     function ehFolgaFixaDataIso(dataIso) {
@@ -2001,7 +2236,6 @@
       dispararBrilhosEntrada();
       atualizarRelogio();
       setInterval(atualizarRelogio, 1000);
-      sincronizarOpcoesTamanhoPorGenero("feminino", "medio");
       renderizarCatalogo();
       popularSelectServicos("feminino");
       carregarDadosSupabase(false);
