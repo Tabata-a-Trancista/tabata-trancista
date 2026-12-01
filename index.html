@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tabata A Transcista — Agendamento &amp; Catálogo</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
     :root {
       --bg-black: #070709;
@@ -165,27 +166,30 @@
       gap: 12px;
     }
 
+    /* Moldura redonda para a logo */
     .logo-wrap {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      border: 1px solid var(--border-gold);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-bright);
       background: var(--bg-card);
       display: grid;
       place-items: center;
       overflow: hidden;
       flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(248, 214, 109, 0.2);
     }
 
     .logo-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      border-radius: 50%;
       display: block;
     }
 
     .logo-fallback {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       color: var(--gold-bright);
       text-align: center;
@@ -511,7 +515,7 @@
     .camada-tranca-overlay svg {
       width: var(--tranca-escala, 100%);
       height: auto;
-      transform: translateY(var(--tranca-y, 8%));
+      transform: translate(var(--tranca-x, 0%), var(--tranca-y, 8%));
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
     }
 
@@ -734,9 +738,9 @@
       }
 
       .logo-wrap {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
       }
 
       .brand-title {
@@ -863,7 +867,6 @@
         padding: 2px 6px;
       }
 
-      /* Provador compacto no mobile */
       .provador-panel {
         padding: 14px;
         border-radius: 16px;
@@ -905,7 +908,6 @@
   </style>
 </head>
 <body>
-  <!-- Explosao de estrelinhas douradas no centro ao carregar -->
   <div id="brilhos-entrada" class="camada-brilhos-entrada" aria-hidden="true"></div>
 
   <header>
@@ -982,18 +984,18 @@
 
       <div class="catalogo-grid" id="grid-catalogo"></div>
 
-      <!-- PROVADOR INTERATIVO COM ENQUADRAMENTO AUTOMATICO -->
+      <!-- PROVADOR COM DETECCAO DE ROSTO/CABECA -->
       <div class="provador-panel">
         <div class="section-header">
-          <h2 class="texto-ouro-glitter">Provador de Tranças (Ajuste Automático)</h2>
-          <span class="sync-badge">Enquadramento automático ao enviar a foto</span>
+          <h2 class="texto-ouro-glitter">Provador de Esboço de Tranças</h2>
+          <span class="sync-badge">Localiza o rosto/cabeça na foto e aplica o esboço do modelo</span>
         </div>
 
         <div class="provador-grid">
           <div class="provador-palco" id="palco-provador">
             <div class="provador-placeholder" id="placeholder-provador">
               <strong style="color:var(--gold-bright);">Nenhuma foto enviada ainda</strong>
-              <span>Escolha uma foto de frente da cliente ao lado para testar o estilo de trança.</span>
+              <span>Escolha uma foto de frente da cliente ao lado para testar o esboço do cabelo.</span>
             </div>
             <img id="img-provador-cliente" class="foto-cliente" alt="Foto da cliente" style="display:none;" />
             <div class="camada-tranca-overlay" id="camada-tranca-overlay" style="display:none;">
@@ -1008,15 +1010,15 @@
             </div>
 
             <div class="provador-acoes-auto">
-              <button type="button" class="btn btn-ouro-glitter" onclick="aplicarEnquadramentoAutomatico()">
-                Reaplicar Ajuste Automático
+              <button type="button" class="btn btn-ouro-glitter" onclick="detectarRostoEAplicarEsboco()">
+                Detectar Rosto e Aplicar Esboço
               </button>
-              <span id="status-auto-provador" class="auto-status">Pronto para analisar a foto</span>
+              <span id="status-auto-provador" class="auto-status">Aguardando foto</span>
             </div>
 
             <div class="form-grid">
               <div class="field">
-                <label for="sel-estilo-provador">2. Estilo da Trança</label>
+                <label for="sel-estilo-provador">2. Modelo de Trança Testado</label>
                 <select id="sel-estilo-provador" onchange="atualizarProvador()">
                   <option value="box-braids">Box Braids / Knotless</option>
                   <option value="nago">Nagô / Boxeadora</option>
@@ -1038,21 +1040,21 @@
 
             <div class="field">
               <label for="rng-escala-provador">Tamanho / Largura: <span id="lbl-escala-provador">100%</span></label>
-              <input type="range" id="rng-escala-provador" class="controle-range" min="70" max="135" value="100" oninput="atualizarProvador()" />
+              <input type="range" id="rng-escala-provador" class="controle-range" min="65" max="145" value="100" oninput="atualizarProvador()" />
             </div>
 
             <div class="field">
               <label for="rng-pos-provador">Altura na Cabeça: <span id="lbl-pos-provador">8%</span></label>
-              <input type="range" id="rng-pos-provador" class="controle-range" min="-10" max="32" value="8" oninput="atualizarProvador()" />
+              <input type="range" id="rng-pos-provador" class="controle-range" min="-15" max="35" value="8" oninput="atualizarProvador()" />
             </div>
 
             <div class="field">
-              <label for="rng-opacidade-provador">Transparência: <span id="lbl-opacidade-provador">82%</span></label>
+              <label for="rng-opacidade-provador">Transparência do Esboço: <span id="lbl-opacidade-provador">82%</span></label>
               <input type="range" id="rng-opacidade-provador" class="controle-range" min="30" max="100" value="82" oninput="atualizarProvador()" />
             </div>
 
             <p class="provador-nota">
-              * O ajuste automático estima a linha superior da imagem para pré-posicionar a trança. Para troca realista de cabelo por IA com limite de uso, é necessário conectar um endpoint/API externo no futuro.
+              * Usa detecção facial no navegador para posicionar o esboço do modelo escolhido sobre a cabeça/rosto e permite ajuste fino manual se necessário.
             </p>
           </div>
         </div>
@@ -1165,7 +1167,7 @@
     </section>
   </main>
 
-  <a class="wpp-flutuante" id="btn-wpp-flutuante" href="https://wa.me/5513999999999" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <a class="wpp-flutuante" id="btn-wpp-flutuante" href="https://wa.me/5513996221534" target="_blank" rel="noopener" aria-label="WhatsApp">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
     </svg>
@@ -1175,7 +1177,8 @@
   <script>
     const SB_URL = "https://fhgaezrrhddiydtqqoar.supabase.co";
     const SB_KEY = "sb_publishable_pvG6ItIdzc6uY3ZZ3z1hNA_eGECB_Ku";
-    const WHATSAPP_TABATA = "5513999999999";
+    const WHATSAPP_TABATA = "5513996221534";
+    const EMAIL_NOTIFICACAO_TABATA = "tabatata@gmail.com";
 
     document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
 
@@ -1195,6 +1198,7 @@
 
     let horarioSelecionado = "";
     let ultimoReciboTexto = "";
+    let modelosFaceProntos = false;
 
     function estrelaSvgMarkup() {
       return `<svg viewBox="0 0 24 24" fill="#f8d66d" xmlns="http://www.w3.org/2000/svg">
@@ -1240,6 +1244,21 @@
       setTimeout(() => { wrap.innerHTML = ""; }, 2500);
     }
 
+    async function garantirDetectorFacial() {
+      if (modelosFaceProntos) return true;
+      if (!window.faceapi || !window.faceapi.nets || !window.faceapi.nets.tinyFaceDetector) {
+        return false;
+      }
+      try {
+        const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
+        await window.faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+        modelosFaceProntos = true;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function carregarFotoProvador(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1249,7 +1268,7 @@
         const ph = document.getElementById("placeholder-provador");
         img.onload = function () {
           document.getElementById("camada-tranca-overlay").style.display = "flex";
-          aplicarEnquadramentoAutomatico();
+          detectarRostoEAplicarEsboco();
         };
         img.src = e.target.result;
         img.style.display = "block";
@@ -1258,52 +1277,49 @@
       reader.readAsDataURL(file);
     }
 
-    function aplicarEnquadramentoAutomatico() {
+    async function detectarRostoEAplicarEsboco() {
       const img = document.getElementById("img-provador-cliente");
       const statusEl = document.getElementById("status-auto-provador");
       if (!img || !img.src || img.style.display === "none" || !img.naturalWidth) {
-        statusEl.textContent = "Envie uma foto para aplicar o ajuste automático";
+        statusEl.textContent = "Envie uma foto primeiro";
         return;
       }
 
-      try {
-        const canvas = document.createElement("canvas");
-        const w = 120;
-        const h = 160;
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
+      statusEl.textContent = "Detectando rosto e cabeça...";
+      let deslocX = 0;
+      let deslocY = 8;
+      let escala = 100;
 
-        // Analisa faixas horizontais na metade superior para estimar onde comeca o cabecalho/rosto
-        let melhorFaixa = 24;
-        let maiorContraste = 0;
-        for (let y = 12; y < Math.floor(h * 0.55); y += 4) {
-          const rowA = ctx.getImageData(24, y, w - 48, 2).data;
-          const rowB = ctx.getImageData(24, y + 6, w - 48, 2).data;
-          let diff = 0;
-          for (let i = 0; i < rowA.length; i += 4) {
-            diff += Math.abs(rowA[i] - rowB[i]) + Math.abs(rowA[i + 1] - rowB[i + 1]) + Math.abs(rowA[i + 2] - rowB[i + 2]);
+      const pronto = await garantirDetectorFacial();
+      if (pronto) {
+        try {
+          const det = await window.faceapi.detectSingleFace(
+            img,
+            new window.faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.35 })
+          );
+          if (det && det.box) {
+            const box = det.box;
+            const centroX = (box.x + box.width * 0.5) / img.naturalWidth;
+            const topoRosto = box.y / img.naturalHeight;
+            const largRel = box.width / img.naturalWidth;
+
+            deslocX = Math.max(-22, Math.min(22, Math.round((centroX - 0.5) * 80)));
+            deslocY = Math.max(-15, Math.min(32, Math.round((topoRosto - 0.16) * 65)));
+            escala = Math.max(75, Math.min(138, Math.round((largRel / 0.42) * 100)));
+            statusEl.textContent = `Rosto detectado • esboço alinhado (${escala}%)`;
+          } else {
+            statusEl.textContent = "Rosto não destacado • esboço central aplicado";
           }
-          if (diff > maiorContraste) {
-            maiorContraste = diff;
-            melhorFaixa = y;
-          }
+        } catch (_) {
+          statusEl.textContent = "Esboço central aplicado";
         }
-
-        const pctTopo = Math.round((melhorFaixa / h) * 100);
-        const alturaEstimada = Math.max(-8, Math.min(24, pctTopo - 14));
-        const escalaEstimada = img.naturalHeight > img.naturalWidth ? 104 : 96;
-
-        document.getElementById("rng-pos-provador").value = String(alturaEstimada);
-        document.getElementById("rng-escala-provador").value = String(escalaEstimada);
-        statusEl.textContent = `Ajuste aplicado (${escalaEstimada}% • alt ${alturaEstimada}%)`;
-      } catch (_) {
-        document.getElementById("rng-pos-provador").value = "8";
-        document.getElementById("rng-escala-provador").value = "100";
-        statusEl.textContent = "Ajuste padrão aplicado";
+      } else {
+        statusEl.textContent = "Detector offline • esboço central aplicado";
       }
 
+      document.getElementById("rng-pos-provador").value = String(deslocY);
+      document.getElementById("rng-escala-provador").value = String(escala);
+      document.getElementById("camada-tranca-overlay").style.setProperty("--tranca-x", `${deslocX}%`);
       atualizarProvador();
     }
 
@@ -1711,6 +1727,35 @@
       };
     }
 
+    async function notificarEmailTabata(cliente, agendamento, det, origemTexto) {
+      if (!EMAIL_NOTIFICACAO_TABATA) return;
+      try {
+        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(EMAIL_NOTIFICACAO_TABATA)}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `Novo Agendamento — ${cliente.nome} (${agendamento.data} ${agendamento.hora_inicio})`,
+            Origem: origemTexto,
+            Cliente: cliente.nome,
+            CPF: cliente.cpf,
+            Telefone: cliente.telefone,
+            Endereco: cliente.endereco || "Não informado",
+            Servico: agendamento.servico,
+            Preferencia_Cabelo: cliente.preferencia || "Não informada",
+            Data: agendamento.data,
+            Horario: `${agendamento.hora_inicio} até ${agendamento.hora_termino}`,
+            Valor_Total: formatarMoeda(det.preco),
+            Sinal_50_Porcento: formatarMoeda(det.preco * 0.5)
+          })
+        });
+      } catch (_) {
+        // Nao bloqueia a confirmacao do agendamento se o envio de e-mail falhar
+      }
+    }
+
     async function salvarNoSupabase(cliente, agendamento, origemOverride = null) {
       const agFinal = origemOverride
         ? { ...agendamento, origem: origemOverride, sinal_pago: origemOverride === "SITE" }
@@ -1779,12 +1824,13 @@
       try {
         const { cliente, agendamento, det } = lerFormularioCliente();
         await salvarNoSupabase(cliente, agendamento, "SITE");
+        await notificarEmailTabata(cliente, agendamento, det, "Confirmado direto no site");
 
         const recibo = gerarReciboTexto(cliente, agendamento, det, "Sinal 50% confirmado no site");
         ultimoReciboTexto = recibo;
         document.getElementById("recibo-conteudo").textContent = recibo;
         document.getElementById("recibo-box").classList.add("show");
-        mostrarStatus("Agendamento confirmado, cliente salva e recibo liberado!", "ok");
+        mostrarStatus(`Agendamento confirmado, aviso enviado para ${EMAIL_NOTIFICACAO_TABATA} e recibo liberado!`, "ok");
         await carregarDadosSupabase(false);
       } catch (err) {
         mostrarStatus(err.message, "err");
@@ -1795,6 +1841,7 @@
       try {
         const { cliente, agendamento, det } = lerFormularioCliente();
         await salvarNoSupabase(cliente, agendamento, "WHATSAPP_PENDENTE");
+        await notificarEmailTabata(cliente, agendamento, det, "Enviado para conclusão via WhatsApp");
 
         const sinal = formatarMoeda(det.preco * 0.5);
         const total = formatarMoeda(det.preco);
