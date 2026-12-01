@@ -77,6 +77,16 @@
       }
     }
 
+    @keyframes girarVinil {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ondaAudio {
+      0%, 100% { height: 4px; opacity: 0.55; }
+      50% { height: 15px; opacity: 1; }
+    }
+
     .camada-brilhos-entrada {
       position: fixed;
       inset: 0;
@@ -215,6 +225,103 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+    }
+
+    .radio-pop-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 0 12px rgba(248, 214, 109, 0.14);
+    }
+
+    .vinil-disco {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #f8d66d 0 22%, #18151d 24% 34%, #d4af37 36% 39%, #141118 41% 56%, #d4af37 58% 60%, #141118 62% 100%);
+      border: 1px solid var(--gold-bright);
+      flex-shrink: 0;
+      animation: girarVinil 2.8s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .radio-pop-box.tocando .vinil-disco {
+      animation-play-state: running;
+    }
+
+    .equalizer-barras {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+      padding: 0 2px;
+    }
+
+    .barra-audio {
+      width: 3px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--gold-grad);
+      opacity: 0.45;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+
+    .barra-audio:nth-child(2) { animation-delay: 0.15s; }
+    .barra-audio:nth-child(3) { animation-delay: 0.3s; }
+    .barra-audio:nth-child(4) { animation-delay: 0.45s; }
+
+    .radio-pop-box.tocando .barra-audio {
+      animation: ondaAudio 0.75s ease-in-out infinite;
+    }
+
+    .radio-info-curta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+      max-width: 112px;
+    }
+
+    .radio-rotulo {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .radio-faixa-nome {
+      font-size: 0.7rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .radio-btn-acao {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-input);
+      color: var(--gold-bright);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .radio-btn-acao:hover {
+      background: var(--gold-grad);
+      color: #09080b;
+      border-color: transparent;
     }
 
     .relogio-box {
@@ -783,6 +890,15 @@
         display: none;
       }
 
+      .radio-pop-box {
+        padding: 4px 8px;
+        gap: 6px;
+      }
+
+      .radio-info-curta {
+        max-width: 82px;
+      }
+
       .relogio-box {
         padding: 5px 10px;
         font-size: 0.78rem;
@@ -949,6 +1065,23 @@
       </div>
 
       <div class="header-right">
+        <div id="radio-pop-widget" class="radio-pop-box" title="Rádio Pop — 10 faixas intercaladas">
+          <div class="vinil-disco" aria-hidden="true"></div>
+          <div class="equalizer-barras" aria-hidden="true">
+            <span class="barra-audio"></span>
+            <span class="barra-audio"></span>
+            <span class="barra-audio"></span>
+            <span class="barra-audio"></span>
+          </div>
+          <div class="radio-info-curta">
+            <span class="radio-rotulo">Rádio Pop</span>
+            <span id="radio-faixa-atual" class="radio-faixa-nome">Faixa 01</span>
+          </div>
+          <button type="button" id="btn-radio-play" class="radio-btn-acao" onclick="alternarPlayRadio()" aria-label="Tocar ou pausar rádio">▶</button>
+          <button type="button" id="btn-radio-proxima" class="radio-btn-acao" onclick="proximaFaixaRadio(true)" aria-label="Próxima faixa intercalada">⏭</button>
+          <audio id="audio-radio-pop" preload="metadata"></audio>
+        </div>
+
         <div class="relogio-box" title="Hora atual">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
@@ -1166,6 +1299,103 @@
     const TEMPO_EXPIRACAO_PIX_SEG = 10 * 60;
 
     document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
+
+    const FAIXAS_RADIO_POP = [
+      { titulo: "Faixa 01", arquivo: "faixa-01.mp3" },
+      { titulo: "Faixa 02", arquivo: "faixa-02.mp3" },
+      { titulo: "Faixa 03", arquivo: "faixa-03.mp3" },
+      { titulo: "Faixa 04", arquivo: "faixa-04.mp3" },
+      { titulo: "Faixa 05", arquivo: "faixa-05.mp3" },
+      { titulo: "Faixa 06", arquivo: "faixa-06.mp3" },
+      { titulo: "Faixa 07", arquivo: "faixa-07.mp3" },
+      { titulo: "Faixa 08", arquivo: "faixa-08.mp3" },
+      { titulo: "Faixa 09", arquivo: "faixa-09.mp3" },
+      { titulo: "Faixa 10", arquivo: "faixa-10.mp3" }
+    ];
+
+    let indiceRadioAtual = 0;
+    let radioEmModoIntercalado = true;
+    let filaAleatoriaRadio = [];
+
+    function embaralharIndicesRadio(excluirIdx = -1) {
+      const pool = FAIXAS_RADIO_POP.map((_, i) => i).filter(i => i !== excluirIdx);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      filaAleatoriaRadio = pool;
+    }
+
+    function atualizarEstadoVisualRadio() {
+      const audio = document.getElementById("audio-radio-pop");
+      const widget = document.getElementById("radio-pop-widget");
+      const nomeEl = document.getElementById("radio-faixa-atual");
+      const btnPlay = document.getElementById("btn-radio-play");
+      if (!audio || !widget || !nomeEl || !btnPlay) return;
+
+      const faixa = FAIXAS_RADIO_POP[indiceRadioAtual] || FAIXAS_RADIO_POP[0];
+      nomeEl.textContent = faixa.titulo;
+
+      const estaTocando = !audio.paused && !audio.ended;
+      widget.classList.toggle("tocando", estaTocando);
+      btnPlay.textContent = estaTocando ? "❚❚" : "▶";
+    }
+
+    function carregarFaixaRadio(idx, autoplay = false) {
+      const audio = document.getElementById("audio-radio-pop");
+      if (!audio) return;
+      indiceRadioAtual = ((idx % FAIXAS_RADIO_POP.length) + FAIXAS_RADIO_POP.length) % FAIXAS_RADIO_POP.length;
+      const faixa = FAIXAS_RADIO_POP[indiceRadioAtual];
+      audio.src = faixa.arquivo;
+      audio.volume = 0.65;
+      atualizarEstadoVisualRadio();
+      if (autoplay) {
+        audio.play().then(atualizarEstadoVisualRadio).catch(atualizarEstadoVisualRadio);
+      }
+    }
+
+    function alternarPlayRadio() {
+      const audio = document.getElementById("audio-radio-pop");
+      if (!audio) return;
+      if (!audio.getAttribute("src")) {
+        carregarFaixaRadio(indiceRadioAtual, true);
+        return;
+      }
+      if (audio.paused) {
+        audio.play().then(atualizarEstadoVisualRadio).catch(atualizarEstadoVisualRadio);
+      } else {
+        audio.pause();
+        atualizarEstadoVisualRadio();
+      }
+    }
+
+    function proximaFaixaRadio(forcarPlay = false) {
+      const audio = document.getElementById("audio-radio-pop");
+      const deveTocar = forcarPlay || (audio && !audio.paused);
+      let proximoIdx = indiceRadioAtual + 1;
+      if (radioEmModoIntercalado) {
+        if (filaAleatoriaRadio.length === 0) {
+          embaralharIndicesRadio(indiceRadioAtual);
+        }
+        proximoIdx = filaAleatoriaRadio.shift();
+      }
+      carregarFaixaRadio(proximoIdx, deveTocar);
+    }
+
+    function inicializarRadioPop() {
+      const audio = document.getElementById("audio-radio-pop");
+      if (!audio) return;
+      embaralharIndicesRadio(-1);
+      indiceRadioAtual = radioEmModoIntercalado && filaAleatoriaRadio.length > 0
+        ? filaAleatoriaRadio.shift()
+        : 0;
+      carregarFaixaRadio(indiceRadioAtual, false);
+
+      audio.addEventListener("play", atualizarEstadoVisualRadio);
+      audio.addEventListener("pause", atualizarEstadoVisualRadio);
+      audio.addEventListener("ended", () => proximaFaixaRadio(true));
+      audio.addEventListener("error", atualizarEstadoVisualRadio);
+    }
 
     const SERVICOS_PADRAO = [
       // === FEMININOS (21) ===
@@ -1603,8 +1833,6 @@
       const ratioImg = imgEl.naturalWidth / Math.max(1, imgEl.naturalHeight);
 
       imgEl.classList.remove("ajuste-auto-cover", "ajuste-auto-contain");
-      // Se a foto for mais alta/longa que o quadro (ou muito mais larga), usa contain para não cortar tranças;
-      // se tiver proporção parecida com o quadro, preenche com cover sem cortar as bordas principais.
       const distorcao = Math.max(ratioBox / ratioImg, ratioImg / ratioBox);
       if (distorcao > 1.28) {
         imgEl.classList.add("ajuste-auto-contain");
@@ -2280,6 +2508,7 @@
       dispararBrilhosEntrada();
       atualizarRelogio();
       setInterval(atualizarRelogio, 1000);
+      inicializarRadioPop();
       renderizarCatalogo();
       popularSelectServicos("feminino");
       carregarDadosSupabase(false);
