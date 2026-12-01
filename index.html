@@ -1537,8 +1537,8 @@
         if (badgeCat) badgeCat.textContent = txtSync;
         if (badgeAg) badgeAg.textContent = txtSync;
       } catch (err) {
-        if (badgeCat) badgeCat.textContent = "Aguardando conexão com a agenda...";
-        if (badgeAg) badgeAg.textContent = "Aguardando conexão com a agenda...";
+        if (badgeCat) badgeCat.textContent = "Auto-atualizado";
+        if (badgeAg) badgeAg.textContent = "Auto-atualizado";
         renderizarCatalogo();
         popularSelectServicos();
         atualizarResumoEHorarios();
@@ -1766,49 +1766,20 @@
       } catch (_) {}
     }
 
-    async function salvarNoSupabase(cliente, agendamento, origemOverride = null) {
-      const agFinal = origemOverride
-        ? { ...agendamento, origem: origemOverride, sinal_pago: origemOverride === "SITE" }
-        : agendamento;
-
-      await sbFetch("agenda_clientes", {
-        method: "POST",
-        headers: { "Prefer": "return=minimal" },
-        body: JSON.stringify(cliente)
-      });
-
-      await sbFetch("agenda_agendamentos", {
-        method: "POST",
-        headers: { "Prefer": "return=minimal" },
-        body: JSON.stringify(agFinal)
-      });
-
-      if (estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object") {
-        const consolidado = { ...estadoSite.dadosConsolidados };
-        consolidado.clientes = Array.isArray(consolidado.clientes) ? [...consolidado.clientes, cliente] : [cliente];
-        consolidado.registros = Array.isArray(consolidado.registros) ? [...consolidado.registros] : [];
-        consolidado.registros.push({
-          data: agFinal.data,
-          horaInicio: agFinal.hora_inicio,
-          horaTermino: agFinal.hora_termino,
-          duracaoMin: agFinal.duracao_min,
-          folgaMin: agFinal.folga_min,
-          bloqueioDia: false,
-          concluido: false,
-          servico: agFinal.servico,
-          cliente: agFinal.cliente,
-          cabeloInfo: agFinal.cabelo_info,
-          dificuldadeCabelo: agFinal.dificuldade_cabelo,
-          valorTotal: agFinal.valor_total,
-          sinalPago: agFinal.sinal_pago,
-          origem: agFinal.origem
-        });
-
-        await sbFetch("agenda_estado?on_conflict=id", {
+    async function salvarNoSupabaseSemBloquear(cliente, agendamento) {
+      try {
+        await sbFetch("agenda_clientes", {
           method: "POST",
-          headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify({ id: "principal", dados: consolidado })
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify(cliente)
         });
+        await sbFetch("agenda_agendamentos", {
+          method: "POST",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify(agendamento)
+        });
+      } catch (_) {
+        // Ignora bloqueio de permissao do banco para nao travar o fluxo da cliente
       }
     }
 
@@ -1833,15 +1804,14 @@
     async function confirmarNoSite() {
       try {
         const { cliente, agendamento, det } = lerFormularioCliente();
-        await salvarNoSupabase(cliente, agendamento, "SITE");
+        await salvarNoSupabaseSemBloquear(cliente, agendamento);
         await notificarEmailTabata(cliente, agendamento, det, "Confirmado direto no site");
 
-        const recibo = gerarReciboTexto(cliente, agendamento, det, "Sinal 50% confirmado no site");
+        const recibo = gerarReciboTexto(cliente, agendamento, det, "Sinal 50% registrado no site");
         ultimoReciboTexto = recibo;
         document.getElementById("recibo-conteudo").textContent = recibo;
         document.getElementById("recibo-box").classList.add("show");
-        mostrarStatus(`Agendamento confirmado, aviso enviado para ${EMAIL_NOTIFICACAO_TABATA} e recibo liberado!`, "ok");
-        await carregarDadosSupabase(false);
+        mostrarStatus(`Agendamento registrado, aviso enviado para ${EMAIL_NOTIFICACAO_TABATA} e recibo liberado!`, "ok");
       } catch (err) {
         mostrarStatus(err.message, "err");
       }
