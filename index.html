@@ -549,20 +549,32 @@
       z-index: 2;
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      object-position: center top;
+      object-fit: cover;
+      object-position: center 22%;
       display: block;
+      transform-origin: center 24%;
+      transition: transform 0.25s ease;
     }
 
     .card-media img.ajuste-auto-cover {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      object-position: center 15%;
+      object-position: center 22%;
+    }
+
+    .card-media img.ajuste-auto-recorte-lateral {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
     }
 
     .card-media img.ajuste-auto-contain {
-      object-fit: contain;
-      object-position: center top;
-      background: #09080b;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
     }
 
     .card-media svg.esboco-bg {
@@ -1896,12 +1908,36 @@
       const ratioBox = boxW / Math.max(1, boxH);
       const ratioImg = imgEl.naturalWidth / Math.max(1, imgEl.naturalHeight);
 
-      imgEl.classList.remove("ajuste-auto-cover", "ajuste-auto-contain");
+      imgEl.classList.remove("ajuste-auto-cover", "ajuste-auto-contain", "ajuste-auto-recorte-lateral");
+      imgEl.style.width = "100%";
+      imgEl.style.height = "100%";
+      imgEl.style.objectFit = "cover";
+      imgEl.style.objectPosition = "center 22%";
+      imgEl.style.transformOrigin = "center 24%";
+
       const distorcao = Math.max(ratioBox / ratioImg, ratioImg / ratioBox);
-      if (distorcao > 1.28) {
+      const menorQueQuadro = imgEl.naturalWidth < boxW || imgEl.naturalHeight < boxH;
+
+      let zoomExtra = 1;
+      if (ratioImg < ratioBox * 0.85) {
+        imgEl.classList.add("ajuste-auto-recorte-lateral");
+        zoomExtra = Math.min(1.18, Math.max(1.06, ratioBox / ratioImg));
+      } else if (distorcao > 1.28) {
         imgEl.classList.add("ajuste-auto-contain");
+        zoomExtra = 1.04;
       } else {
         imgEl.classList.add("ajuste-auto-cover");
+      }
+
+      if (menorQueQuadro) {
+        const escalaNecessariaW = boxW / Math.max(1, imgEl.naturalWidth);
+        const escalaNecessariaH = boxH / Math.max(1, imgEl.naturalHeight);
+        const escalaMinima = Math.min(1.35, Math.max(escalaNecessariaW, escalaNecessariaH, zoomExtra));
+        imgEl.style.transform = `scale(${escalaMinima.toFixed(3)})`;
+      } else if (zoomExtra > 1) {
+        imgEl.style.transform = `scale(${zoomExtra.toFixed(3)})`;
+      } else {
+        imgEl.style.transform = "none";
       }
     }
 
