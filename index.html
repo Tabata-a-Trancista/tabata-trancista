@@ -971,10 +971,10 @@
 
       <div class="abas-genero" role="tablist" aria-label="Categorias de modelos">
         <button type="button" class="genero-btn active" data-genero="feminino" onclick="selecionarGeneroCatalogo('feminino')">
-          Modelos Femininos
+          Modelos Femininos (21)
         </button>
         <button type="button" class="genero-btn" data-genero="masculino" onclick="selecionarGeneroCatalogo('masculino')">
-          Modelos Masculinos
+          Modelos Masculinos (18)
         </button>
       </div>
 
@@ -989,39 +989,43 @@
 
       <div class="agenda-layout">
         <div class="panel">
-          <h3 class="texto-ouro-glitter">1. Escolha o Cabelo, Tamanho, Dia e Horário</h3>
+          <h3 class="texto-ouro-glitter">1. Escolha a Categoria, Modelo, Opção, Dia e Horário</h3>
 
           <div class="form-grid">
+            <div class="field">
+              <label for="sel-genero-agenda">Categoria (Feminino / Masculino)</label>
+              <select id="sel-genero-agenda" onchange="aoMudarGeneroAgenda()">
+                <option value="feminino" selected>Cabelo Feminino (21 modelos)</option>
+                <option value="masculino">Cabelo Masculino (18 modelos)</option>
+              </select>
+            </div>
             <div class="field">
               <label for="sel-servico">Modelo de Cabelo</label>
               <select id="sel-servico" onchange="atualizarResumoEHorarios()"></select>
             </div>
-            <div class="field">
-              <label for="sel-tamanho">Tamanho do Cabelo</label>
-              <select id="sel-tamanho" onchange="atualizarResumoEHorarios()">
-                <option value="curto">Curto</option>
-                <option value="medio" selected>Médio</option>
-                <option value="longo">Longo</option>
-              </select>
-            </div>
           </div>
 
           <div class="form-grid">
+            <div class="field">
+              <label id="lbl-opcao-tamanho" for="sel-tamanho">Tamanho do Cabelo</label>
+              <select id="sel-tamanho" onchange="atualizarResumoEHorarios()"></select>
+            </div>
             <div class="field">
               <label for="inp-data">Dia Desejado</label>
               <input type="date" id="inp-data" onchange="atualizarResumoEHorarios()" />
               <div class="aviso-antecedencia">Disponível a partir de 2 dias à frente. Para hoje/amanhã, chame no WhatsApp.</div>
               <div id="obs-do-dia" class="obs-dia"></div>
             </div>
-            <div class="field">
-              <label>Horários Disponíveis</label>
-              <div id="lista-horarios" class="horarios-box"></div>
-            </div>
+          </div>
+
+          <div class="field">
+            <label>Horários Disponíveis</label>
+            <div id="lista-horarios" class="horarios-box"></div>
           </div>
 
           <div class="resumo-box">
             <div class="resumo-linha">
-              <span>Duração estimada:</span>
+              <span>Tempo estimado de execução:</span>
               <strong id="res-duracao">2h00</strong>
             </div>
             <div class="resumo-linha">
@@ -1116,6 +1120,8 @@
 
     document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
 
+    // 21 Modelos Femininos separados (com Curto, Medio, Longo e tempo estimado)
+    // + 18 Modelos Masculinos separados (com Sem Jumbo e Com Jumbo e tempo estimado)
     const SERVICOS_PADRAO = [
       // === FEMININOS (21) ===
       { genero: "feminino", nome: "Boxeadora", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 90, precoMedio: 115, precoLongo: 145 },
@@ -1141,24 +1147,25 @@
       { genero: "feminino", nome: "Crochet Braids", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 180, precoMedio: 230, precoLongo: 290 },
 
       // === MASCULINOS (18) ===
-      { genero: "masculino", nome: "Boxeadora", curtoMin: 80, medioMin: 105, longoMin: 130, precoCurto: 85, precoMedio: 110, precoLongo: 135 },
-      { genero: "masculino", nome: "Tiara", curtoMin: 65, medioMin: 85, longoMin: 110, precoCurto: 60, precoMedio: 80, precoLongo: 100 },
-      { genero: "masculino", nome: "Nagô", curtoMin: 75, medioMin: 100, longoMin: 125, precoCurto: 80, precoMedio: 100, precoLongo: 130 },
-      { genero: "masculino", nome: "Twister", curtoMin: 120, medioMin: 160, longoMin: 210, precoCurto: 140, precoMedio: 180, precoLongo: 230 },
-      { genero: "masculino", nome: "Ghana Braids", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 150, precoMedio: 190, precoLongo: 230 },
-      { genero: "masculino", nome: "Stich", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 140, precoMedio: 180, precoLongo: 220 },
-      { genero: "masculino", nome: "Fulani Braids", curtoMin: 150, medioMin: 200, longoMin: 260, precoCurto: 220, precoMedio: 280, precoLongo: 350 },
-      { genero: "masculino", nome: "Gipsy Braids", curtoMin: 165, medioMin: 220, longoMin: 280, precoCurto: 210, precoMedio: 270, precoLongo: 340 },
-      { genero: "masculino", nome: "Box Braids", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 180, precoMedio: 240, precoLongo: 300 },
-      { genero: "masculino", nome: "Topo", curtoMin: 80, medioMin: 105, longoMin: 130, precoCurto: 100, precoMedio: 130, precoLongo: 160 },
-      { genero: "masculino", nome: "Topo Todo", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 130, precoMedio: 165, precoLongo: 200 },
-      { genero: "masculino", nome: "Knotless Braids", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 200, precoMedio: 260, precoLongo: 330 },
-      { genero: "masculino", nome: "Goddess Braids", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 220, precoMedio: 290, precoLongo: 360 },
-      { genero: "masculino", nome: "Triangle Braids", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 190, precoMedio: 250, precoLongo: 320 },
-      { genero: "masculino", nome: "Faux Locks", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 200, precoMedio: 260, precoLongo: 330 },
-      { genero: "masculino", nome: "Lemonade", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 140, precoMedio: 175, precoLongo: 215 },
-      { genero: "masculino", nome: "Entrelace", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 150, precoMedio: 190, precoLongo: 230 },
-      { genero: "masculino", nome: "Crochet Braids", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 140, precoMedio: 175, precoLongo: 215 }
+      // Sem Jumbo -> precoCurto / curtoMin | Com Jumbo -> precoMedio / medioMin
+      { genero: "masculino", nome: "Boxeadora", curtoMin: 75, medioMin: 105, longoMin: 105, precoCurto: 75, precoMedio: 105, precoLongo: 105 },
+      { genero: "masculino", nome: "Tiara", curtoMin: 60, medioMin: 85, longoMin: 85, precoCurto: 60, precoMedio: 80, precoLongo: 80 },
+      { genero: "masculino", nome: "Nagô", curtoMin: 70, medioMin: 100, longoMin: 100, precoCurto: 70, precoMedio: 95, precoLongo: 95 },
+      { genero: "masculino", nome: "Twister", curtoMin: 110, medioMin: 150, longoMin: 150, precoCurto: 120, precoMedio: 160, precoLongo: 160 },
+      { genero: "masculino", nome: "Ghana Braids", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 130, precoMedio: 170, precoLongo: 170 },
+      { genero: "masculino", nome: "Stich", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 120, precoMedio: 160, precoLongo: 160 },
+      { genero: "masculino", nome: "Fulani Braids", curtoMin: 130, medioMin: 180, longoMin: 180, precoCurto: 180, precoMedio: 240, precoLongo: 240 },
+      { genero: "masculino", nome: "Gipsy Braids", curtoMin: 140, medioMin: 190, longoMin: 190, precoCurto: 175, precoMedio: 230, precoLongo: 230 },
+      { genero: "masculino", nome: "Box Braids", curtoMin: 135, medioMin: 185, longoMin: 185, precoCurto: 150, precoMedio: 200, precoLongo: 200 },
+      { genero: "masculino", nome: "Topo", curtoMin: 75, medioMin: 105, longoMin: 105, precoCurto: 85, precoMedio: 115, precoLongo: 115 },
+      { genero: "masculino", nome: "Topo Todo", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 110, precoMedio: 145, precoLongo: 145 },
+      { genero: "masculino", nome: "Knotless Braids", curtoMin: 135, medioMin: 185, longoMin: 185, precoCurto: 170, precoMedio: 220, precoLongo: 220 },
+      { genero: "masculino", nome: "Goddess Braids", curtoMin: 145, medioMin: 195, longoMin: 195, precoCurto: 185, precoMedio: 245, precoLongo: 245 },
+      { genero: "masculino", nome: "Triangle Braids", curtoMin: 135, medioMin: 185, longoMin: 185, precoCurto: 160, precoMedio: 210, precoLongo: 210 },
+      { genero: "masculino", nome: "Faux Locks", curtoMin: 135, medioMin: 185, longoMin: 185, precoCurto: 170, precoMedio: 220, precoLongo: 220 },
+      { genero: "masculino", nome: "Lemonade", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 120, precoMedio: 160, precoLongo: 160 },
+      { genero: "masculino", nome: "Entrelace", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 130, precoMedio: 170, precoLongo: 170 },
+      { genero: "masculino", nome: "Crochet Braids", curtoMin: 95, medioMin: 130, longoMin: 130, precoCurto: 125, precoMedio: 165, precoLongo: 165 }
     ];
 
     function mesclarServicosComPadrao(servicosRemotos = []) {
@@ -1166,11 +1173,12 @@
       if (Array.isArray(servicosRemotos)) {
         servicosRemotos.forEach(s => {
           if (!s || !s.nome) return;
+          const nomeLimpo = String(s.nome).trim();
           const genero = s.genero === "masculino" ? "masculino" : "feminino";
-          const chave = `${genero}::${String(s.nome).trim().toLowerCase()}`;
+          const chave = `${genero}::${nomeLimpo.toLowerCase()}`;
           mapaRemoto.set(chave, {
             genero,
-            nome: String(s.nome).trim(),
+            nome: nomeLimpo,
             curtoMin: Number(s.curtoMin || s.curto_min || 90),
             medioMin: Number(s.medioMin || s.medio_min || 120),
             longoMin: Number(s.longoMin || s.longo_min || 150),
@@ -1181,11 +1189,11 @@
         });
       }
 
-      const resultado = SERVICOS_PADRAO.map(padrao => {
+      // Sempre parte dos 21 femininos e 18 masculinos exatos da lista oficial
+      return SERVICOS_PADRAO.map(padrao => {
         const chave = `${padrao.genero}::${padrao.nome.toLowerCase()}`;
         const remoto = mapaRemoto.get(chave);
         if (!remoto) return { ...padrao };
-        mapaRemoto.delete(chave);
         return {
           ...padrao,
           curtoMin: remoto.curtoMin || padrao.curtoMin,
@@ -1196,9 +1204,6 @@
           precoLongo: remoto.precoLongo || padrao.precoLongo
         };
       });
-
-      mapaRemoto.forEach(extra => resultado.push(extra));
-      return resultado;
     }
 
     let estadoSite = {
@@ -1473,16 +1478,41 @@
         const genero = srv.genero === "masculino" ? "masculino" : "feminino";
         const rotuloGenero = genero === "masculino" ? "Masculino" : "Feminino";
         const arquivoImg = slugArquivoModelo(srv.nome, genero);
+
+        if (genero === "masculino") {
+          const tempoSemJumbo = formatarDuracaoTexto(srv.curtoMin);
+          const tempoComJumbo = formatarDuracaoTexto(srv.medioMin);
+          return `
+            <article class="card-modelo">
+              <div class="card-media">
+                ${esbocoSvgMarkup(srv.nome, `Masculino • ${tempoSemJumbo} a ${tempoComJumbo}`)}
+                <img src="${arquivoImg}" alt="Modelo ${srv.nome} Masculino" onerror="this.style.display='none'" />
+              </div>
+              <div class="card-modelo-body">
+                <h3>${srv.nome}</h3>
+                <div class="tempo-modelo">Masculino • Sem jumbo: ${tempoSemJumbo} | Com jumbo: ${tempoComJumbo}</div>
+                <div class="precos-mini">
+                  <span class="tag-preco">Sem Jumbo: ${formatarMoeda(srv.precoCurto)}</span>
+                  <span class="tag-preco">Com Jumbo: ${formatarMoeda(srv.precoMedio)}</span>
+                </div>
+                <button class="btn btn-ouro-glitter" style="width:100%;" onclick="escolherServicoParaAgendar(${idxGlobal})">
+                  Escolher este cabelo
+                </button>
+              </div>
+            </article>
+          `;
+        }
+
         const tempoRef = `${formatarDuracaoTexto(srv.curtoMin)} a ${formatarDuracaoTexto(srv.longoMin)}`;
         return `
           <article class="card-modelo">
             <div class="card-media">
-              ${esbocoSvgMarkup(srv.nome, `${rotuloGenero} • ${tempoRef}`)}
-              <img src="${arquivoImg}" alt="Modelo ${srv.nome} ${rotuloGenero}" onerror="this.style.display='none'" />
+              ${esbocoSvgMarkup(srv.nome, `Feminino • ${tempoRef}`)}
+              <img src="${arquivoImg}" alt="Modelo ${srv.nome} Feminino" onerror="this.style.display='none'" />
             </div>
             <div class="card-modelo-body">
               <h3>${srv.nome}</h3>
-              <div class="tempo-modelo">${rotuloGenero} • Tempo est.: ${tempoRef}</div>
+              <div class="tempo-modelo">Feminino • Tempo est.: ${tempoRef}</div>
               <div class="precos-mini">
                 <span class="tag-preco">Curto: ${formatarMoeda(srv.precoCurto)}</span>
                 <span class="tag-preco">Médio: ${formatarMoeda(srv.precoMedio)}</span>
@@ -1497,25 +1527,84 @@
       }).join("");
     }
 
-    function popularSelectServicos() {
+    function sincronizarOpcoesTamanhoPorGenero(genero, valorDesejado = "") {
+      const lbl = document.getElementById("lbl-opcao-tamanho");
+      const selTam = document.getElementById("sel-tamanho");
+      if (genero === "masculino") {
+        lbl.textContent = "Acabamento (Com Jumbo ou Sem Jumbo)";
+        selTam.innerHTML = `
+          <option value="curto">Sem Jumbo</option>
+          <option value="medio">Com Jumbo</option>
+        `;
+        selTam.value = (valorDesejado === "medio") ? "medio" : "curto";
+      } else {
+        lbl.textContent = "Tamanho do Cabelo (Curto / Médio / Longo)";
+        selTam.innerHTML = `
+          <option value="curto">Curto</option>
+          <option value="medio">Médio</option>
+          <option value="longo">Longo</option>
+        `;
+        selTam.value = ["curto", "medio", "longo"].includes(valorDesejado) ? valorDesejado : "medio";
+      }
+    }
+
+    function aoMudarGeneroAgenda() {
+      const generoSel = document.getElementById("sel-genero-agenda").value === "masculino" ? "masculino" : "feminino";
+      sincronizarOpcoesTamanhoPorGenero(generoSel);
+      popularSelectServicos(generoSel);
+      atualizarResumoEHorarios();
+    }
+
+    function popularSelectServicos(generoForcado = null, indiceGlobalSelecionado = null) {
+      const selGenero = document.getElementById("sel-genero-agenda");
+      const generoAtivo = generoForcado
+        ? (generoForcado === "masculino" ? "masculino" : "feminino")
+        : (selGenero.value === "masculino" ? "masculino" : "feminino");
+
+      selGenero.value = generoAtivo;
+
       const sel = document.getElementById("sel-servico");
-      const atual = Number(sel.value || 0);
-      sel.innerHTML = estadoSite.servicos.map((s, i) => {
+      const itensDoGenero = estadoSite.servicos
+        .map((s, idxGlobal) => ({ s, idxGlobal }))
+        .filter(item => (item.s.genero || "feminino") === generoAtivo);
+
+      sel.innerHTML = itensDoGenero.map(({ s, idxGlobal }) => {
         const rotulo = s.genero === "masculino" ? "Masculino" : "Feminino";
-        return `<option value="${i}">${rotulo} — ${s.nome}</option>`;
+        return `<option value="${idxGlobal}">${rotulo} — ${s.nome}</option>`;
       }).join("");
-      sel.value = String(Math.min(atual, Math.max(0, estadoSite.servicos.length - 1)));
+
+      if (indiceGlobalSelecionado !== null && itensDoGenero.some(x => x.idxGlobal === indiceGlobalSelecionado)) {
+        sel.value = String(indiceGlobalSelecionado);
+      } else if (itensDoGenero.length > 0) {
+        sel.value = String(itensDoGenero[0].idxGlobal);
+      }
     }
 
     function escolherServicoParaAgendar(idxGlobal) {
-      document.getElementById("sel-servico").value = String(idxGlobal);
+      const srv = estadoSite.servicos[idxGlobal] || SERVICOS_PADRAO[0];
+      const genero = srv.genero === "masculino" ? "masculino" : "feminino";
+      sincronizarOpcoesTamanhoPorGenero(genero);
+      popularSelectServicos(genero, idxGlobal);
       trocarAba("agendar");
     }
 
     function obterDetalheServico() {
-      const idx = Number(document.getElementById("sel-servico").value || 0);
-      const tam = document.getElementById("sel-tamanho").value;
+      const generoAtivo = document.getElementById("sel-genero-agenda").value === "masculino" ? "masculino" : "feminino";
+      let idx = Number(document.getElementById("sel-servico").value);
+      if (Number.isNaN(idx) || !estadoSite.servicos[idx] || estadoSite.servicos[idx].genero !== generoAtivo) {
+        idx = estadoSite.servicos.findIndex(s => s.genero === generoAtivo);
+        if (idx < 0) idx = 0;
+      }
       const srv = estadoSite.servicos[idx] || SERVICOS_PADRAO[0];
+      const tam = document.getElementById("sel-tamanho").value || (generoAtivo === "masculino" ? "curto" : "medio");
+
+      if (generoAtivo === "masculino") {
+        if (tam === "medio") {
+          return { srv, tam: "Com Jumbo", durMin: srv.medioMin || 130, preco: srv.precoMedio || 0 };
+        }
+        return { srv, tam: "Sem Jumbo", durMin: srv.curtoMin || 95, preco: srv.precoCurto || 0 };
+      }
+
       if (tam === "curto") {
         return { srv, tam: "Curto", durMin: srv.curtoMin || 90, preco: srv.precoCurto || 0 };
       }
@@ -1889,7 +1978,7 @@
       const dataBr = formatarDataBr(dataIso);
       const mensagem =
         `${saudacao}, escolhi o cabelo ${det.srv.nome.toLowerCase()} (${rotuloGenero}), ` +
-        `tamanho ${det.tam.toLowerCase()}, no dia ${dataBr}, ` +
+        `opção ${det.tam.toLowerCase()}, no dia ${dataBr}, ` +
         `no horário ${horarioSelecionado} e gostaria de concluir o pedido com você.`;
 
       mostrarStatus("Abrindo o WhatsApp com os detalhes escolhidos...", "ok");
@@ -1912,8 +2001,9 @@
       dispararBrilhosEntrada();
       atualizarRelogio();
       setInterval(atualizarRelogio, 1000);
+      sincronizarOpcoesTamanhoPorGenero("feminino", "medio");
       renderizarCatalogo();
-      popularSelectServicos();
+      popularSelectServicos("feminino");
       carregarDadosSupabase(false);
       setInterval(() => carregarDadosSupabase(false), 15000);
     })();
