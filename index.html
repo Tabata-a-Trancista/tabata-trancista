@@ -49,19 +49,19 @@
       50% { opacity: 0.95; transform: scale(1.03); }
     }
 
-    @keyframes sparkleFloat {
+    @keyframes estrelaExplosao {
       0% {
-        transform: translate3d(0, 26px, 0) scale(0.4) rotate(0deg);
+        transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
         opacity: 0;
       }
-      25% {
-        opacity: 0.95;
+      18% {
+        opacity: 1;
       }
-      70% {
-        opacity: 0.75;
+      75% {
+        opacity: 0.9;
       }
       100% {
-        transform: translate3d(var(--drift-x, 18px), -85px, 0) scale(1.15) rotate(140deg);
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(var(--escala-fim, 1.25)) rotate(var(--rot, 160deg));
         opacity: 0;
       }
     }
@@ -83,22 +83,27 @@
       pointer-events: none;
       z-index: 40;
       overflow: hidden;
-      transition: opacity 0.8s ease;
+      transition: opacity 0.7s ease;
     }
 
     .camada-brilhos-entrada.sumir {
       opacity: 0;
     }
 
-    .sparkle-item {
+    .estrela-explosao {
       position: absolute;
-      bottom: 8%;
-      width: var(--sz, 10px);
-      height: var(--sz, 10px);
-      border-radius: 999px;
-      background: radial-gradient(circle, #ffffff 0%, #fff3b0 45%, rgba(212, 175, 55, 0) 75%);
-      box-shadow: 0 0 12px rgba(248, 214, 109, 0.9);
-      animation: sparkleFloat var(--dur, 2.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards;
+      left: 50%;
+      top: 50%;
+      width: var(--sz, 18px);
+      height: var(--sz, 18px);
+      animation: estrelaExplosao var(--dur, 1.8s) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) forwards;
+      filter: drop-shadow(0 0 8px rgba(248, 214, 109, 0.95));
+    }
+
+    .estrela-explosao svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .texto-ouro-glitter {
@@ -445,7 +450,6 @@
       border-radius: 8px;
     }
 
-    /* Provador interativo por camadas */
     .provador-panel {
       background: var(--bg-panel);
       border: 1px solid var(--border-gold);
@@ -456,7 +460,7 @@
 
     .provador-grid {
       display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
       gap: 20px;
       align-items: start;
     }
@@ -464,7 +468,7 @@
     .provador-palco {
       position: relative;
       width: 100%;
-      max-width: 390px;
+      max-width: 360px;
       aspect-ratio: 3 / 4;
       margin: 0 auto;
       border-radius: 16px;
@@ -488,9 +492,9 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px;
+      padding: 18px;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       gap: 8px;
     }
 
@@ -509,6 +513,19 @@
       height: auto;
       transform: translateY(var(--tranca-y, 8%));
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+    }
+
+    .provador-acoes-auto {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .auto-status {
+      font-size: 0.82rem;
+      color: var(--gold-bright);
     }
 
     .controle-range {
@@ -552,6 +569,7 @@
       flex-direction: column;
       gap: 5px;
       margin-bottom: 12px;
+      min-width: 0;
     }
 
     .field label {
@@ -562,6 +580,8 @@
 
     .field input,
     .field select {
+      width: 100%;
+      max-width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border-gold);
       color: var(--text);
@@ -699,7 +719,6 @@
       transform: translateY(-2px);
     }
 
-    /* Compactacao especial para telas de celular */
     @media (max-width: 900px) {
       .hero-grid,
       .provador-grid,
@@ -773,7 +792,6 @@
         border-radius: 10px;
       }
 
-      /* Card do Instagram compacto no celular para nao empurrar os cabelos para baixo */
       .insta-destaque {
         flex-direction: row;
         justify-content: space-between;
@@ -845,6 +863,33 @@
         padding: 2px 6px;
       }
 
+      /* Provador compacto no mobile */
+      .provador-panel {
+        padding: 14px;
+        border-radius: 16px;
+        margin-bottom: 18px;
+      }
+
+      .provador-palco {
+        max-width: 250px;
+        aspect-ratio: 4 / 5;
+        border-radius: 12px;
+      }
+
+      .provador-panel .field {
+        margin-bottom: 9px;
+      }
+
+      .provador-panel .field label {
+        font-size: 0.78rem;
+      }
+
+      .provador-panel .field input,
+      .provador-panel .field select {
+        padding: 8px 10px;
+        font-size: 0.86rem;
+      }
+
       .form-grid,
       .acoes-conclusao {
         grid-template-columns: 1fr;
@@ -860,7 +905,7 @@
   </style>
 </head>
 <body>
-  <!-- Camada de brilhos esvoacantes na entrada do site -->
+  <!-- Explosao de estrelinhas douradas no centro ao carregar -->
   <div id="brilhos-entrada" class="camada-brilhos-entrada" aria-hidden="true"></div>
 
   <header>
@@ -937,11 +982,11 @@
 
       <div class="catalogo-grid" id="grid-catalogo"></div>
 
-      <!-- PROVADOR INTERATIVO POR CAMADAS -->
+      <!-- PROVADOR INTERATIVO COM ENQUADRAMENTO AUTOMATICO -->
       <div class="provador-panel">
         <div class="section-header">
-          <h2 class="texto-ouro-glitter">Provador de Tranças (Teste Visual)</h2>
-          <span class="sync-badge">Envie uma foto de frente e ajuste a sobreposição</span>
+          <h2 class="texto-ouro-glitter">Provador de Tranças (Ajuste Automático)</h2>
+          <span class="sync-badge">Enquadramento automático ao enviar a foto</span>
         </div>
 
         <div class="provador-grid">
@@ -960,6 +1005,13 @@
             <div class="field">
               <label for="inp-foto-cliente">1. Foto de Frente (Celular ou PC)</label>
               <input type="file" id="inp-foto-cliente" accept="image/*" onchange="carregarFotoProvador(event)" />
+            </div>
+
+            <div class="provador-acoes-auto">
+              <button type="button" class="btn btn-ouro-glitter" onclick="aplicarEnquadramentoAutomatico()">
+                Reaplicar Ajuste Automático
+              </button>
+              <span id="status-auto-provador" class="auto-status">Pronto para analisar a foto</span>
             </div>
 
             <div class="form-grid">
@@ -985,7 +1037,7 @@
             </div>
 
             <div class="field">
-              <label for="rng-escala-provador">Tamanho / Largura da Camada: <span id="lbl-escala-provador">100%</span></label>
+              <label for="rng-escala-provador">Tamanho / Largura: <span id="lbl-escala-provador">100%</span></label>
               <input type="range" id="rng-escala-provador" class="controle-range" min="70" max="135" value="100" oninput="atualizarProvador()" />
             </div>
 
@@ -995,12 +1047,12 @@
             </div>
 
             <div class="field">
-              <label for="rng-opacidade-provador">Transparência da Camada: <span id="lbl-opacidade-provador">78%</span></label>
-              <input type="range" id="rng-opacidade-provador" class="controle-range" min="30" max="100" value="78" oninput="atualizarProvador()" />
+              <label for="rng-opacidade-provador">Transparência: <span id="lbl-opacidade-provador">82%</span></label>
+              <input type="range" id="rng-opacidade-provador" class="controle-range" min="30" max="100" value="82" oninput="atualizarProvador()" />
             </div>
 
             <p class="provador-nota">
-              * Prévia ilustrativa por sobreposição no navegador (sem recorte de IA em servidor). Use os controles de tamanho, altura e transparência para alinhar com a foto.
+              * O ajuste automático estima a linha superior da imagem para pré-posicionar a trança. Para troca realista de cabelo por IA com limite de uso, é necessário conectar um endpoint/API externo no futuro.
             </p>
           </div>
         </div>
@@ -1144,32 +1196,48 @@
     let horarioSelecionado = "";
     let ultimoReciboTexto = "";
 
+    function estrelaSvgMarkup() {
+      return `<svg viewBox="0 0 24 24" fill="#f8d66d" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L14.8 8.7L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.7L12 2Z"/>
+      </svg>`;
+    }
+
     function dispararBrilhosEntrada() {
       const wrap = document.getElementById("brilhos-entrada");
       if (!wrap) return;
       wrap.innerHTML = "";
       wrap.classList.remove("sumir");
 
-      const total = 24;
+      const total = 44;
+      const raioBase = Math.min(window.innerWidth, window.innerHeight) * 0.46;
+
       for (let i = 0; i < total; i++) {
         const el = document.createElement("span");
-        el.className = "sparkle-item";
-        const leftPct = Math.round((i / total) * 92 + (Math.random() * 6));
-        const sz = Math.round(7 + Math.random() * 10);
-        const dur = (1.9 + Math.random() * 1.4).toFixed(2) + "s";
-        const delay = (Math.random() * 0.55).toFixed(2) + "s";
-        const driftX = Math.round(-28 + Math.random() * 56) + "px";
+        el.className = "estrela-explosao";
+        el.innerHTML = estrelaSvgMarkup();
 
-        el.style.left = `${leftPct}%`;
+        const angulo = (i / total) * Math.PI * 2 + (Math.random() * 0.25 - 0.125);
+        const distancia = raioBase * (0.35 + Math.random() * 0.85);
+        const dx = Math.round(Math.cos(angulo) * distancia);
+        const dy = Math.round(Math.sin(angulo) * distancia);
+        const sz = Math.round(12 + Math.random() * 14);
+        const dur = (1.35 + Math.random() * 0.95).toFixed(2) + "s";
+        const delay = (Math.random() * 0.16).toFixed(2) + "s";
+        const rot = Math.round(-220 + Math.random() * 440) + "deg";
+        const escalaFim = (0.75 + Math.random() * 0.8).toFixed(2);
+
+        el.style.setProperty("--dx", `${dx}px`);
+        el.style.setProperty("--dy", `${dy}px`);
         el.style.setProperty("--sz", `${sz}px`);
         el.style.setProperty("--dur", dur);
         el.style.setProperty("--delay", delay);
-        el.style.setProperty("--drift-x", driftX);
+        el.style.setProperty("--rot", rot);
+        el.style.setProperty("--escala-fim", escalaFim);
         wrap.appendChild(el);
       }
 
-      setTimeout(() => wrap.classList.add("sumir"), 2600);
-      setTimeout(() => { wrap.innerHTML = ""; }, 3500);
+      setTimeout(() => wrap.classList.add("sumir"), 1750);
+      setTimeout(() => { wrap.innerHTML = ""; }, 2500);
     }
 
     function carregarFotoProvador(event) {
@@ -1179,13 +1247,64 @@
       reader.onload = function (e) {
         const img = document.getElementById("img-provador-cliente");
         const ph = document.getElementById("placeholder-provador");
+        img.onload = function () {
+          document.getElementById("camada-tranca-overlay").style.display = "flex";
+          aplicarEnquadramentoAutomatico();
+        };
         img.src = e.target.result;
         img.style.display = "block";
         ph.style.display = "none";
-        document.getElementById("camada-tranca-overlay").style.display = "flex";
-        atualizarProvador();
       };
       reader.readAsDataURL(file);
+    }
+
+    function aplicarEnquadramentoAutomatico() {
+      const img = document.getElementById("img-provador-cliente");
+      const statusEl = document.getElementById("status-auto-provador");
+      if (!img || !img.src || img.style.display === "none" || !img.naturalWidth) {
+        statusEl.textContent = "Envie uma foto para aplicar o ajuste automático";
+        return;
+      }
+
+      try {
+        const canvas = document.createElement("canvas");
+        const w = 120;
+        const h = 160;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // Analisa faixas horizontais na metade superior para estimar onde comeca o cabecalho/rosto
+        let melhorFaixa = 24;
+        let maiorContraste = 0;
+        for (let y = 12; y < Math.floor(h * 0.55); y += 4) {
+          const rowA = ctx.getImageData(24, y, w - 48, 2).data;
+          const rowB = ctx.getImageData(24, y + 6, w - 48, 2).data;
+          let diff = 0;
+          for (let i = 0; i < rowA.length; i += 4) {
+            diff += Math.abs(rowA[i] - rowB[i]) + Math.abs(rowA[i + 1] - rowB[i + 1]) + Math.abs(rowA[i + 2] - rowB[i + 2]);
+          }
+          if (diff > maiorContraste) {
+            maiorContraste = diff;
+            melhorFaixa = y;
+          }
+        }
+
+        const pctTopo = Math.round((melhorFaixa / h) * 100);
+        const alturaEstimada = Math.max(-8, Math.min(24, pctTopo - 14));
+        const escalaEstimada = img.naturalHeight > img.naturalWidth ? 104 : 96;
+
+        document.getElementById("rng-pos-provador").value = String(alturaEstimada);
+        document.getElementById("rng-escala-provador").value = String(escalaEstimada);
+        statusEl.textContent = `Ajuste aplicado (${escalaEstimada}% • alt ${alturaEstimada}%)`;
+      } catch (_) {
+        document.getElementById("rng-pos-provador").value = "8";
+        document.getElementById("rng-escala-provador").value = "100";
+        statusEl.textContent = "Ajuste padrão aplicado";
+      }
+
+      atualizarProvador();
     }
 
     function atualizarProvador() {
@@ -1193,7 +1312,7 @@
       const cor = document.getElementById("sel-cor-provador").value;
       const escala = Number(document.getElementById("rng-escala-provador").value || 100);
       const posY = Number(document.getElementById("rng-pos-provador").value || 8);
-      const opacidade = Number(document.getElementById("rng-opacidade-provador").value || 78);
+      const opacidade = Number(document.getElementById("rng-opacidade-provador").value || 82);
 
       document.getElementById("lbl-escala-provador").textContent = `${escala}%`;
       document.getElementById("lbl-pos-provador").textContent = `${posY}%`;
