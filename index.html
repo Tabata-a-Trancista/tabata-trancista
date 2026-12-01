@@ -1045,7 +1045,7 @@
 
           <div class="form-grid">
             <div class="field">
-              <label for="cli-cpf">CPF *</label>
+              <label for="cli-cpf">CPF (opcional)</label>
               <input type="text" id="cli-cpf" placeholder="000.000.000-00" maxlength="14" />
             </div>
             <div class="field">
@@ -1117,9 +1117,9 @@
     document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
 
     const SERVICOS_PADRAO = [
-      // Femininos
-      { genero: "feminino", nome: "Boxeadora", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 90, precoMedio: 110, precoLongo: 140 },
-      { genero: "feminino", nome: "Tiara", curtoMin: 75, medioMin: 95, longoMin: 120, precoCurto: 60, precoMedio: 80, precoLongo: 100 },
+      // === FEMININOS (21) ===
+      { genero: "feminino", nome: "Boxeadora", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 90, precoMedio: 115, precoLongo: 145 },
+      { genero: "feminino", nome: "Tiara", curtoMin: 75, medioMin: 95, longoMin: 120, precoCurto: 65, precoMedio: 85, precoLongo: 105 },
       { genero: "feminino", nome: "Nagô", curtoMin: 90, medioMin: 120, longoMin: 150, precoCurto: 80, precoMedio: 110, precoLongo: 140 },
       { genero: "feminino", nome: "Twister", curtoMin: 150, medioMin: 210, longoMin: 270, precoCurto: 160, precoMedio: 220, precoLongo: 280 },
       { genero: "feminino", nome: "Ghana Braids", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 160, precoMedio: 200, precoLongo: 250 },
@@ -1138,9 +1138,9 @@
       { genero: "feminino", nome: "Faux Locks", curtoMin: 180, medioMin: 240, longoMin: 330, precoCurto: 220, precoMedio: 290, precoLongo: 370 },
       { genero: "feminino", nome: "Lemonade", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 150, precoMedio: 190, precoLongo: 240 },
       { genero: "feminino", nome: "Entrelace", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 160, precoMedio: 200, precoLongo: 250 },
-      { genero: "feminino", nome: "Crochet Braids", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 150, precoMedio: 190, precoLongo: 240 },
+      { genero: "feminino", nome: "Crochet Braids", curtoMin: 120, medioMin: 150, longoMin: 180, precoCurto: 180, precoMedio: 230, precoLongo: 290 },
 
-      // Masculinos
+      // === MASCULINOS (18) ===
       { genero: "masculino", nome: "Boxeadora", curtoMin: 80, medioMin: 105, longoMin: 130, precoCurto: 85, precoMedio: 110, precoLongo: 135 },
       { genero: "masculino", nome: "Tiara", curtoMin: 65, medioMin: 85, longoMin: 110, precoCurto: 60, precoMedio: 80, precoLongo: 100 },
       { genero: "masculino", nome: "Nagô", curtoMin: 75, medioMin: 100, longoMin: 125, precoCurto: 80, precoMedio: 100, precoLongo: 130 },
@@ -1161,8 +1161,48 @@
       { genero: "masculino", nome: "Crochet Braids", curtoMin: 105, medioMin: 135, longoMin: 165, precoCurto: 140, precoMedio: 175, precoLongo: 215 }
     ];
 
+    function mesclarServicosComPadrao(servicosRemotos = []) {
+      const mapaRemoto = new Map();
+      if (Array.isArray(servicosRemotos)) {
+        servicosRemotos.forEach(s => {
+          if (!s || !s.nome) return;
+          const genero = s.genero === "masculino" ? "masculino" : "feminino";
+          const chave = `${genero}::${String(s.nome).trim().toLowerCase()}`;
+          mapaRemoto.set(chave, {
+            genero,
+            nome: String(s.nome).trim(),
+            curtoMin: Number(s.curtoMin || s.curto_min || 90),
+            medioMin: Number(s.medioMin || s.medio_min || 120),
+            longoMin: Number(s.longoMin || s.longo_min || 150),
+            precoCurto: Number(s.precoCurto || s.preco_curto || 0),
+            precoMedio: Number(s.precoMedio || s.preco_medio || 0),
+            precoLongo: Number(s.precoLongo || s.preco_longo || 0)
+          });
+        });
+      }
+
+      const resultado = SERVICOS_PADRAO.map(padrao => {
+        const chave = `${padrao.genero}::${padrao.nome.toLowerCase()}`;
+        const remoto = mapaRemoto.get(chave);
+        if (!remoto) return { ...padrao };
+        mapaRemoto.delete(chave);
+        return {
+          ...padrao,
+          curtoMin: remoto.curtoMin || padrao.curtoMin,
+          medioMin: remoto.medioMin || padrao.medioMin,
+          longoMin: remoto.longoMin || padrao.longoMin,
+          precoCurto: remoto.precoCurto || padrao.precoCurto,
+          precoMedio: remoto.precoMedio || padrao.precoMedio,
+          precoLongo: remoto.precoLongo || padrao.precoLongo
+        };
+      });
+
+      mapaRemoto.forEach(extra => resultado.push(extra));
+      return resultado;
+    }
+
     let estadoSite = {
-      servicos: [...SERVICOS_PADRAO],
+      servicos: mesclarServicosComPadrao([]),
       agendamentos: [],
       dias: {},
       dadosConsolidados: null
@@ -1357,23 +1397,13 @@
         }
         estadoSite.dadosConsolidados = dadosJson;
 
+        let servicosRemotos = [];
         if (Array.isArray(servicosRows) && servicosRows.length > 0) {
-          estadoSite.servicos = servicosRows.map(s => ({
-            genero: s.genero === "masculino" ? "masculino" : "feminino",
-            nome: s.nome,
-            curtoMin: s.curto_min || 90,
-            medioMin: s.medio_min || 120,
-            longoMin: s.longo_min || 150,
-            precoCurto: s.preco_curto || 0,
-            precoMedio: s.preco_medio || 0,
-            precoLongo: s.preco_longo || 0
-          }));
+          servicosRemotos = servicosRows;
         } else if (dadosJson && Array.isArray(dadosJson.servicos) && dadosJson.servicos.length > 0) {
-          estadoSite.servicos = dadosJson.servicos.map(s => ({
-            ...s,
-            genero: s.genero === "masculino" ? "masculino" : "feminino"
-          }));
+          servicosRemotos = dadosJson.servicos;
         }
+        estadoSite.servicos = mesclarServicosComPadrao(servicosRemotos);
 
         const listaAg = [];
         if (Array.isArray(agRows)) {
@@ -1720,13 +1750,13 @@
         `Notificação registrada para: ${EMAIL_NOTIFICACAO_TABATA}`,
         `Cliente: ${registro.cliente}`,
         `Telefone: ${registro.telefone}`,
-        `CPF: ${registro.cpf}`,
+        registro.cpf ? `CPF: ${registro.cpf}` : null,
         `Serviço: ${registro.servico}`,
         `Data: ${formatarDataBr(registro.data)} às ${registro.horaInicio}`,
         `Duração estimada: ${formatarDuracaoTexto(registro.duracaoMin)}`,
         `Valor total: ${formatarMoeda(registro.valorTotal)}`,
         `Sinal pago (50%): ${formatarMoeda(registro.valorSinal)}`
-      ].join("\n");
+      ].filter(Boolean).join("\n");
 
       document.getElementById("recibo-conteudo").textContent = ultimoReciboTexto;
       document.getElementById("recibo-box").classList.add("show");
@@ -1777,8 +1807,8 @@
       const sinal = Number((det.preco * 0.5).toFixed(2));
       const rotuloGenero = det.srv.genero === "masculino" ? "Masculino" : "Feminino";
 
-      if (!nome || !cpf || !tel) {
-        mostrarStatus("Preencha nome completo, CPF e telefone/WhatsApp antes de gerar o Pix.", "err");
+      if (!nome || !tel) {
+        mostrarStatus("Preencha nome completo e telefone/WhatsApp antes de gerar o Pix.", "err");
         return;
       }
       if (!dataIso || dataIso < minIso) {
