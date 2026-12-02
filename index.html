@@ -762,6 +762,13 @@
       margin-top: 6px;
     }
 
+    .aviso-pix-sinal {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
     .acoes-conclusao {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1155,7 +1162,7 @@
       </div>
 
       <div class="header-right">
-        <div id="radio-pop-widget" class="radio-pop-box" title="Rádio Pop — 10 faixas intercaladas">
+        <div id="radio-pop-widget" class="radio-pop-box" title="Rádio Pop — 20 faixas intercaladas">
           <div class="vinil-disco" aria-hidden="true"></div>
           <div class="equalizer-barras" aria-hidden="true">
             <span class="barra-audio"></span>
@@ -1310,6 +1317,9 @@
               <span>Sinal pré-definido (50%):</span>
               <span id="res-sinal">R$ 0,00</span>
             </div>
+            <div id="aviso-pix-sinal-resumo" class="aviso-pix-sinal">
+              Pix feito no nome de Rodrigo Regis Brasilio
+            </div>
           </div>
         </div>
 
@@ -1423,7 +1433,17 @@
       { titulo: "Faixa 07", arquivo: "faixa-07.mp3" },
       { titulo: "Faixa 08", arquivo: "faixa-08.mp3" },
       { titulo: "Faixa 09", arquivo: "faixa-09.mp3" },
-      { titulo: "Faixa 10", arquivo: "faixa-10.mp3" }
+      { titulo: "Faixa 10", arquivo: "faixa-10.mp3" },
+      { titulo: "Faixa 11", arquivo: "faixa-11.mp3" },
+      { titulo: "Faixa 12", arquivo: "faixa-12.mp3" },
+      { titulo: "Faixa 13", arquivo: "faixa-13.mp3" },
+      { titulo: "Faixa 14", arquivo: "faixa-14.mp3" },
+      { titulo: "Faixa 15", arquivo: "faixa-15.mp3" },
+      { titulo: "Faixa 16", arquivo: "faixa-16.mp3" },
+      { titulo: "Faixa 17", arquivo: "faixa-17.mp3" },
+      { titulo: "Faixa 18", arquivo: "faixa-18.mp3" },
+      { titulo: "Faixa 19", arquivo: "faixa-19.mp3" },
+      { titulo: "Faixa 20", arquivo: "faixa-20.mp3" }
     ];
 
     let indiceRadioAtual = 0;
@@ -2705,6 +2725,10 @@
       document.getElementById("res-duracao").textContent = formatarDuracaoTexto(det.durMin);
       document.getElementById("res-total").textContent = formatarMoeda(det.preco);
       document.getElementById("res-sinal").textContent = formatarMoeda(sinalExato);
+      const avisoPixResumo = document.getElementById("aviso-pix-sinal-resumo");
+      if (avisoPixResumo) {
+        avisoPixResumo.textContent = `Pix feito no nome de ${TITULAR_PIX_NOME}`;
+      }
       calcularHorariosDisponiveis(dataIso, det.durMin, 60);
     }
 
@@ -2841,6 +2865,10 @@
         body: JSON.stringify({ dados: estadoAtual })
       }).catch(() => null);
 
+      const avulsoDivisoes = possuiLimite90Divisoes(registro.servico)
+        ? "Limite contratado: até 90 divisões. Caso deseje mais divisões, haverá acréscimo referente às divisões."
+        : "Caso deseje mais divisões além do padrão contratado, poderá haver acréscimo referente às divisões.";
+
       ultimoReciboTexto = [
         "TABATA A TRANSCISTA — COMPROVANTE DE AGENDAMENTO",
         `Pagamento Pix Confirmado (ID: ${paymentId})`,
@@ -2854,7 +2882,9 @@
         `Duração estimada: ${formatarDuracaoTexto(registro.duracaoMin)}`,
         `Valor total: ${formatarMoeda(registro.valorTotal)}`,
         `Sinal pago (50%): ${formatarMoeda(registro.valorSinal)}`,
-        "Cancelamento total somente em até 48h falando com a Tabata; após esse prazo o sinal fica retido."
+        "Aviso de alteração de tamanho: Se o tamanho do cabelo sofrer alteração no momento da execução do serviço, haverá acréscimo equivalente ao tamanho do cabelo.",
+        `Aviso de divisões: ${avulsoDivisoes}`,
+        "Aviso de sinal e cancelamento: O sinal é de 50% do valor do serviço. Para receber o sinal de volta em caso de cancelamento, deve falar com a Tabata e o cancelamento no valor total só pode ser feito em até 48 horas; passando desse prazo, o valor fica retido para a trancista e não é devolvido."
       ].filter(Boolean).join("\n");
 
       document.getElementById("recibo-conteudo").textContent = ultimoReciboTexto;
