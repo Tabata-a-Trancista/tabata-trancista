@@ -805,6 +805,17 @@
       display: block;
     }
 
+    .titular-pix-destaque {
+      margin-top: 8px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(248, 214, 109, 0.1);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
     .timer-pix {
       display: inline-block;
       margin-top: 6px;
@@ -1271,7 +1282,7 @@
           </div>
 
           <div id="aviso-divisoes-agenda" class="aviso-divisoes-box">
-            Até 90 divisões incluídas neste modelo/tamanho. Para mais divisões, entre em contato via WhatsApp.
+            Até 90 divisões incluídas neste modelo/tamanho. Para mais divisões, entre em contato via WhatsApp e haverá acréscimo referente às divisões.
           </div>
 
           <div class="field">
@@ -1335,7 +1346,7 @@
             <label class="termo-item" for="aceite-tamanho-cabelo">
               <input type="checkbox" id="aceite-tamanho-cabelo" />
               <span>
-                <strong>Alteração de tamanho:</strong> Concordo que, se o tamanho do cabelo sofrer alteração no momento da execução do serviço, poderá haver acréscimo equivalente ao tamanho do cabelo.
+                <strong>Alteração de tamanho e divisões:</strong> Concordo que, se o tamanho do cabelo sofrer alteração no momento da execução do serviço, poderá haver acréscimo equivalente ao tamanho do cabelo — e, caso deseje mais divisões além do limite contratado (até 90 divisões nos modelos aplicáveis), também haverá <strong>acréscimo referente às divisões</strong>.
               </span>
             </label>
             <label class="termo-item" for="aceite-sinal-50">
@@ -1359,6 +1370,9 @@
 
           <div id="qr-pagamento-box" class="qr-pagamento-box">
             <h3 class="texto-ouro-glitter">QR Code Pix — Sinal de 50%</h3>
+            <div id="titular-pix-info" class="titular-pix-destaque">
+              Pix feito no nome de Rodrigo Regis Brasilio
+            </div>
             <div id="timer-pix" class="timer-pix">Tempo restante: 10:00</div>
             <p id="qr-detalhe-valor" style="font-size:0.9rem;color:var(--muted);margin-top:6px;"></p>
             <div id="qr-visual" class="qr-visual">
@@ -1393,6 +1407,7 @@
     const PIX_FUNCTION_URL = `${SB_URL}/functions/v1/pagamento-pix`;
     const WHATSAPP_TABATA = "5513996221534";
     const EMAIL_NOTIFICACAO_TABATA = "tabataaretha91@gmail.com";
+    const TITULAR_PIX_NOME = "Rodrigo Regis Brasilio";
     const DIAS_ANTECEDENCIA_MIN = 2;
     const TEMPO_EXPIRACAO_PIX_SEG = 10 * 60;
 
@@ -1861,6 +1876,7 @@
     let intervaloPixTimer = null;
     let intervaloPollingPix = null;
     let pagamentoJaConfirmado = false;
+    let catalogoJaComunicadoComAgenda = false;
 
     function obterDataMinimaIso() {
       const dt = new Date();
@@ -2096,6 +2112,55 @@
       return text ? JSON.parse(text) : null;
     }
 
+    async function comunicarCatalogoComAgenda(dadosJsonAtual = null) {
+      if (catalogoJaComunicadoComAgenda) return;
+      catalogoJaComunicadoComAgenda = true;
+      try {
+        const payloadServicos = estadoSite.servicos.map(s => ({
+          genero: s.genero,
+          nome: s.nome,
+          curtoMin: s.curtoMin,
+          medioMin: s.medioMin,
+          longoMin: s.longoMin,
+          precoCurto: s.precoCurto,
+          precoMedio: s.precoMedio,
+          precoLongo: s.precoLongo,
+          jumboCurtoMin: s.jumboCurtoMin,
+          jumboMedioMin: s.jumboMedioMin,
+          jumboLongoMin: s.jumboLongoMin,
+          precoJumboCurto: s.precoJumboCurto,
+          precoJumboMedio: s.precoJumboMedio,
+          precoJumboLongo: s.precoJumboLongo,
+          curto_min: s.curtoMin,
+          medio_min: s.medioMin,
+          longo_min: s.longoMin,
+          preco_curto: s.precoCurto,
+          preco_medio: s.precoMedio,
+          preco_longo: s.precoLongo,
+          jumbo_curto_min: s.jumboCurtoMin,
+          jumbo_medio_min: s.jumboMedioMin,
+          jumbo_longo_min: s.jumboLongoMin,
+          preco_jumbo_curto: s.precoJumboCurto,
+          preco_jumbo_medio: s.precoJumboMedio,
+          preco_jumbo_longo: s.precoJumboLongo
+        }));
+
+        const estadoAtual = dadosJsonAtual && typeof dadosJsonAtual === "object"
+          ? { ...dadosJsonAtual }
+          : (estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object"
+            ? { ...estadoSite.dadosConsolidados }
+            : {});
+
+        estadoAtual.servicos = payloadServicos;
+        estadoSite.dadosConsolidados = estadoAtual;
+
+        await sbFetch("agenda_estado?id=eq.principal", {
+          method: "PATCH",
+          body: JSON.stringify({ dados: estadoAtual })
+        }).catch(() => null);
+      } catch (_) {}
+    }
+
     async function carregarDadosSupabase(mostrarFeedback = false) {
       const badgeCat = document.getElementById("info-sync-catalogo");
       const badgeAg = document.getElementById("info-sync-agenda");
@@ -2133,6 +2198,7 @@
           servicosRemotos = dadosJson.servicos;
         }
         estadoSite.servicos = mesclarServicosComPadrao(servicosRemotos);
+        comunicarCatalogoComAgenda(dadosJson);
 
         const listaAg = [];
         if (Array.isArray(agRows)) {
@@ -2411,7 +2477,7 @@
 
       if (avisoDiv) {
         if (possuiLimite90Divisoes(srv.nome)) {
-          avisoDiv.textContent = `Atenção (${srv.nome}): cabelo até 90 divisões qualquer tamanho. Para mais divisões, entre em contato via WhatsApp.`;
+          avisoDiv.textContent = `Atenção (${srv.nome}): cabelo até 90 divisões qualquer tamanho. Para mais divisões, entre em contato via WhatsApp e haverá acréscimo referente às divisões.`;
           avisoDiv.classList.add("show");
         } else {
           avisoDiv.classList.remove("show");
@@ -2646,7 +2712,7 @@
       const chkTamanho = document.getElementById("aceite-tamanho-cabelo");
       const chkSinal = document.getElementById("aceite-sinal-50");
       if (!chkTamanho || !chkTamanho.checked) {
-        mostrarStatus("Marque a caixa concordando com o aviso de possível acréscimo caso o tamanho do cabelo mude na execução.", "err");
+        mostrarStatus("Marque a caixa concordando com o aviso de acréscimo por alteração de tamanho e/ou mais divisões.", "err");
         return false;
       }
       if (!chkSinal || !chkSinal.checked) {
@@ -2778,6 +2844,7 @@
       ultimoReciboTexto = [
         "TABATA A TRANSCISTA — COMPROVANTE DE AGENDAMENTO",
         `Pagamento Pix Confirmado (ID: ${paymentId})`,
+        `Pix feito no nome de ${TITULAR_PIX_NOME}`,
         `Notificação registrada para: ${EMAIL_NOTIFICACAO_TABATA}`,
         `Cliente: ${registro.cliente}`,
         `Telefone: ${registro.telefone}`,
@@ -2798,7 +2865,7 @@
 
     function iniciarMonitoramentoPagamento(paymentId, dadosAgendamento) {
       const pollEl = document.getElementById("status-pix-polling");
-      pollEl.textContent = "Aguardando confirmação do pagamento Pix...";
+      pollEl.textContent = `Aguardando confirmação do pagamento Pix (no nome de ${TITULAR_PIX_NOME})...`;
 
       if (intervaloPollingPix) {
         clearInterval(intervaloPollingPix);
@@ -2859,6 +2926,7 @@
       document.getElementById("status-agendamento").className = "status-msg";
       document.getElementById("recibo-box").classList.remove("show");
       document.getElementById("qr-pagamento-box").classList.add("show");
+      document.getElementById("titular-pix-info").textContent = `Pix feito no nome de ${TITULAR_PIX_NOME}`;
       document.getElementById("qr-detalhe-valor").textContent =
         `${rotuloGenero} • ${det.srv.nome} (${det.tam}) • ${formatarDataBr(dataIso)} às ${horarioSelecionado} • Sinal 50%: ${formatarMoeda(sinal)}`;
       document.getElementById("qr-visual").innerHTML = "Gerando QR Code...";
@@ -2924,12 +2992,12 @@
 
       const saudacao = nomeOpcional ? `Oi, eu sou ${nomeOpcional}` : "Oi, eu sou uma cliente";
       const dataBr = formatarDataBr(dataIso);
-      const obs90 = possuiLimite90Divisoes(det.srv.nome) ? " (até 90 divisões)" : "";
+      const obs90 = possuiLimite90Divisoes(det.srv.nome) ? " (até 90 divisões; mais divisões têm acréscimo)" : "";
       const mensagem =
         `${saudacao}, escolhi o cabelo ${det.srv.nome.toLowerCase()} (${rotuloGenero})${obs90}, ` +
         `opção ${det.tam.toLowerCase()}, no dia ${dataBr}, ` +
         `no horário ${horarioSelecionado}, valor total ${formatarMoeda(det.preco)} ` +
-        `(sinal 50%: ${formatarMoeda(sinalExato)}), estou de acordo com os avisos de tamanho e cancelamento em até 48h e gostaria de concluir o pedido com você.`;
+        `(sinal 50%: ${formatarMoeda(sinalExato)}, Pix no nome de ${TITULAR_PIX_NOME}), estou de acordo com os avisos de tamanho, divisões e cancelamento em até 48h e gostaria de concluir o pedido com você.`;
 
       mostrarStatus("Abrindo o WhatsApp com os detalhes escolhidos...", "ok");
       window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(mensagem)}`, "_blank", "noopener");
