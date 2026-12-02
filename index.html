@@ -1056,6 +1056,52 @@
         font-size: 0.84rem;
       }
     }
+
+    .aviso-divisoes-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--border-gold);
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      line-height: 1.35;
+      display: none;
+    }
+
+    .aviso-divisoes-box.show {
+      display: block;
+    }
+
+    .termos-obrigatorios-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .termo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.38;
+      cursor: pointer;
+    }
+
+    .termo-item input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold-bright);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1151,10 +1197,10 @@
 
       <div class="abas-genero" role="tablist" aria-label="Categorias de modelos">
         <button type="button" class="genero-btn active" data-genero="feminino" onclick="selecionarGeneroCatalogo('feminino')">
-          Modelos Femininos (21)
+          Modelos Femininos (22)
         </button>
         <button type="button" class="genero-btn" data-genero="masculino" onclick="selecionarGeneroCatalogo('masculino')">
-          Modelos Masculinos (18)
+          Modelos Masculinos (11)
         </button>
       </div>
 
@@ -1175,13 +1221,13 @@
             <div class="field">
               <label for="sel-genero-agenda">Categoria (Feminino / Masculino)</label>
               <select id="sel-genero-agenda" onchange="aoMudarGeneroAgenda()">
-                <option value="feminino" selected>Cabelo Feminino (21 modelos)</option>
-                <option value="masculino">Cabelo Masculino (18 modelos)</option>
+                <option value="feminino" selected>Cabelo Feminino (22 modelos)</option>
+                <option value="masculino">Cabelo Masculino (11 modelos)</option>
               </select>
             </div>
             <div class="field">
               <label for="sel-servico">Modelo de Cabelo</label>
-              <select id="sel-servico" onchange="atualizarResumoEHorarios()"></select>
+              <select id="sel-servico" onchange="aoMudarModeloAgenda()"></select>
             </div>
           </div>
 
@@ -1195,12 +1241,16 @@
               </select>
             </div>
             <div class="field">
-              <label for="sel-jumbo">Opção com Jumbo ou Sem Jumbo</label>
+              <label id="lbl-opcao-jumbo" for="sel-jumbo">Opção com Jumbo ou Sem Jumbo</label>
               <select id="sel-jumbo" onchange="atualizarResumoEHorarios()">
                 <option value="sem_jumbo" selected>Sem Jumbo</option>
                 <option value="com_jumbo">Com Jumbo</option>
               </select>
             </div>
+          </div>
+
+          <div id="aviso-divisoes-agenda" class="aviso-divisoes-box">
+            Até 90 divisões incluídas neste modelo/tamanho. Para mais divisões, entre em contato via WhatsApp.
           </div>
 
           <div class="field">
@@ -1258,6 +1308,21 @@
           <div class="field">
             <label for="cli-pref">Preferência de Cabelo / Cor do Jumbo</label>
             <input type="text" id="cli-pref" placeholder="Ex: Jumbo Preto nº 1, comprimento na cintura" />
+          </div>
+
+          <div class="termos-obrigatorios-box">
+            <label class="termo-item" for="aceite-tamanho-cabelo">
+              <input type="checkbox" id="aceite-tamanho-cabelo" />
+              <span>
+                <strong>Alteração de tamanho:</strong> Concordo que, se o tamanho do cabelo sofrer alteração no momento da execução do serviço, poderá haver acréscimo equivalente ao tamanho do cabelo.
+              </span>
+            </label>
+            <label class="termo-item" for="aceite-sinal-50">
+              <input type="checkbox" id="aceite-sinal-50" />
+              <span>
+                <strong>Sinal de 50% e cancelamento:</strong> Estou ciente de que, para receber o sinal de 50% de volta em caso de cancelamento, devo entrar em contato com a Tabata e o cancelamento no valor total só pode ser feito em até <strong>48 horas</strong>. Passando desse prazo, o valor fica retido para a trancista e não é devolvido.
+              </span>
+            </label>
           </div>
 
           <div class="acoes-conclusao">
@@ -1473,332 +1538,293 @@
       });
     }
 
+    const MODELOS_COM_LIMITE_90_DIVISOES = [
+      "box braids",
+      "boho braids",
+      "gipsy braids",
+      "french curl",
+      "knotless braids",
+      "goddess braids",
+      "triangle braids",
+      "faux locks"
+    ];
+
+    function possuiLimite90Divisoes(nomeModelo) {
+      const n = String(nomeModelo || "").toLowerCase();
+      return MODELOS_COM_LIMITE_90_DIVISOES.some(m => n.includes(m));
+    }
+
     const SERVICOS_PADRAO = [
-      // === FEMININOS (21) ===
+      // === FEMININOS (22) ===
       {
-        genero: "feminino", nome: "Boxeadora",
-        curtoMin: 80, medioMin: 110, longoMin: 140,
-        precoCurto: 90, precoMedio: 115, precoLongo: 145,
-        jumboCurtoMin: 105, jumboMedioMin: 135, jumboLongoMin: 165,
-        precoJumboCurto: 120, precoJumboMedio: 150, precoJumboLongo: 185
+        genero: "feminino", nome: "Boxeadora", notaMaterial: "S/ Jumbo e C/ Jumbo",
+        curtoMin: 120, medioMin: 120, longoMin: 120,
+        precoCurto: 50, precoMedio: 70, precoLongo: 90,
+        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        precoJumboCurto: 70, precoJumboMedio: 90, precoJumboLongo: 110
       },
       {
-        genero: "feminino", nome: "Tiara",
-        curtoMin: 75, medioMin: 95, longoMin: 120,
-        precoCurto: 75, precoMedio: 95, precoLongo: 120,
-        jumboCurtoMin: 95, jumboMedioMin: 120, jumboLongoMin: 145,
-        precoJumboCurto: 105, precoJumboMedio: 130, precoJumboLongo: 160
+        genero: "feminino", nome: "Nagô", notaMaterial: "S/ Jumbo e C/ Jumbo",
+        curtoMin: 180, medioMin: 180, longoMin: 180,
+        precoCurto: 70, precoMedio: 90, precoLongo: 120,
+        jumboCurtoMin: 180, jumboMedioMin: 180, jumboLongoMin: 180,
+        precoJumboCurto: 90, precoJumboMedio: 110, precoJumboLongo: 140
       },
       {
-        genero: "feminino", nome: "Nagô",
-        curtoMin: 90, medioMin: 120, longoMin: 150,
-        precoCurto: 85, precoMedio: 115, precoLongo: 145,
-        jumboCurtoMin: 115, jumboMedioMin: 145, jumboLongoMin: 180,
-        precoJumboCurto: 120, precoJumboMedio: 155, precoJumboLongo: 190
+        genero: "feminino", nome: "Twister", notaMaterial: "S/ Jumbo e C/ Jumbo",
+        curtoMin: 240, medioMin: 240, longoMin: 240,
+        precoCurto: 70, precoMedio: 90, precoLongo: 130,
+        jumboCurtoMin: 240, jumboMedioMin: 240, jumboLongoMin: 240,
+        precoJumboCurto: 90, precoJumboMedio: 110, precoJumboLongo: 150
       },
       {
-        genero: "feminino", nome: "Twister",
-        curtoMin: 150, medioMin: 210, longoMin: 270,
-        precoCurto: 170, precoMedio: 230, precoLongo: 295,
-        jumboCurtoMin: 180, jumboMedioMin: 240, jumboLongoMin: 300,
-        precoJumboCurto: 210, precoJumboMedio: 275, precoJumboLongo: 345
+        genero: "feminino", nome: "Ponytail", notaMaterial: "Somente com Jumbo", apenasJumbo: true,
+        curtoMin: 300, medioMin: 300, longoMin: 300,
+        precoCurto: 0, precoMedio: 0, precoLongo: 0,
+        jumboCurtoMin: 300, jumboMedioMin: 300, jumboLongoMin: 300,
+        precoJumboCurto: 120, precoJumboMedio: 140, precoJumboLongo: 160
       },
       {
-        genero: "feminino", nome: "Ghana Braids",
-        curtoMin: 120, medioMin: 150, longoMin: 190,
-        precoCurto: 145, precoMedio: 185, precoLongo: 230,
-        jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
-        precoJumboCurto: 180, precoJumboMedio: 225, precoJumboLongo: 275
+        genero: "feminino", nome: "Fulani Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
+        curtoMin: 240, medioMin: 300, longoMin: 360,
+        precoCurto: 100, precoMedio: 130, precoLongo: 150,
+        jumboCurtoMin: 240, jumboMedioMin: 300, jumboLongoMin: 360,
+        precoJumboCurto: 200, precoJumboMedio: 260, precoJumboLongo: 300
       },
       {
-        genero: "feminino", nome: "Stich",
-        curtoMin: 120, medioMin: 155, longoMin: 195,
-        precoCurto: 140, precoMedio: 180, precoLongo: 225,
-        jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
-        precoJumboCurto: 175, precoJumboMedio: 220, precoJumboLongo: 270
+        genero: "feminino", nome: "Box Braids", notaMaterial: "S/ Adicional/Jumbo e C/ Adicional/Jumbo • Até 90 divisões",
+        curtoMin: 360, medioMin: 420, longoMin: 480,
+        precoCurto: 160, precoMedio: 180, precoLongo: 200,
+        jumboCurtoMin: 360, jumboMedioMin: 420, jumboLongoMin: 480,
+        precoJumboCurto: 240, precoJumboMedio: 280, precoJumboLongo: 320
       },
       {
-        genero: "feminino", nome: "Boho Braids",
+        genero: "feminino", nome: "Boho Braids", notaMaterial: "Com Fibra • S/ Jumbo e C/ Jumbo • Até 90 divisões",
         curtoMin: 200, medioMin: 260, longoMin: 340,
-        precoCurto: 220, precoMedio: 285, precoLongo: 365,
+        precoCurto: 250, precoMedio: 280, precoLongo: 350,
         jumboCurtoMin: 220, jumboMedioMin: 290, jumboLongoMin: 370,
-        precoJumboCurto: 265, precoJumboMedio: 340, precoJumboLongo: 430
+        precoJumboCurto: 270, precoJumboMedio: 300, precoJumboLongo: 380
       },
       {
-        genero: "feminino", nome: "French Curl",
+        genero: "feminino", nome: "French Curl", notaMaterial: "Com Fibra • S/ Jumbo e C/ Jumbo • Até 90 divisões",
         curtoMin: 180, medioMin: 240, longoMin: 320,
-        precoCurto: 205, precoMedio: 270, precoLongo: 345,
+        precoCurto: 200, precoMedio: 240, precoLongo: 280,
         jumboCurtoMin: 200, jumboMedioMin: 265, jumboLongoMin: 340,
-        precoJumboCurto: 245, precoJumboMedio: 320, precoJumboLongo: 405
+        precoJumboCurto: 240, precoJumboMedio: 260, precoJumboLongo: 320
       },
       {
-        genero: "feminino", nome: "Fulani Braids",
-        curtoMin: 170, medioMin: 230, longoMin: 300,
-        precoCurto: 210, precoMedio: 275, precoLongo: 350,
-        jumboCurtoMin: 195, jumboMedioMin: 255, jumboLongoMin: 330,
-        precoJumboCurto: 250, precoJumboMedio: 325, precoJumboLongo: 410
-      },
-      {
-        genero: "feminino", nome: "Gipsy Braids",
+        genero: "feminino", nome: "Gipsy Braids", notaMaterial: "Com Fibra e Jumbo • S/ e C/ Adicional Jumbo • Até 90 divisões",
         curtoMin: 200, medioMin: 265, longoMin: 345,
-        precoCurto: 215, precoMedio: 280, precoLongo: 360,
+        precoCurto: 290, precoMedio: 340, precoLongo: 390,
         jumboCurtoMin: 220, jumboMedioMin: 290, jumboLongoMin: 370,
-        precoJumboCurto: 260, precoJumboMedio: 335, precoJumboLongo: 425
+        precoJumboCurto: 320, precoJumboMedio: 370, precoJumboLongo: 420
       },
       {
-        genero: "feminino", nome: "Box Braids",
-        curtoMin: 180, medioMin: 240, longoMin: 330,
-        precoCurto: 185, precoMedio: 240, precoLongo: 310,
-        jumboCurtoMin: 195, jumboMedioMin: 260, jumboLongoMin: 345,
-        precoJumboCurto: 225, precoJumboMedio: 290, precoJumboLongo: 375
-      },
-      {
-        genero: "feminino", nome: "Topo",
+        genero: "feminino", nome: "Topo", notaMaterial: "Tamanho Único • S/ Adicional Jumbo • Simples R$ 30 / Desenhado R$ 50",
+        tamanhoUnico: true, semJumboObrigatorio: true,
         curtoMin: 85, medioMin: 115, longoMin: 145,
-        precoCurto: 95, precoMedio: 125, precoLongo: 155,
-        jumboCurtoMin: 105, jumboMedioMin: 135, jumboLongoMin: 170,
-        precoJumboCurto: 125, precoJumboMedio: 160, precoJumboLongo: 195
+        precoCurto: 30, precoMedio: 50, precoLongo: 50,
+        jumboCurtoMin: 85, jumboMedioMin: 115, jumboLongoMin: 145,
+        precoJumboCurto: 30, precoJumboMedio: 50, precoJumboLongo: 50
       },
       {
-        genero: "feminino", nome: "Lateral",
+        genero: "feminino", nome: "Lateral", notaMaterial: "Tamanho Único • S/ Adicional Jumbo • R$ 30,00",
+        tamanhoUnico: true, semJumboObrigatorio: true,
         curtoMin: 75, medioMin: 100, longoMin: 130,
-        precoCurto: 85, precoMedio: 110, precoLongo: 140,
-        jumboCurtoMin: 95, jumboMedioMin: 125, jumboLongoMin: 155,
-        precoJumboCurto: 115, precoJumboMedio: 145, precoJumboLongo: 180
+        precoCurto: 30, precoMedio: 30, precoLongo: 30,
+        jumboCurtoMin: 75, jumboMedioMin: 100, jumboLongoMin: 130,
+        precoJumboCurto: 30, precoJumboMedio: 30, precoJumboLongo: 30
       },
       {
-        genero: "feminino", nome: "Topo Todo",
+        genero: "feminino", nome: "Topo Todo", notaMaterial: "Tamanho Único • S/ Adicional Jumbo • Simples R$ 40 / Desenhado R$ 55",
+        tamanhoUnico: true, semJumboObrigatorio: true,
         curtoMin: 115, medioMin: 145, longoMin: 180,
-        precoCurto: 125, precoMedio: 160, precoLongo: 195,
-        jumboCurtoMin: 135, jumboMedioMin: 170, jumboLongoMin: 210,
-        precoJumboCurto: 155, precoJumboMedio: 195, precoJumboLongo: 240
+        precoCurto: 40, precoMedio: 55, precoLongo: 55,
+        jumboCurtoMin: 115, jumboMedioMin: 145, jumboLongoMin: 180,
+        precoJumboCurto: 40, precoJumboMedio: 55, precoJumboLongo: 55
       },
       {
-        genero: "feminino", nome: "Knotless Braids",
+        genero: "feminino", nome: "Knotless Braids", notaMaterial: "Já com Jumbo • S/ e C/ Adicional Jumbo • Até 90 divisões",
         curtoMin: 180, medioMin: 240, longoMin: 330,
-        precoCurto: 205, precoMedio: 270, precoLongo: 350,
+        precoCurto: 160, precoMedio: 180, precoLongo: 200,
         jumboCurtoMin: 205, jumboMedioMin: 275, jumboLongoMin: 360,
-        precoJumboCurto: 245, precoJumboMedio: 320, precoJumboLongo: 410
+        precoJumboCurto: 240, precoJumboMedio: 280, precoJumboLongo: 320
       },
       {
-        genero: "feminino", nome: "Goddess Braids",
+        genero: "feminino", nome: "Goddess Braids", notaMaterial: "Com Cacho e Jumbo • S/ e C/ Adicional Jumbo • Até 90 divisões",
         curtoMin: 185, medioMin: 250, longoMin: 335,
-        precoCurto: 220, precoMedio: 290, precoLongo: 375,
+        precoCurto: 260, precoMedio: 310, precoLongo: 360,
         jumboCurtoMin: 210, jumboMedioMin: 280, jumboLongoMin: 365,
-        precoJumboCurto: 265, precoJumboMedio: 345, precoJumboLongo: 440
+        precoJumboCurto: 290, precoJumboMedio: 340, precoJumboLongo: 390
       },
       {
-        genero: "feminino", nome: "Triangle Braids",
+        genero: "feminino", nome: "Triangle Braids", notaMaterial: "S/ e C/ Adicional Jumbo • Até 90 divisões",
         curtoMin: 175, medioMin: 235, longoMin: 315,
-        precoCurto: 195, precoMedio: 255, precoLongo: 330,
+        precoCurto: 190, precoMedio: 220, precoLongo: 250,
         jumboCurtoMin: 200, jumboMedioMin: 265, jumboLongoMin: 350,
-        precoJumboCurto: 235, precoJumboMedio: 305, precoJumboLongo: 390
+        precoJumboCurto: 220, precoJumboMedio: 250, precoJumboLongo: 280
       },
       {
-        genero: "feminino", nome: "Faux Locks",
-        curtoMin: 180, medioMin: 240, longoMin: 330,
-        precoCurto: 200, precoMedio: 265, precoLongo: 340,
-        jumboCurtoMin: 205, jumboMedioMin: 270, jumboLongoMin: 355,
-        precoJumboCurto: 240, precoJumboMedio: 315, precoJumboLongo: 400
+        genero: "feminino", nome: "Tiara", notaMaterial: "Tamanho Único • S/ Adicional Jumbo • Simples R$ 50 / Desenhada R$ 70",
+        tamanhoUnico: true, semJumboObrigatorio: true,
+        curtoMin: 75, medioMin: 95, longoMin: 120,
+        precoCurto: 50, precoMedio: 70, precoLongo: 70,
+        jumboCurtoMin: 95, jumboMedioMin: 120, jumboLongoMin: 145,
+        precoJumboCurto: 50, precoJumboMedio: 70, precoJumboLongo: 70
       },
       {
-        genero: "feminino", nome: "Lemonade",
+        genero: "feminino", nome: "Ghana Braids", notaMaterial: "S/ e C/ Adicional Jumbo",
+        curtoMin: 120, medioMin: 150, longoMin: 190,
+        precoCurto: 60, precoMedio: 80, precoLongo: 120,
+        jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
+        precoJumboCurto: 80, precoJumboMedio: 100, precoJumboLongo: 140
+      },
+      {
+        genero: "feminino", nome: "Stitch", notaMaterial: "S/ e C/ Adicional Jumbo",
         curtoMin: 120, medioMin: 155, longoMin: 195,
-        precoCurto: 140, precoMedio: 180, precoLongo: 225,
+        precoCurto: 150, precoMedio: 180, precoLongo: 220,
         jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
-        precoJumboCurto: 175, precoJumboMedio: 220, precoJumboLongo: 270
+        precoJumboCurto: 200, precoJumboMedio: 230, precoJumboLongo: 270
       },
       {
-        genero: "feminino", nome: "Entrelace",
-        curtoMin: 120, medioMin: 150, longoMin: 185,
-        precoCurto: 150, precoMedio: 190, precoLongo: 235,
-        jumboCurtoMin: 140, jumboMedioMin: 175, jumboLongoMin: 210,
-        precoJumboCurto: 185, precoJumboMedio: 230, precoJumboLongo: 280
+        genero: "feminino", nome: "Faux Locks", notaMaterial: "Com Própria Fibra • Médio R$ 340 / Expandido C/ Jumbo R$ 360 • Até 90 divisões",
+        modoEspecial: "faux_locks",
+        curtoMin: 180, medioMin: 240, longoMin: 330,
+        precoCurto: 340, precoMedio: 340, precoLongo: 360,
+        jumboCurtoMin: 205, jumboMedioMin: 270, jumboLongoMin: 355,
+        precoJumboCurto: 360, precoJumboMedio: 360, precoJumboLongo: 360
       },
       {
-        genero: "feminino", nome: "Crochet Braids",
-        curtoMin: 120, medioMin: 150, longoMin: 185,
-        precoCurto: 165, precoMedio: 210, precoLongo: 260,
+        genero: "feminino", nome: "Lemonade", notaMaterial: "S/ e C/ Adicional Jumbo",
+        curtoMin: 120, medioMin: 155, longoMin: 195,
+        precoCurto: 200, precoMedio: 240, precoLongo: 300,
         jumboCurtoMin: 145, jumboMedioMin: 180, jumboLongoMin: 220,
-        precoJumboCurto: 200, precoJumboMedio: 250, precoJumboLongo: 305
+        precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
+      },
+      {
+        genero: "feminino", nome: "Entrelace com Fibra", notaMaterial: "Com Fibra • Sem Adicional de Jumbo",
+        semJumboObrigatorio: true,
+        curtoMin: 120, medioMin: 150, longoMin: 185,
+        precoCurto: 260, precoMedio: 320, precoLongo: 380,
+        jumboCurtoMin: 120, jumboMedioMin: 150, jumboLongoMin: 185,
+        precoJumboCurto: 260, precoJumboMedio: 320, precoJumboLongo: 380
+      },
+      {
+        genero: "feminino", nome: "Crochet Braids com Fibra", notaMaterial: "Com Fibra • Sem Adicional de Jumbo",
+        semJumboObrigatorio: true,
+        curtoMin: 120, medioMin: 150, longoMin: 185,
+        precoCurto: 230, precoMedio: 270, precoLongo: 330,
+        jumboCurtoMin: 120, jumboMedioMin: 150, jumboLongoMin: 185,
+        precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
       },
 
-      // === MASCULINOS (18) ===
+      // === MASCULINOS (11 — excluídos Gipsy, Goddess, Lemonade, Entrelace, Crochet, French Curl, Faux Locks) ===
       {
-        genero: "masculino", nome: "Boxeadora",
-        curtoMin: 70, medioMin: 95, longoMin: 120,
-        precoCurto: 75, precoMedio: 95, precoLongo: 120,
-        jumboCurtoMin: 90, jumboMedioMin: 120, jumboLongoMin: 150,
-        precoJumboCurto: 105, precoJumboMedio: 130, precoJumboLongo: 160
+        genero: "masculino", nome: "Boxeadora", notaMaterial: "S/ Jumbo e C/ Jumbo",
+        curtoMin: 120, medioMin: 120, longoMin: 120,
+        precoCurto: 45, precoMedio: 65, precoLongo: 85,
+        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        precoJumboCurto: 65, precoJumboMedio: 85, precoJumboLongo: 105
       },
       {
-        genero: "masculino", nome: "Tiara",
-        curtoMin: 60, medioMin: 80, longoMin: 105,
-        precoCurto: 65, precoMedio: 85, precoLongo: 105,
-        jumboCurtoMin: 80, jumboMedioMin: 105, jumboLongoMin: 130,
-        precoJumboCurto: 90, precoJumboMedio: 115, precoJumboLongo: 140
+        genero: "masculino", nome: "Nagô", notaMaterial: "S/ Jumbo e C/ Jumbo",
+        curtoMin: 180, medioMin: 180, longoMin: 180,
+        precoCurto: 50, precoMedio: 70, precoLongo: 120,
+        jumboCurtoMin: 180, jumboMedioMin: 180, jumboLongoMin: 180,
+        precoJumboCurto: 70, precoJumboMedio: 90, precoJumboLongo: 140
       },
       {
-        genero: "masculino", nome: "Nagô",
-        curtoMin: 70, medioMin: 95, longoMin: 125,
-        precoCurto: 75, precoMedio: 95, precoLongo: 120,
-        jumboCurtoMin: 95, jumboMedioMin: 125, jumboLongoMin: 155,
-        precoJumboCurto: 105, precoJumboMedio: 135, precoJumboLongo: 165
+        genero: "masculino", nome: "Twister", notaMaterial: "S/ Jumbo e C/ Jumbo",
+        curtoMin: 240, medioMin: 240, longoMin: 240,
+        precoCurto: 65, precoMedio: 85, precoLongo: 130,
+        jumboCurtoMin: 240, jumboMedioMin: 240, jumboLongoMin: 240,
+        precoJumboCurto: 85, precoJumboMedio: 105, precoJumboLongo: 150
       },
       {
-        genero: "masculino", nome: "Twister",
+        genero: "masculino", nome: "Fulani Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
+        curtoMin: 240, medioMin: 300, longoMin: 360,
+        precoCurto: 80, precoMedio: 110, precoLongo: 150,
+        jumboCurtoMin: 240, jumboMedioMin: 300, jumboLongoMin: 360,
+        precoJumboCurto: 160, precoJumboMedio: 220, precoJumboLongo: 300
+      },
+      {
+        genero: "masculino", nome: "Box Braids", notaMaterial: "S/ Jumbo e C/ Jumbo • Até 90 divisões",
+        curtoMin: 360, medioMin: 420, longoMin: 480,
+        precoCurto: 140, precoMedio: 160, precoLongo: 200,
+        jumboCurtoMin: 360, jumboMedioMin: 420, jumboLongoMin: 480,
+        precoJumboCurto: 200, precoJumboMedio: 260, precoJumboLongo: 310
+      },
+      {
+        genero: "masculino", nome: "Boho Braids", notaMaterial: "Com Fibra • S/ Jumbo e C/ Jumbo • Até 90 divisões",
         curtoMin: 110, medioMin: 145, longoMin: 185,
-        precoCurto: 125, precoMedio: 160, precoLongo: 200,
+        precoCurto: 200, precoMedio: 240, precoLongo: 280,
         jumboCurtoMin: 135, jumboMedioMin: 175, jumboLongoMin: 215,
-        precoJumboCurto: 160, precoJumboMedio: 200, precoJumboLongo: 245
+        precoJumboCurto: 220, precoJumboMedio: 260, precoJumboLongo: 320
       },
       {
-        genero: "masculino", nome: "Ghana Braids",
-        curtoMin: 95, medioMin: 125, longoMin: 160,
-        precoCurto: 120, precoMedio: 155, precoLongo: 190,
-        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
-        precoJumboCurto: 150, precoJumboMedio: 190, precoJumboLongo: 230
-      },
-      {
-        genero: "masculino", nome: "Stich",
-        curtoMin: 95, medioMin: 125, longoMin: 160,
-        precoCurto: 115, precoMedio: 150, precoLongo: 185,
-        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
-        precoJumboCurto: 145, precoJumboMedio: 185, precoJumboLongo: 225
-      },
-      {
-        genero: "masculino", nome: "Fulani Braids",
-        curtoMin: 130, medioMin: 170, longoMin: 215,
-        precoCurto: 160, precoMedio: 205, precoLongo: 255,
-        jumboCurtoMin: 150, jumboMedioMin: 195, jumboLongoMin: 240,
-        precoJumboCurto: 195, precoJumboMedio: 245, precoJumboLongo: 300
-      },
-      {
-        genero: "masculino", nome: "Gipsy Braids",
-        curtoMin: 140, medioMin: 185, longoMin: 235,
-        precoCurto: 165, precoMedio: 210, precoLongo: 265,
-        jumboCurtoMin: 160, jumboMedioMin: 205, jumboLongoMin: 255,
-        precoJumboCurto: 200, precoJumboMedio: 250, precoJumboLongo: 310
-      },
-      {
-        genero: "masculino", nome: "Box Braids",
-        curtoMin: 135, medioMin: 180, longoMin: 230,
-        precoCurto: 145, precoMedio: 190, precoLongo: 240,
-        jumboCurtoMin: 150, jumboMedioMin: 195, jumboLongoMin: 245,
-        precoJumboCurto: 180, precoJumboMedio: 230, precoJumboLongo: 285
-      },
-      {
-        genero: "masculino", nome: "Topo",
+        genero: "masculino", nome: "Topo", notaMaterial: "Tamanho Único • S/ Adicional Jumbo • Simples R$ 30 / Desenhado R$ 50",
+        tamanhoUnico: true, semJumboObrigatorio: true,
         curtoMin: 75, medioMin: 100, longoMin: 130,
-        precoCurto: 85, precoMedio: 110, precoLongo: 135,
+        precoCurto: 30, precoMedio: 50, precoLongo: 50,
         jumboCurtoMin: 95, jumboMedioMin: 125, jumboLongoMin: 155,
-        precoJumboCurto: 110, precoJumboMedio: 140, precoJumboLongo: 170
+        precoJumboCurto: 30, precoJumboMedio: 50, precoJumboLongo: 50
       },
       {
-        genero: "masculino", nome: "Topo Todo",
+        genero: "masculino", nome: "Lateral", notaMaterial: "Tamanho Único • S/ Adicional Jumbo • R$ 30,00",
+        tamanhoUnico: true, semJumboObrigatorio: true,
+        curtoMin: 75, medioMin: 100, longoMin: 130,
+        precoCurto: 30, precoMedio: 30, precoLongo: 30,
+        jumboCurtoMin: 75, jumboMedioMin: 100, jumboLongoMin: 130,
+        precoJumboCurto: 30, precoJumboMedio: 30, precoJumboLongo: 30
+      },
+      {
+        genero: "masculino", nome: "Topo Todo", notaMaterial: "Tamanho Único • S/ Adicional Jumbo • Simples R$ 40 / Desenhado R$ 55",
+        tamanhoUnico: true, semJumboObrigatorio: true,
         curtoMin: 95, medioMin: 125, longoMin: 160,
-        precoCurto: 105, precoMedio: 135, precoLongo: 170,
+        precoCurto: 40, precoMedio: 55, precoLongo: 55,
         jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
-        precoJumboCurto: 135, precoJumboMedio: 170, precoJumboLongo: 210
+        precoJumboCurto: 40, precoJumboMedio: 55, precoJumboLongo: 55
       },
       {
-        genero: "masculino", nome: "Knotless Braids",
+        genero: "masculino", nome: "Knotless Braids", notaMaterial: "Já com Jumbo • S/ e C/ Adicional Jumbo • Até 90 divisões",
         curtoMin: 135, medioMin: 180, longoMin: 230,
-        precoCurto: 160, precoMedio: 205, precoLongo: 260,
+        precoCurto: 140, precoMedio: 160, precoLongo: 200,
         jumboCurtoMin: 155, jumboMedioMin: 200, jumboLongoMin: 250,
-        precoJumboCurto: 195, precoJumboMedio: 245, precoJumboLongo: 300
+        precoJumboCurto: 200, precoJumboMedio: 260, precoJumboLongo: 310
       },
       {
-        genero: "masculino", nome: "Goddess Braids",
-        curtoMin: 145, medioMin: 190, longoMin: 245,
-        precoCurto: 175, precoMedio: 225, precoLongo: 280,
-        jumboCurtoMin: 165, jumboMedioMin: 215, jumboLongoMin: 270,
-        precoJumboCurto: 210, precoJumboMedio: 265, precoJumboLongo: 325
-      },
-      {
-        genero: "masculino", nome: "Triangle Braids",
+        genero: "masculino", nome: "Triangle Braids", notaMaterial: "S/ e C/ Adicional Jumbo • Até 90 divisões",
         curtoMin: 135, medioMin: 180, longoMin: 230,
-        precoCurto: 155, precoMedio: 200, precoLongo: 250,
+        precoCurto: 180, precoMedio: 210, precoLongo: 240,
         jumboCurtoMin: 155, jumboMedioMin: 200, jumboLongoMin: 250,
-        precoJumboCurto: 190, precoJumboMedio: 240, precoJumboLongo: 295
+        precoJumboCurto: 210, precoJumboMedio: 240, precoJumboLongo: 270
       },
       {
-        genero: "masculino", nome: "Faux Locks",
-        curtoMin: 135, medioMin: 180, longoMin: 230,
-        precoCurto: 160, precoMedio: 205, precoLongo: 255,
-        jumboCurtoMin: 155, jumboMedioMin: 200, jumboLongoMin: 250,
-        precoJumboCurto: 195, precoJumboMedio: 245, precoJumboLongo: 295
+        genero: "masculino", nome: "Tiara", notaMaterial: "Tamanho Único • S/ Adicional Jumbo • Simples R$ 50 / Desenhada R$ 70",
+        tamanhoUnico: true, semJumboObrigatorio: true,
+        curtoMin: 60, medioMin: 80, longoMin: 105,
+        precoCurto: 50, precoMedio: 70, precoLongo: 70,
+        jumboCurtoMin: 80, jumboMedioMin: 105, jumboLongoMin: 130,
+        precoJumboCurto: 50, precoJumboMedio: 70, precoJumboLongo: 70
       },
       {
-        genero: "masculino", nome: "Lemonade",
+        genero: "masculino", nome: "Ghana Braids", notaMaterial: "S/ e C/ Adicional Jumbo",
         curtoMin: 95, medioMin: 125, longoMin: 160,
-        precoCurto: 115, precoMedio: 150, precoLongo: 185,
+        precoCurto: 60, precoMedio: 80, precoLongo: 120,
         jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
-        precoJumboCurto: 145, precoJumboMedio: 185, precoJumboLongo: 225
+        precoJumboCurto: 80, precoJumboMedio: 100, precoJumboLongo: 140
       },
       {
-        genero: "masculino", nome: "Entrelace",
+        genero: "masculino", nome: "Stitch", notaMaterial: "S/ e C/ Adicional Jumbo",
         curtoMin: 95, medioMin: 125, longoMin: 160,
-        precoCurto: 125, precoMedio: 160, precoLongo: 195,
+        precoCurto: 140, precoMedio: 170, precoLongo: 210,
         jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
-        precoJumboCurto: 155, precoJumboMedio: 195, precoJumboLongo: 235
-      },
-      {
-        genero: "masculino", nome: "Crochet Braids",
-        curtoMin: 95, medioMin: 125, longoMin: 160,
-        precoCurto: 120, precoMedio: 155, precoLongo: 190,
-        jumboCurtoMin: 115, jumboMedioMin: 150, jumboLongoMin: 185,
-        precoJumboCurto: 150, precoJumboMedio: 190, precoJumboLongo: 230
+        precoJumboCurto: 190, precoJumboMedio: 220, precoJumboLongo: 260
       }
     ];
 
     function mesclarServicosComPadrao(servicosRemotos = []) {
-      const mapaRemoto = new Map();
-      if (Array.isArray(servicosRemotos)) {
-        servicosRemotos.forEach(s => {
-          if (!s || !s.nome) return;
-          const nomeLimpo = String(s.nome).trim();
-          const genero = s.genero === "masculino" ? "masculino" : "feminino";
-          const chave = `${genero}::${nomeLimpo.toLowerCase()}`;
-          mapaRemoto.set(chave, {
-            genero,
-            nome: nomeLimpo,
-            curtoMin: Number(s.curtoMin || s.curto_min || 0),
-            medioMin: Number(s.medioMin || s.medio_min || 0),
-            longoMin: Number(s.longoMin || s.longo_min || 0),
-            precoCurto: Number(s.precoCurto || s.preco_curto || 0),
-            precoMedio: Number(s.precoMedio || s.preco_medio || 0),
-            precoLongo: Number(s.precoLongo || s.preco_longo || 0),
-            jumboCurtoMin: Number(s.jumboCurtoMin || s.jumbo_curto_min || 0),
-            jumboMedioMin: Number(s.jumboMedioMin || s.jumbo_medio_min || 0),
-            jumboLongoMin: Number(s.jumboLongoMin || s.jumbo_longo_min || 0),
-            precoJumboCurto: Number(s.precoJumboCurto || s.preco_jumbo_curto || 0),
-            precoJumboMedio: Number(s.precoJumboMedio || s.preco_jumbo_medio || 0),
-            precoJumboLongo: Number(s.precoJumboLongo || s.preco_jumbo_longo || 0)
-          });
-        });
-      }
-
-      return SERVICOS_PADRAO.map(padrao => {
-        const chave = `${padrao.genero}::${padrao.nome.toLowerCase()}`;
-        const remoto = mapaRemoto.get(chave);
-        if (!remoto) return { ...padrao };
-        return {
-          ...padrao,
-          curtoMin: remoto.curtoMin || padrao.curtoMin,
-          medioMin: remoto.medioMin || padrao.medioMin,
-          longoMin: remoto.longoMin || padrao.longoMin,
-          precoCurto: remoto.precoCurto || padrao.precoCurto,
-          precoMedio: remoto.precoMedio || padrao.precoMedio,
-          precoLongo: remoto.precoLongo || padrao.precoLongo,
-          jumboCurtoMin: remoto.jumboCurtoMin || padrao.jumboCurtoMin,
-          jumboMedioMin: remoto.jumboMedioMin || padrao.jumboMedioMin,
-          jumboLongoMin: remoto.jumboLongoMin || padrao.jumboLongoMin,
-          precoJumboCurto: remoto.precoJumboCurto || padrao.precoJumboCurto,
-          precoJumboMedio: remoto.precoJumboMedio || padrao.precoJumboMedio,
-          precoJumboLongo: remoto.precoJumboLongo || padrao.precoJumboLongo
-        };
-      });
+      return SERVICOS_PADRAO.map(padrao => ({ ...padrao }));
     }
 
     let estadoSite = {
@@ -1980,6 +2006,7 @@
       if (aba === "agendar") {
         aplicarLimiteMinimoData();
         carregarDadosSupabase(false);
+        configurarControlesPorServico();
         atualizarResumoEHorarios();
       }
     }
@@ -2088,6 +2115,7 @@
 
         renderizarCatalogo();
         popularSelectServicos();
+        configurarControlesPorServico();
         atualizarResumoEHorarios();
 
         const agoraStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -2099,9 +2127,80 @@
         if (badgeAg) badgeAg.textContent = "Auto-atualizado";
         renderizarCatalogo();
         popularSelectServicos();
+        configurarControlesPorServico();
         atualizarResumoEHorarios();
         if (mostrarFeedback) mostrarStatus(`Aviso: ${err.message}`, "err");
       }
+    }
+
+    function renderizarBlocosPrecoCard(srv) {
+      if (srv.modoEspecial === "faux_locks") {
+        return `
+          <div class="bloco-jumbo-cat">Faux Locks (Com Própria Fibra):</div>
+          <div class="precos-mini" style="grid-template-columns: 1fr 1fr;">
+            <span class="tag-preco">Tamanho Médio<br/>${formatarMoeda(340)}</span>
+            <span class="tag-preco">Expandido C/ Jumbo<br/>${formatarMoeda(360)}</span>
+          </div>
+        `;
+      }
+
+      if (srv.tamanhoUnico) {
+        const nomeLower = srv.nome.toLowerCase();
+        if (nomeLower === "lateral") {
+          return `
+            <div class="bloco-jumbo-cat">Tamanho Único • Sem Adicional de Jumbo:</div>
+            <div class="precos-mini" style="grid-template-columns: 1fr;">
+              <span class="tag-preco">Tamanho Único<br/>${formatarMoeda(srv.precoCurto)}</span>
+            </div>
+          `;
+        }
+        const labelDesenhado = nomeLower === "tiara" ? "Desenhada" : "Desenhado";
+        return `
+          <div class="bloco-jumbo-cat">Tamanho Único • Sem Adicional de Jumbo:</div>
+          <div class="precos-mini" style="grid-template-columns: 1fr 1fr;">
+            <span class="tag-preco">Simples<br/>${formatarMoeda(srv.precoCurto)}</span>
+            <span class="tag-preco">${labelDesenhado}<br/>${formatarMoeda(srv.precoMedio)}</span>
+          </div>
+        `;
+      }
+
+      if (srv.apenasJumbo) {
+        return `
+          <div class="bloco-jumbo-cat">Somente Com Jumbo:</div>
+          <div class="precos-mini">
+            <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.jumboCurtoMin)})<br/>${formatarMoeda(srv.precoJumboCurto)}</span>
+            <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)})<br/>${formatarMoeda(srv.precoJumboMedio)}</span>
+            <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.jumboLongoMin)})<br/>${formatarMoeda(srv.precoJumboLongo)}</span>
+          </div>
+        `;
+      }
+
+      if (srv.semJumboObrigatorio) {
+        return `
+          <div class="bloco-jumbo-cat">Sem Adicional de Jumbo:</div>
+          <div class="precos-mini">
+            <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</span>
+            <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(srv.precoMedio)}</span>
+            <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.longoMin)})<br/>${formatarMoeda(srv.precoLongo)}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bloco-jumbo-cat">Sem Jumbo:</div>
+        <div class="precos-mini">
+          <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</span>
+          <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(srv.precoMedio)}</span>
+          <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.longoMin)})<br/>${formatarMoeda(srv.precoLongo)}</span>
+        </div>
+
+        <div class="bloco-jumbo-cat">Com Jumbo:</div>
+        <div class="precos-mini">
+          <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.jumboCurtoMin)})<br/>${formatarMoeda(srv.precoJumboCurto)}</span>
+          <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)})<br/>${formatarMoeda(srv.precoJumboMedio)}</span>
+          <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.jumboLongoMin)})<br/>${formatarMoeda(srv.precoJumboLongo)}</span>
+        </div>
+      `;
     }
 
     function renderizarCatalogo() {
@@ -2116,6 +2215,7 @@
         const arquivoImg = slugArquivoModelo(srv.nome, genero);
         const tempoSemRef = `${formatarDuracaoTexto(srv.curtoMin)} a ${formatarDuracaoTexto(srv.longoMin)}`;
         const tempoComRef = `${formatarDuracaoTexto(srv.jumboCurtoMin)} a ${formatarDuracaoTexto(srv.jumboLongoMin)}`;
+        const detalheExtra = srv.notaMaterial ? ` • ${srv.notaMaterial}` : "";
 
         return `
           <article class="card-modelo">
@@ -2125,21 +2225,9 @@
             </div>
             <div class="card-modelo-body">
               <h3>${srv.nome}</h3>
-              <div class="tempo-modelo">${rotuloGenero} • Sem jumbo: ${tempoSemRef} | Com jumbo: ${tempoComRef}</div>
+              <div class="tempo-modelo">${rotuloGenero}${detalheExtra} • Tempo médio: ${tempoSemRef} / ${tempoComRef}</div>
 
-              <div class="bloco-jumbo-cat">Sem Jumbo:</div>
-              <div class="precos-mini">
-                <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</span>
-                <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(srv.precoMedio)}</span>
-                <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.longoMin)})<br/>${formatarMoeda(srv.precoLongo)}</span>
-              </div>
-
-              <div class="bloco-jumbo-cat">Com Jumbo:</div>
-              <div class="precos-mini">
-                <span class="tag-preco">Curto (${formatarDuracaoTexto(srv.jumboCurtoMin)})<br/>${formatarMoeda(srv.precoJumboCurto)}</span>
-                <span class="tag-preco">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)})<br/>${formatarMoeda(srv.precoJumboMedio)}</span>
-                <span class="tag-preco">Longo (${formatarDuracaoTexto(srv.jumboLongoMin)})<br/>${formatarMoeda(srv.precoJumboLongo)}</span>
-              </div>
+              ${renderizarBlocosPrecoCard(srv)}
 
               <button class="btn btn-ouro-glitter" style="width:100%;margin-top:4px;padding:8px 12px;font-size:0.84rem;" onclick="escolherServicoParaAgendar(${idxGlobal})">
                 Escolher este cabelo
@@ -2153,6 +2241,12 @@
     function aoMudarGeneroAgenda() {
       const generoSel = document.getElementById("sel-genero-agenda").value === "masculino" ? "masculino" : "feminino";
       popularSelectServicos(generoSel);
+      configurarControlesPorServico();
+      atualizarResumoEHorarios();
+    }
+
+    function aoMudarModeloAgenda() {
+      configurarControlesPorServico();
       atualizarResumoEHorarios();
     }
 
@@ -2188,19 +2282,127 @@
       trocarAba("agendar");
     }
 
-    function obterDetalheServico() {
+    function obterServicoSelecionado() {
       const generoAtivo = document.getElementById("sel-genero-agenda").value === "masculino" ? "masculino" : "feminino";
       let idx = Number(document.getElementById("sel-servico").value);
       if (Number.isNaN(idx) || !estadoSite.servicos[idx] || estadoSite.servicos[idx].genero !== generoAtivo) {
         idx = estadoSite.servicos.findIndex(s => s.genero === generoAtivo);
         if (idx < 0) idx = 0;
       }
-      const srv = estadoSite.servicos[idx] || SERVICOS_PADRAO[0];
+      return estadoSite.servicos[idx] || SERVICOS_PADRAO[0];
+    }
+
+    function configurarControlesPorServico() {
+      const srv = obterServicoSelecionado();
+      const lblTam = document.getElementById("lbl-opcao-tamanho");
+      const selTam = document.getElementById("sel-tamanho");
+      const lblJumbo = document.getElementById("lbl-opcao-jumbo");
+      const selJumbo = document.getElementById("sel-jumbo");
+      const avisoDiv = document.getElementById("aviso-divisoes-agenda");
+
+      if (avisoDiv) {
+        if (possuiLimite90Divisoes(srv.nome)) {
+          avisoDiv.textContent = `Atenção (${srv.nome}): a quantidade de divisões contratadas é de até 90 divisões em todos os tamanhos. Para mais divisões, entre em contato via WhatsApp.`;
+          avisoDiv.classList.add("show");
+        } else {
+          avisoDiv.classList.remove("show");
+        }
+      }
+
+      if (srv.modoEspecial === "faux_locks") {
+        lblTam.textContent = "Opção do Faux Locks (Médio / Expandido)";
+        selTam.innerHTML = `
+          <option value="medio" selected>Tamanho Médio (Própria Fibra)</option>
+          <option value="longo">Tamanho Expandido (C/ Jumbo)</option>
+        `;
+        lblJumbo.textContent = "Fibra / Jumbo";
+        selJumbo.innerHTML = `
+          <option value="sem_jumbo" selected>Própria Fibra (Padrão)</option>
+          <option value="com_jumbo">Com Adicional de Jumbo</option>
+        `;
+        return;
+      }
+
+      if (srv.tamanhoUnico) {
+        const nomeLower = srv.nome.toLowerCase();
+        lblTam.textContent = "Modelo / Variação (Tamanho Único)";
+        if (nomeLower === "lateral") {
+          selTam.innerHTML = `<option value="curto" selected>Tamanho Único</option>`;
+        } else {
+          const rotuloDesenhado = nomeLower === "tiara" ? "Desenhada" : "Desenhado";
+          selTam.innerHTML = `
+            <option value="curto" selected>Simples</option>
+            <option value="medio">${rotuloDesenhado}</option>
+          `;
+        }
+        lblJumbo.textContent = "Adicional de Jumbo";
+        selJumbo.innerHTML = `<option value="sem_jumbo" selected>Sem Adicional de Jumbo</option>`;
+        return;
+      }
+
+      lblTam.textContent = "Tamanho do Cabelo (Curto / Médio / Longo)";
+      selTam.innerHTML = `
+        <option value="curto">Curto</option>
+        <option value="medio" selected>Médio</option>
+        <option value="longo">Longo</option>
+      `;
+
+      if (srv.apenasJumbo) {
+        lblJumbo.textContent = "Jumbo";
+        selJumbo.innerHTML = `<option value="com_jumbo" selected>Somente Com Jumbo</option>`;
+      } else if (srv.semJumboObrigatorio) {
+        lblJumbo.textContent = "Jumbo";
+        selJumbo.innerHTML = `<option value="sem_jumbo" selected>Sem Adicional de Jumbo</option>`;
+      } else {
+        lblJumbo.textContent = "Opção com Jumbo ou Sem Jumbo";
+        selJumbo.innerHTML = `
+          <option value="sem_jumbo" selected>Sem Jumbo</option>
+          <option value="com_jumbo">Com Jumbo</option>
+        `;
+      }
+    }
+
+    function obterDetalheServico() {
+      const srv = obterServicoSelecionado();
       const tamKey = document.getElementById("sel-tamanho").value || "medio";
-      const comJumbo = (document.getElementById("sel-jumbo").value || "sem_jumbo") === "com_jumbo";
+      const comJumbo = srv.apenasJumbo
+        ? true
+        : (srv.semJumboObrigatorio ? false : (document.getElementById("sel-jumbo").value || "sem_jumbo") === "com_jumbo");
+
+      if (srv.modoEspecial === "faux_locks") {
+        const expandido = tamKey === "longo" || comJumbo;
+        return {
+          srv,
+          tam: expandido ? "Tamanho Expandido • C/ Jumbo" : "Tamanho Médio • Própria Fibra",
+          durMin: expandido ? (srv.jumboLongoMin || srv.longoMin || 330) : (srv.medioMin || 240),
+          preco: expandido ? 360 : 340
+        };
+      }
+
+      if (srv.tamanhoUnico) {
+        const nomeLower = srv.nome.toLowerCase();
+        if (nomeLower === "lateral") {
+          return {
+            srv,
+            tam: "Tamanho Único • Sem Adicional de Jumbo",
+            durMin: srv.curtoMin || 90,
+            preco: srv.precoCurto || 30
+          };
+        }
+        const rotuloDesenhado = nomeLower === "tiara" ? "Desenhada" : "Desenhado";
+        const isDesenhado = tamKey === "medio";
+        return {
+          srv,
+          tam: `${isDesenhado ? rotuloDesenhado : "Simples"} (Tamanho Único) • Sem Adicional de Jumbo`,
+          durMin: isDesenhado ? (srv.medioMin || 110) : (srv.curtoMin || 85),
+          preco: isDesenhado ? (srv.precoMedio || 50) : (srv.precoCurto || 30)
+        };
+      }
 
       const rotuloTam = tamKey === "curto" ? "Curto" : (tamKey === "longo" ? "Longo" : "Médio");
-      const rotuloJumbo = comJumbo ? "Com Jumbo" : "Sem Jumbo";
+      const rotuloJumbo = srv.apenasJumbo
+        ? "Somente Com Jumbo"
+        : (srv.semJumboObrigatorio ? "Sem Adicional de Jumbo" : (comJumbo ? "Com Jumbo" : "Sem Jumbo"));
 
       if (comJumbo) {
         if (tamKey === "curto") {
@@ -2311,14 +2513,33 @@
       atualizarResumoEHorarios();
     }
 
+    function calcularSinal50PorCento(valorTotal) {
+      return Number((Number(valorTotal || 0) * 0.5).toFixed(2));
+    }
+
     function atualizarResumoEHorarios() {
       aplicarLimiteMinimoData();
       const det = obterDetalheServico();
       const dataIso = document.getElementById("inp-data").value;
+      const sinalExato = calcularSinal50PorCento(det.preco);
       document.getElementById("res-duracao").textContent = formatarDuracaoTexto(det.durMin);
       document.getElementById("res-total").textContent = formatarMoeda(det.preco);
-      document.getElementById("res-sinal").textContent = formatarMoeda(det.preco * 0.5);
+      document.getElementById("res-sinal").textContent = formatarMoeda(sinalExato);
       calcularHorariosDisponiveis(dataIso, det.durMin, 60);
+    }
+
+    function validarTermosObrigatorios() {
+      const chkTamanho = document.getElementById("aceite-tamanho-cabelo");
+      const chkSinal = document.getElementById("aceite-sinal-50");
+      if (!chkTamanho || !chkTamanho.checked) {
+        mostrarStatus("Marque a caixa concordando com o aviso de possível acréscimo caso o tamanho do cabelo mude na execução.", "err");
+        return false;
+      }
+      if (!chkSinal || !chkSinal.checked) {
+        mostrarStatus("Marque a caixa de ciência sobre o sinal de 50% e a regra de cancelamento em até 48 horas.", "err");
+        return false;
+      }
+      return true;
     }
 
     function mostrarStatus(msg, tipo = "ok") {
@@ -2451,7 +2672,8 @@
         `Data: ${formatarDataBr(registro.data)} às ${registro.horaInicio}`,
         `Duração estimada: ${formatarDuracaoTexto(registro.duracaoMin)}`,
         `Valor total: ${formatarMoeda(registro.valorTotal)}`,
-        `Sinal pago (50%): ${formatarMoeda(registro.valorSinal)}`
+        `Sinal pago (50%): ${formatarMoeda(registro.valorSinal)}`,
+        "Cancelamento total somente em até 48h falando com a Tabata; após esse prazo o sinal fica retido."
       ].filter(Boolean).join("\n");
 
       document.getElementById("recibo-conteudo").textContent = ultimoReciboTexto;
@@ -2492,6 +2714,8 @@
     }
 
     async function abrirGeradorQrCodePix() {
+      if (!validarTermosObrigatorios()) return;
+
       const nome = document.getElementById("cli-nome").value.trim();
       const cpf = document.getElementById("cli-cpf").value.trim();
       const tel = document.getElementById("cli-tel").value.trim();
@@ -2500,7 +2724,7 @@
       const dataIso = document.getElementById("inp-data").value;
       const minIso = obterDataMinimaIso();
       const det = obterDetalheServico();
-      const sinal = Number((det.preco * 0.5).toFixed(2));
+      const sinal = calcularSinal50PorCento(det.preco);
       const rotuloGenero = det.srv.genero === "masculino" ? "Masculino" : "Feminino";
 
       if (!nome || !tel) {
@@ -2571,10 +2795,13 @@
     }
 
     function finalizarNoWhatsApp() {
+      if (!validarTermosObrigatorios()) return;
+
       const det = obterDetalheServico();
       const dataIso = document.getElementById("inp-data").value;
       const nomeOpcional = document.getElementById("cli-nome").value.trim();
       const rotuloGenero = det.srv.genero === "masculino" ? "masculino" : "feminino";
+      const sinalExato = calcularSinal50PorCento(det.preco);
 
       if (!dataIso || !horarioSelecionado) {
         mostrarStatus("Escolha um dia e um horário disponível antes de abrir o WhatsApp.", "err");
@@ -2583,10 +2810,12 @@
 
       const saudacao = nomeOpcional ? `Oi, eu sou ${nomeOpcional}` : "Oi, eu sou uma cliente";
       const dataBr = formatarDataBr(dataIso);
+      const obs90 = possuiLimite90Divisoes(det.srv.nome) ? " (até 90 divisões)" : "";
       const mensagem =
-        `${saudacao}, escolhi o cabelo ${det.srv.nome.toLowerCase()} (${rotuloGenero}), ` +
+        `${saudacao}, escolhi o cabelo ${det.srv.nome.toLowerCase()} (${rotuloGenero})${obs90}, ` +
         `opção ${det.tam.toLowerCase()}, no dia ${dataBr}, ` +
-        `no horário ${horarioSelecionado} e gostaria de concluir o pedido com você.`;
+        `no horário ${horarioSelecionado}, valor total ${formatarMoeda(det.preco)} ` +
+        `(sinal 50%: ${formatarMoeda(sinalExato)}), estou de acordo com os avisos de tamanho e cancelamento em até 48h e gostaria de concluir o pedido com você.`;
 
       mostrarStatus("Abrindo o WhatsApp com os detalhes escolhidos...", "ok");
       window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(mensagem)}`, "_blank", "noopener");
@@ -2611,6 +2840,7 @@
       inicializarRadioPop();
       renderizarCatalogo();
       popularSelectServicos("feminino");
+      configurarControlesPorServico();
       carregarDadosSupabase(false);
       setInterval(() => carregarDadosSupabase(false), 15000);
     })();
