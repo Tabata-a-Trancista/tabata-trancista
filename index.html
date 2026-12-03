@@ -640,6 +640,27 @@
       margin-bottom: 4px;
     }
 
+    .precos-mini.precos-ampliados {
+      flex: 1;
+      gap: 6px;
+      margin-top: 4px;
+      margin-bottom: 6px;
+      align-items: stretch;
+    }
+
+    .precos-mini.precos-ampliados .tag-preco {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+      height: 100%;
+      padding: 8px 6px;
+      font-size: 0.7rem;
+      line-height: 1.3;
+      border-radius: 9px;
+    }
+
     .tag-preco {
       background: var(--gold-soft);
       border: 1px solid var(--border-gold);
@@ -659,22 +680,6 @@
       color: #09080b;
       border-color: transparent;
       transform: translateY(-1px);
-    }
-
-    .respiro-card-unico {
-      flex: 1;
-      margin: 6px 0;
-      padding: 7px 8px;
-      border-radius: 8px;
-      background: rgba(248, 214, 109, 0.05);
-      border: 1px dashed rgba(248, 214, 109, 0.22);
-      color: var(--muted);
-      font-size: 0.66rem;
-      line-height: 1.32;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
     }
 
     .agenda-layout {
@@ -730,9 +735,11 @@
     }
 
     .field input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(1) brightness(1.35);
-      opacity: 0.95;
+      filter: invert(1) sepia(1) saturate(4) hue-rotate(6deg) brightness(1.25);
+      opacity: 1;
       cursor: pointer;
+      padding: 2px;
+      border-radius: 4px;
     }
 
     .field input:focus,
@@ -1104,15 +1111,15 @@
         margin-bottom: 4px;
       }
 
+      .precos-mini.precos-ampliados .tag-preco {
+        min-height: 44px;
+        padding: 5px 5px;
+        font-size: 0.64rem;
+      }
+
       .tag-preco {
         font-size: 0.62rem;
         padding: 2px 4px;
-      }
-
-      .respiro-card-unico {
-        margin: 4px 0;
-        padding: 6px;
-        font-size: 0.6rem;
       }
 
       .form-grid,
@@ -2386,7 +2393,7 @@
       if (srv.modoEspecial === "faux_locks") {
         return `
           <div class="bloco-jumbo-cat">Faux Locks (Com Fibra — clique para agendar):</div>
-          <div class="precos-mini" style="grid-template-columns: 1fr 1fr;">
+          <div class="precos-mini precos-ampliados" style="grid-template-columns: 1fr 1fr;">
             <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'sem_jumbo')">Tamanho Médio (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(340)}</button>
             <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'longo', 'com_jumbo')">Expandido C/ Jumbo (${formatarDuracaoTexto(srv.longoMin)})<br/>${formatarMoeda(360)}</button>
           </div>
@@ -2398,20 +2405,18 @@
         if (nomeLower === "lateral") {
           return `
             <div class="bloco-jumbo-cat">Tamanho Único • Sem Jumbo (clique para agendar):</div>
-            <div class="precos-mini" style="grid-template-columns: 1fr;">
+            <div class="precos-mini precos-ampliados" style="grid-template-columns: 1fr;">
               <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'sem_jumbo')">Tamanho Único (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</button>
             </div>
-            <div class="respiro-card-unico">Atendimento rápido e prático • Sem adição de jumbo</div>
           `;
         }
         const labelDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
         return `
           <div class="bloco-jumbo-cat">Tamanho Único • Sem Jumbo (clique para agendar):</div>
-          <div class="precos-mini" style="grid-template-columns: 1fr 1fr;">
+          <div class="precos-mini precos-ampliados" style="grid-template-columns: 1fr 1fr;">
             <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'sem_jumbo')">Simples (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</button>
             <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'sem_jumbo')">${labelDesenhado} (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(srv.precoMedio)}</button>
           </div>
-          <div class="respiro-card-unico">Acabamento limpo • Sem adição de jumbo</div>
         `;
       }
 
