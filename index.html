@@ -88,13 +88,11 @@
       50% { height: 15px; opacity: 1; }
     }
 
-    @keyframes balancoModeloSuave {
-      0%, 100% {
-        transform: translate3d(0, 0, 0) rotate(-1.6deg) scale(var(--escala-base, 1.04));
-      }
-      50% {
-        transform: translate3d(0, -2px, 0) rotate(1.6deg) scale(var(--escala-base, 1.04));
-      }
+    @keyframes girarSuaveEsquerdaDireita {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+      100% { transform: rotate(0deg); }
     }
 
     .camada-brilhos-entrada {
@@ -562,14 +560,9 @@
       object-fit: cover;
       object-position: center 22%;
       display: block;
-      --escala-base: 1.04;
-      transform-origin: center 24%;
-      will-change: transform;
-      animation: balancoModeloSuave 6.5s ease-in-out infinite;
-    }
-
-    body.rolando-suave .card-media img {
-      animation-play-state: paused;
+      transform-origin: center 50%;
+      animation: girarSuaveEsquerdaDireita 6.5s ease-in-out infinite;
+      transition: transform 0.2s ease;
     }
 
     .card-media img.ajuste-auto-cover,
@@ -1014,6 +1007,7 @@
       padding: 10px 15px;
       border-radius: 999px;
       background: #121016;
+<!-- ==================== FIM DA PARTE 1 ==================== --><!-- ==================== PARTE 2 ==================== -->
       color: var(--gold-bright);
       border: 1px solid var(--border-gold);
       font-weight: 800;
@@ -1258,10 +1252,6 @@
         height: 162px;
       }
 
-      .card-media img {
-        animation-duration: 7.5s;
-      }
-
       .card-modelo-body {
         padding: 7px 8px 8px;
       }
@@ -1406,30 +1396,27 @@
     }
   </style>
 </head>
-<!-- ==================== FIM DA PARTE 1 ==================== --><!-- ==================== PARTE 2 ==================== -->
 <body>
-  <div class="camada-brilhos-entrada" id="brilhos-entrada" aria-hidden="true"></div>
+  <div id="brilhos-entrada" class="camada-brilhos-entrada" aria-hidden="true"></div>
 
   <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="logo-wrap">
-          <img src="logo-tabata.png" alt="Logo Tabata A Transcista" onload="if(this.nextElementSibling)this.nextElementSibling.style.display='none'" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block'" />
-          <span class="logo-fallback" style="display:none;">TABATA<br/>TRANÇAS</span>
+        <div class="logo-wrap" id="logo-box">
+          <img id="img-logo-site" src="logo-site.png" alt="Logo Tabata A Transcista" decoding="async"
+               onload="document.getElementById('logo-txt-fallback').style.display='none'"
+               onerror="this.style.display='none';document.getElementById('logo-txt-fallback').style.display='block'" />
+          <span class="logo-fallback" id="logo-txt-fallback">LOGO<br/>SITE</span>
         </div>
         <div>
           <div class="brand-title texto-ouro-glitter">Tabata A Transcista</div>
-          <div class="brand-sub">Catálogo &amp; Agendamento Online</div>
+          <div class="brand-sub">Tranças &amp; Penteados • Agendamento Online</div>
         </div>
       </div>
 
       <div class="header-right">
-        <div class="radio-pop-box" id="radio-pop-box" title="Rádio Pop em reprodução automática">
-          <button type="button" class="radio-btn-acao" id="btn-radio-prev" onclick="faixaAnteriorRadio()" title="Música anterior">⏮</button>
-          <button type="button" class="radio-btn-acao" id="btn-radio-toggle" onclick="alternarPlayPauseRadio()" title="Pausar / Tocar rádio">⏸</button>
-          <button type="button" class="radio-btn-acao" id="btn-radio-next" onclick="proximaFaixaRadio(true)" title="Próxima música">⏭</button>
-          <button type="button" class="radio-btn-acao" id="btn-radio-modo" onclick="alternarModoRadio()" title="Alternar ordem / aleatório">🔀</button>
-          <div class="vinil-disco" id="vinil-radio" aria-hidden="true"></div>
+        <div id="radio-pop-widget" class="radio-pop-box" title="Rádio Pop — 20 faixas completas intercaladas">
+          <div class="vinil-disco" aria-hidden="true"></div>
           <div class="equalizer-barras" aria-hidden="true">
             <span class="barra-audio"></span>
             <span class="barra-audio"></span>
@@ -1437,59 +1424,76 @@
             <span class="barra-audio"></span>
           </div>
           <div class="radio-info-curta">
-            <span class="radio-rotulo" id="radio-status-label">POP AO VIVO</span>
-            <span class="radio-faixa-nome" id="radio-faixa-nome">Pop Hit #1</span>
+            <span class="radio-rotulo">Rádio Pop</span>
+            <span id="radio-faixa-atual" class="radio-faixa-nome">Faixa 01</span>
           </div>
-          <audio id="audio-radio-pop" preload="auto"></audio>
+          <button type="button" id="btn-radio-play" class="radio-btn-acao" onclick="alternarPlayRadio()" aria-label="Tocar ou pausar rádio">▶</button>
+          <button type="button" id="btn-radio-proxima" class="radio-btn-acao" onclick="proximaFaixaRadio(true)" aria-label="Próxima faixa intercalada">⏭</button>
+          <audio id="audio-radio-pop" autoplay preload="metadata"></audio>
         </div>
 
-        <div class="relogio-box" id="relogio-ao-vivo">--:--:--</div>
+        <div class="relogio-box" title="Hora atual">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="relogio-ao-vivo">--:--:--</span>
+        </div>
 
         <nav>
-          <button class="nav-btn active" data-tab="catalogo" onclick="trocarAba('catalogo')">Catálogo</button>
-          <button class="nav-btn" data-tab="agendar" onclick="trocarAba('agendar')">Agendar</button>
+          <button class="nav-btn active" data-tab="inicio" onclick="trocarAba('inicio')">Início</button>
+          <button class="nav-btn" data-tab="agendar" onclick="trocarAba('agendar')">Agendar Agora</button>
         </nav>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section id="tab-catalogo" class="section active">
+    <section id="tab-inicio" class="section active">
       <div class="hero-grid">
         <div class="hero">
           <div>
-            <h1 class="texto-ouro-glitter">Tranças com acabamento impecável</h1>
-            <p>Escolha o modelo no catálogo, veja o tempo estimado e os valores por tamanho e agende seu horário com sinal de 50% via Pix.</p>
+            <h1 class="texto-ouro-glitter">Tabata A Transcista</h1>
+            <p>
+              Tranças feitas com cuidado, acabamento impecável e horários sincronizados com a agenda.
+              Escolha seu modelo, veja os valores por tamanho e garanta seu horário.
+            </p>
           </div>
           <div class="hero-actions">
-            <button class="btn btn-ouro-glitter" onclick="trocarAba('agendar')">Agendar agora</button>
+            <button class="btn btn-ouro-glitter" onclick="trocarAba('agendar')">Montar Meu Agendamento</button>
           </div>
         </div>
 
         <div class="insta-destaque">
           <div class="insta-logo-big" aria-hidden="true">
-            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
             </svg>
           </div>
           <div class="insta-texto-curto">
-            <h3 class="texto-ouro-glitter">@tabata_atrancista</h3>
-            <p>Acompanhe trabalhos reais e novidades no Instagram.</p>
+            <h3 class="texto-ouro-glitter">Instagram Oficial</h3>
+            <p>Acompanhe fotos reais de tranças no perfil @tabata_atrancista.</p>
           </div>
-          <a class="btn btn-ouro-glitter" style="width:100%;" href="https://www.instagram.com/tabata_atrancista/" target="_blank" rel="noopener">Abrir @tabata_atrancista</a>
+          <a class="btn btn-ouro-glitter" style="width:100%;" href="https://www.instagram.com/tabata_atrancista/" target="_blank" rel="noopener">
+            Veja meus trabalhos
+          </a>
         </div>
       </div>
 
       <div class="section-header">
-        <h2 class="texto-ouro-glitter">Modelos e Preços</h2>
-        <span class="sync-badge" id="info-sync-catalogo">Auto-atualizado</span>
+        <h2 class="texto-ouro-glitter">Catálogo de Cabelos &amp; Modelos</h2>
+        <span id="info-sync-catalogo" class="sync-badge">Atualização automática ativa...</span>
       </div>
 
-      <div class="abas-genero" role="tablist" aria-label="Categoria de modelos">
-        <button type="button" class="genero-btn active" data-genero="feminino" onclick="selecionarGeneroCatalogo('feminino')">Feminino</button>
-        <button type="button" class="genero-btn" data-genero="masculino" onclick="selecionarGeneroCatalogo('masculino')">Masculino</button>
+      <div class="abas-genero" role="tablist" aria-label="Categorias de modelos">
+        <button type="button" class="genero-btn active" data-genero="feminino" onclick="selecionarGeneroCatalogo('feminino')">
+          Modelos Femininos (22)
+        </button>
+        <button type="button" class="genero-btn" data-genero="masculino" onclick="selecionarGeneroCatalogo('masculino')">
+          Modelos Masculinos (14)
+        </button>
       </div>
 
       <div class="catalogo-grid" id="grid-catalogo"></div>
@@ -1497,46 +1501,24 @@
 
     <section id="tab-agendar" class="section">
       <div class="section-header">
-        <h2 class="texto-ouro-glitter">Agendar Horário</h2>
-        <span class="sync-badge" id="info-sync-agenda">Auto-atualizado</span>
+        <h2 class="texto-ouro-glitter">Agendar Atendimento — Tabata A Transcista</h2>
+        <span id="info-sync-agenda" class="sync-badge">Atualização automática ativa...</span>
       </div>
 
       <div class="agenda-layout">
         <div class="panel">
-          <h3 class="texto-ouro-glitter">Seus dados e escolha do serviço</h3>
-
-          <div class="form-grid">
-            <div class="field">
-              <label for="cli-nome">Nome completo *</label>
-              <input id="cli-nome" type="text" placeholder="Seu nome completo" />
-            </div>
-            <div class="field">
-              <label for="cli-cpf">CPF</label>
-              <input id="cli-cpf" type="text" placeholder="000.000.000-00" maxlength="14" />
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="field">
-              <label for="cli-tel">Telefone / WhatsApp *</label>
-              <input id="cli-tel" type="tel" placeholder="(11) 99999-9999" maxlength="15" />
-            </div>
-            <div class="field">
-              <label for="cli-end">Endereço (opcional)</label>
-              <input id="cli-end" type="text" placeholder="Rua, número, bairro" />
-            </div>
-          </div>
+          <h3 class="texto-ouro-glitter">1. Escolha a Categoria, Modelo, Opção, Dia e Horário</h3>
 
           <div class="form-grid">
             <div class="field">
               <label for="sel-genero-agenda">Categoria (Feminino / Masculino)</label>
               <select id="sel-genero-agenda" onchange="aoMudarGeneroAgenda()">
-                <option value="feminino" selected>Feminino</option>
-                <option value="masculino">Masculino</option>
+                <option value="feminino" selected>Cabelo Feminino (22 modelos)</option>
+                <option value="masculino">Cabelo Masculino (14 modelos)</option>
               </select>
             </div>
             <div class="field">
-              <label for="sel-servico">Modelo de Trança</label>
+              <label for="sel-servico">Modelo de Cabelo</label>
               <select id="sel-servico" onchange="aoMudarModeloAgenda()"></select>
             </div>
           </div>
@@ -1559,102 +1541,153 @@
             </div>
           </div>
 
-          <div class="aviso-divisoes-box" id="aviso-divisoes-agenda">
-            <strong>Atenção:</strong> Para este modelo, o valor base considera cabelo com <strong>até 90 divisões</strong> em qualquer tamanho. Caso deseje <strong>mais de 90 divisões</strong>, poderá haver acréscimo de valor combinado com a profissional.
-          </div>
-
-          <div class="form-grid">
-            <div class="field">
-              <label for="cli-pref">Preferência de jumbo / cor / obs.</label>
-              <input id="cli-pref" type="text" placeholder="Ex.: cor 1B, jumbo cacheado..." />
-            </div>
-            <div class="field">
-              <label for="inp-data">Data do atendimento *</label>
-              <input id="inp-data" type="date" onchange="atualizarResumoEHorarios()" />
-              <div class="aviso-antecedencia">Agendamento online liberado a partir de 2 dias à frente. Para hoje ou amanhã, chame no WhatsApp.</div>
-              <div class="obs-dia" id="obs-do-dia"></div>
-            </div>
+          <div id="aviso-divisoes-agenda" class="aviso-divisoes-box">
+            Até 90 divisões incluídas neste modelo/tamanho. Para mais divisões, entre em contato via WhatsApp e haverá acréscimo referente às divisões.
           </div>
 
           <div class="field">
-            <label>Horários disponíveis (considera duração + 1h de intervalo pós-atendimento)</label>
-            <div class="horarios-box" id="lista-horarios"></div>
+            <label for="inp-data">Dia Desejado</label>
+            <input type="date" id="inp-data" onchange="atualizarResumoEHorarios()" />
+            <div class="aviso-antecedencia">Disponível a partir de 2 dias à frente. Para hoje/amanhã, chame no WhatsApp.</div>
+            <div id="obs-do-dia" class="obs-dia"></div>
           </div>
-        </div>
 
-        <div class="panel">
-          <h3 class="texto-ouro-glitter">Resumo e Confirmação</h3>
+          <div class="field">
+            <label>Horários Disponíveis</label>
+            <div id="lista-horarios" class="horarios-box"></div>
+          </div>
 
           <div class="resumo-box">
             <div class="resumo-linha">
-              <span>Duração estimada:</span>
-              <strong id="res-duracao">--</strong>
+              <span>Tempo estimado de execução:</span>
+              <strong id="res-duracao">2h00</strong>
             </div>
             <div class="resumo-linha">
               <span>Valor total do serviço:</span>
               <strong id="res-total">R$ 0,00</strong>
             </div>
             <div class="resumo-linha resumo-destaque">
-              <span>Sinal obrigatório (50% via Pix):</span>
+              <span>Sinal pré-definido (50%):</span>
               <span id="res-sinal">R$ 0,00</span>
             </div>
-            <div class="aviso-pix-sinal">
-              Sinal de 50% via Pix obrigatório. O restante é pago no dia do atendimento.
+            <div id="aviso-pix-sinal-resumo" class="aviso-pix-sinal">
+              Pix feito no nome de Rodrigo Regis Brasilio
             </div>
+          </div>
+
+          <div id="cartao-aviso-agenda-esq" class="resumo-box" style="margin-top:14px;background:rgba(248,214,109,0.05);">
+            <div style="font-size:0.88rem;font-weight:800;color:var(--gold-bright);margin-bottom:6px;">
+              Como funciona o agendamento e o aviso
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);line-height:1.45;">
+              1. Escolha o modelo, tamanho, dia e horário disponível.<br/>
+              2. Pague o sinal de 50% via Pix ou clique em <strong>Concluir pelo WhatsApp</strong> se quiser concluir sem pagar o sinal por aqui.<br/>
+              3. Após a confirmação do Pix na tela, aparecerá o botão <strong>Finalizar agora</strong> — clicando nele, vai direto para o WhatsApp com os dados do seu pedido.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="texto-ouro-glitter">2. Seus Dados &amp; Confirmação</h3>
+
+          <div class="field">
+            <label for="cli-nome">Nome Completo *</label>
+            <input type="text" id="cli-nome" placeholder="Ex: Maria Clara Silva" />
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="cli-cpf">CPF (opcional)</label>
+              <input type="text" id="cli-cpf" placeholder="000.000.000-00" maxlength="14" />
+            </div>
+            <div class="field">
+              <label for="cli-tel">Telefone / WhatsApp *</label>
+              <input type="text" id="cli-tel" placeholder="(13) 99999-9999" maxlength="16" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cli-end">Endereço</label>
+            <input type="text" id="cli-end" placeholder="Rua, número, bairro, cidade" />
+          </div>
+
+          <div class="field">
+            <label for="cli-pref">Preferência de Cabelo / Cor do Jumbo</label>
+            <input type="text" id="cli-pref" placeholder="Ex: Jumbo Preto nº 1, comprimento na cintura" />
           </div>
 
           <div class="termos-obrigatorios-box">
             <label class="termo-item" for="aceite-tamanho-cabelo">
               <input type="checkbox" id="aceite-tamanho-cabelo" />
-              <span><strong>Confirmo e aceito:</strong> caso no dia o tamanho real do cabelo seja maior do que o selecionado (ou ultrapasse 90 divisões nos modelos aplicáveis), o valor poderá ter acréscimo correspondente.</span>
+              <span>
+                <strong>Alteração de tamanho e divisões:</strong> Concordo que, se o tamanho do cabelo sofrer alteração no momento da execução do serviço, poderá haver acréscimo equivalente ao tamanho do cabelo — e, caso deseje mais divisões além do limite contratado (até 90 divisões nos modelos aplicáveis), também haverá <strong>acréscimo referente às divisões</strong>.
+              </span>
             </label>
-
             <label class="termo-item" for="aceite-sinal-50">
               <input type="checkbox" id="aceite-sinal-50" />
-              <span><strong>Confirmo e aceito:</strong> o agendamento só é confirmado mediante pagamento do sinal de 50% via Pix, e cancelamentos ou reagendamentos devem ser solicitados com até 48 horas de antecedência.</span>
+              <span>
+                <strong>Sinal de 50% e cancelamento:</strong> Estou ciente de que, para receber o sinal de 50% de volta em caso de cancelamento, devo entrar em contato com a Tabata e o cancelamento no valor total só pode ser feito em até <strong>48 horas</strong>. Passando desse prazo, o valor fica retido para a trancista e não é devolvido.
+              </span>
             </label>
           </div>
 
           <div class="acoes-conclusao">
-            <button type="button" class="btn btn-ouro-glitter" onclick="abrirGeradorQrCodePix()">
+            <button class="btn btn-ouro-glitter" onclick="abrirGeradorQrCodePix()">
               Pagar Sinal 50% e Confirmar no Site
             </button>
-            <button type="button" class="btn btn-outline-gold" onclick="finalizarNoWhatsApp()">
-              Finalizar no WhatsApp
+            <button class="btn btn-outline-gold" onclick="finalizarNoWhatsApp()">
+              Concluir pelo WhatsApp
             </button>
           </div>
 
-          <div class="status-msg" id="status-agendamento"></div>
+          <div id="status-agendamento" class="status-msg"></div>
 
-          <div class="pos-pix-fluxo-box" id="pos-pix-fluxo-box">
-            <button type="button" class="btn-finalizar-pos-pix" onclick="finalizarAtendimentoPixConfirmado()">
-              FINALIZAR ATENDIMENTO NO WHATSAPP
+          <div id="pos-pix-fluxo-box" class="pos-pix-fluxo-box">
+            <div style="font-size:0.95rem;font-weight:900;color:#86efac;margin-bottom:10px;text-align:center;">
+              Pix confirmado com sucesso!
+            </div>
+            <button
+              type="button"
+              id="btn-finalizar-atendimento-pix"
+              class="btn-finalizar-pos-pix"
+              onclick="finalizarAtendimentoPixConfirmado()"
+            >
+              Finalizar agora
             </button>
 
-            <div class="area-aviso-wpp-pos-pix" id="area-aviso-wpp-pos-pix">
-              <button type="button" class="btn-avisar-wpp-pos-pix" onclick="avisarAgendamentoNoWhatsAppPosPix()">
-                Avisar agendamento no WhatsApp
+            <div id="area-aviso-wpp-pos-pix" class="area-aviso-wpp-pos-pix">
+              <button
+                type="button"
+                id="btn-avisar-agendamento-pos-pix"
+                class="btn-avisar-wpp-pos-pix"
+                onclick="avisarAgendamentoNoWhatsAppPosPix()"
+              >
+                Abrir WhatsApp com os dados do pedido
               </button>
             </div>
           </div>
 
-          <div class="pix-recibo-lado-a-lado" id="pix-recibo-lado-a-lado">
-            <div class="qr-pagamento-box" id="qr-pagamento-box">
-              <strong class="texto-ouro-glitter">QR Code Pix — Sinal de 50%</strong>
-              <div class="titular-pix-destaque">Titular do Pix: Tabata Cristina Soares</div>
-              <div><span class="timer-pix" id="timer-pix">Tempo restante: 10:00</span></div>
-              <div class="qr-visual" id="qr-visual">Gerando QR Code...</div>
-              <div style="font-size:0.84rem;color:var(--muted);" id="qr-detalhe-valor"></div>
-              <input type="text" class="pix-copia-cola" id="pix-copia-cola" readonly value="Aguardando código Pix..." />
-              <div style="font-size:0.8rem;color:var(--gold-bright);margin-top:8px;" id="status-pix-polling">
-                Aguardando pagamento do Pix...
+          <div id="pix-recibo-lado-a-lado" class="pix-recibo-lado-a-lado">
+            <div id="qr-pagamento-box" class="qr-pagamento-box">
+              <h3 class="texto-ouro-glitter">QR Code Pix — Sinal de 50%</h3>
+              <div id="titular-pix-info" class="titular-pix-destaque">
+                Pix feito no nome de Rodrigo Regis Brasilio
               </div>
+              <div id="timer-pix" class="timer-pix">Tempo restante: 10:00</div>
+              <p id="qr-detalhe-valor" style="font-size:0.9rem;color:var(--muted);margin-top:6px;"></p>
+              <div id="qr-visual" class="qr-visual">
+                Gerando QR Code...
+              </div>
+              <input id="pix-copia-cola" class="pix-copia-cola" type="text" readonly value="" />
+              <p id="status-pix-polling" style="font-size:0.8rem;color:var(--muted);margin-top:8px;"></p>
             </div>
 
-            <div class="recibo-box" id="recibo-box">
-              <strong class="texto-ouro-glitter">Comprovante de Agendamento</strong>
-              <pre id="recibo-conteudo" style="white-space:pre-wrap;font-size:0.82rem;margin:10px 0;color:var(--text);"></pre>
-              <button type="button" class="btn btn-outline-gold" onclick="baixarRecibo()">Baixar comprovante (.txt)</button>
+            <div id="recibo-box" class="recibo-box">
+              <h3 class="texto-ouro-glitter" style="margin-bottom:8px;">Recibo de Agendamento</h3>
+              <div id="recibo-conteudo" style="font-size:0.9rem; white-space:pre-line;"></div>
+              <div style="margin-top:12px;">
+                <button class="btn btn-outline-gold" onclick="baixarRecibo()">Baixar Recibo</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1662,112 +1695,100 @@
     </section>
   </main>
 
-  <a class="wpp-flutuante" href="https://wa.me/5513996401189" target="_blank" rel="noopener">
-    WhatsApp
+  <a class="wpp-flutuante" id="btn-wpp-flutuante" href="https://wa.me/5513996221534" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+    </svg>
+    <span>WhatsApp</span>
   </a>
 
   <script>
-    const SB_URL = "https://hxybvherzyeieyfoiqqh.supabase.co";
-    const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh4eWJ2aGVyenllaWV5Zm9pcXFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2ODcwNjMsImV4cCI6MjA4ODI2MzA2M30.a6m93-hW-ti6eR82R1H3lwr3j8p3j6v5W4-Y4m8O6n8";
-    const PIX_FUNCTION_URL = "https://hxybvherzyeieyfoiqqh.supabase.co/functions/v1/criar-pix-agendamento";
-    const EMAIL_FUNCTION_URL = "https://hxybvherzyeieyfoiqqh.supabase.co/functions/v1/enviar-email-agendamento";
-    const EMAIL_NOTIFICACAO_TABATA = "tabata.soares.trancista@gmail.com";
-    const WHATSAPP_TABATA = "5513996401189";
-    const TITULAR_PIX_NOME = "Tabata Cristina Soares";
-    const TEMPO_EXPIRACAO_PIX_SEG = 10 * 60;
+    const SB_URL = "https://fhgaezrrhddiydtqqoar.supabase.co";
+    const SB_KEY = "sb_publishable_pvG6ItIdzc6uY3ZZ3z1hNA_eGECB_Ku";
+    const PIX_FUNCTION_URL = `${SB_URL}/functions/v1/pagamento-pix`;
+    const EMAIL_FUNCTION_URL = `${SB_URL}/functions/v1/enviar-email-agendamento`;
+    const WHATSAPP_TABATA = "5513996221534";
+    const EMAIL_NOTIFICACAO_TABATA = "tabataaretha91@gmail.com";
+    const TITULAR_PIX_NOME = "Rodrigo Regis Brasilio";
     const DIAS_ANTECEDENCIA_MIN = 2;
+    const TEMPO_EXPIRACAO_PIX_SEG = 10 * 60;
+
+    document.getElementById("btn-wpp-flutuante").href = `https://wa.me/${WHATSAPP_TABATA}`;
 
     const FAIXAS_RADIO_POP = [
-      { titulo: "Pop Hit #1 — Dua Lipa", url: "https://cdn.pixabay.com/audio/2023/02/28/audio_550d817f6c.mp3" },
-      { titulo: "Pop Hit #2 — Bruno Mars", url: "https://cdn.pixabay.com/audio/2022/10/25/audio_958173c053.mp3" },
-      { titulo: "Pop Hit #3 — The Weeknd", url: "https://cdn.pixabay.com/audio/2022/03/15/audio_c8c8a73467.mp3" },
-      { titulo: "Pop Hit #4 — Ariana Grande", url: "https://cdn.pixabay.com/audio/2023/06/16/audio_1d7d5d1a35.mp3" },
-      { titulo: "Pop Hit #5 — Miley Cyrus", url: "https://cdn.pixabay.com/audio/2022/11/22/audio_febc508520.mp3" },
-      { titulo: "Pop Hit #6 — Taylor Swift", url: "https://cdn.pixabay.com/audio/2023/04/14/audio_36f79c3f8b.mp3" },
-      { titulo: "Pop Hit #7 — Billie Eilish", url: "https://cdn.pixabay.com/audio/2022/08/03/audio_54bb0d39d7.mp3" },
-      { titulo: "Pop Hit #8 — Lady Gaga", url: "https://cdn.pixabay.com/audio/2023/01/18/audio_2c2d8f8b2b.mp3" },
-      { titulo: "Pop Hit #9 — Katy Perry", url: "https://cdn.pixabay.com/audio/2022/05/17/audio_1e7d5d1a35.mp3" },
-      { titulo: "Pop Hit #10 — Selena Gomez", url: "https://cdn.pixabay.com/audio/2023/07/20/audio_9c2d8f8b2b.mp3" }
+      { titulo: "Faixa 01", arquivo: "faixa-01.mp3" },
+      { titulo: "Faixa 02", arquivo: "faixa-02.mp3" },
+      { titulo: "Faixa 03", arquivo: "faixa-03.mp3" },
+      { titulo: "Faixa 04", arquivo: "faixa-04.mp3" },
+      { titulo: "Faixa 05", arquivo: "faixa-05.mp3" },
+      { titulo: "Faixa 06", arquivo: "faixa-06.mp3" },
+      { titulo: "Faixa 07", arquivo: "faixa-07.mp3" },
+      { titulo: "Faixa 08", arquivo: "faixa-08.mp3" },
+      { titulo: "Faixa 09", arquivo: "faixa-09.mp3" },
+      { titulo: "Faixa 10", arquivo: "faixa-10.mp3" },
+      { titulo: "Faixa 11", arquivo: "faixa-11.mp3" },
+      { titulo: "Faixa 12", arquivo: "faixa-12.mp3" },
+      { titulo: "Faixa 13", arquivo: "faixa-13.mp3" },
+      { titulo: "Faixa 14", arquivo: "faixa-14.mp3" },
+      { titulo: "Faixa 15", arquivo: "faixa-15.mp3" },
+      { titulo: "Faixa 16", arquivo: "faixa-16.mp3" },
+      { titulo: "Faixa 17", arquivo: "faixa-17.mp3" },
+      { titulo: "Faixa 18", arquivo: "faixa-18.mp3" },
+      { titulo: "Faixa 19", arquivo: "faixa-19.mp3" },
+      { titulo: "Faixa 20", arquivo: "faixa-20.mp3" }
     ];
 
-    const VOLUME_RADIO_POP = 0.25;
     let indiceRadioAtual = 0;
-    let siteEncerradoOuOculto = false;
     let radioEmModoIntercalado = true;
     let filaAleatoriaRadio = [];
+    const VOLUME_RADIO_POP = 0.28;
+    let siteEncerradoOuOculto = false;
 
-    function embaralharIndicesRadio(excluirIndice = -1) {
-      const indices = FAIXAS_RADIO_POP.map((_, i) => i).filter(i => i !== excluirIndice);
-      for (let i = indices.length - 1; i > 0; i--) {
+    function embaralharIndicesRadio(excluirIdx = -1) {
+      const pool = FAIXAS_RADIO_POP.map((_, i) => i).filter(i => i !== excluirIdx);
+      for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [indices[i], indices[j]] = [indices[j], indices[i]];
+        [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      filaAleatoriaRadio = indices;
+      filaAleatoriaRadio = pool;
     }
 
     function atualizarEstadoVisualRadio() {
-      const box = document.getElementById("radio-pop-box");
-      const btnToggle = document.getElementById("btn-radio-toggle");
-      const btnModo = document.getElementById("btn-radio-modo");
-      const label = document.getElementById("radio-status-label");
-      const nomeEl = document.getElementById("radio-faixa-nome");
       const audio = document.getElementById("audio-radio-pop");
-      if (!box || !btnToggle || !label || !nomeEl || !audio) return;
+      const widget = document.getElementById("radio-pop-widget");
+      const nomeEl = document.getElementById("radio-faixa-atual");
+      const btnPlay = document.getElementById("btn-radio-play");
+      if (!audio || !widget || !nomeEl || !btnPlay) return;
 
       const faixa = FAIXAS_RADIO_POP[indiceRadioAtual] || FAIXAS_RADIO_POP[0];
       nomeEl.textContent = faixa.titulo;
-      nomeEl.title = `${faixa.titulo} (${radioEmModoIntercalado ? "Aleatório" : "Sequência"})`;
 
-      if (btnModo) {
-        btnModo.title = radioEmModoIntercalado
-          ? "Modo atual: Aleatório (clique para Sequência)"
-          : "Modo atual: Sequência (clique para Aleatório)";
-        btnModo.style.background = radioEmModoIntercalado ? "var(--gold-grad)" : "var(--bg-input)";
-        btnModo.style.color = radioEmModoIntercalado ? "#09080b" : "var(--gold-bright)";
-      }
-
-      const estaTocando = !audio.paused && !audio.ended && !siteEncerradoOuOculto;
-      box.classList.toggle("tocando", estaTocando);
-      btnToggle.textContent = estaTocando ? "⏸" : "▶";
-      btnToggle.title = estaTocando ? "Pausar rádio" : "Tocar rádio";
-      label.textContent = estaTocando
-        ? (radioEmModoIntercalado ? "POP • ALEATÓRIO" : "POP AO VIVO")
-        : "POP PAUSADO";
+      const estaTocando = !audio.paused && !audio.ended;
+      widget.classList.toggle("tocando", estaTocando);
+      btnPlay.textContent = estaTocando ? "❚❚" : "▶";
     }
 
-    function carregarFaixaRadio(idx, tocarAutomaticamente = false) {
+    function carregarFaixaRadio(idx, autoplay = false) {
       const audio = document.getElementById("audio-radio-pop");
       if (!audio) return;
-      const total = FAIXAS_RADIO_POP.length;
-      indiceRadioAtual = ((idx % total) + total) % total;
+      indiceRadioAtual = ((idx % FAIXAS_RADIO_POP.length) + FAIXAS_RADIO_POP.length) % FAIXAS_RADIO_POP.length;
       const faixa = FAIXAS_RADIO_POP[indiceRadioAtual];
       audio.loop = false;
+      audio.src = faixa.arquivo;
       audio.volume = VOLUME_RADIO_POP;
-      audio.src = faixa.url;
-      audio.load();
       atualizarEstadoVisualRadio();
-
-      if (tocarAutomaticamente && !siteEncerradoOuOculto) {
+      if (autoplay && !siteEncerradoOuOculto) {
         audio.play().then(atualizarEstadoVisualRadio).catch(atualizarEstadoVisualRadio);
       }
     }
 
-    function alternarModoRadio() {
-      radioEmModoIntercalado = !radioEmModoIntercalado;
-      if (radioEmModoIntercalado) {
-        embaralharIndicesRadio(indiceRadioAtual);
-      } else {
-        filaAleatoriaRadio = [];
-      }
-      atualizarEstadoVisualRadio();
-    }
-
-    function alternarPlayPauseRadio() {
+    function alternarPlayRadio() {
       const audio = document.getElementById("audio-radio-pop");
       if (!audio) return;
       siteEncerradoOuOculto = false;
+      audio.loop = false;
       audio.volume = VOLUME_RADIO_POP;
-      if (!audio.src) {
+      if (!audio.getAttribute("src")) {
         carregarFaixaRadio(indiceRadioAtual, true);
         return;
       }
@@ -1779,17 +1800,9 @@
       }
     }
 
-    function faixaAnteriorRadio() {
-      const audio = document.getElementById("audio-radio-pop");
-      const deveTocar = Boolean(audio && !audio.paused);
-      carregarFaixaRadio(indiceRadioAtual - 1, deveTocar);
-    }
-
     function proximaFaixaRadio(forcarPlay = false) {
       const audio = document.getElementById("audio-radio-pop");
-      const
-<!-- ==================== FIM DA PARTE 2 ==================== --><!-- ==================== PARTE 3 ==================== -->
-      deveTocar = (forcarPlay || (audio && !audio.paused)) && !siteEncerradoOuOculto;
+      const deveTocar = (forcarPlay || (audio && !audio.paused)) && !siteEncerradoOuOculto;
       let proximoIdx = indiceRadioAtual + 1;
       if (radioEmModoIntercalado) {
         if (filaAleatoriaRadio.length === 0) {
@@ -1995,6 +2008,7 @@
       {
         genero: "feminino", nome: "Triangle Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
         curtoMin: 480, medioMin: 480, longoMin: 480,
+<!-- ==================== FIM DA PARTE 2 ==================== --><!-- ==================== PARTE 3 ==================== -->
         precoCurto: 190, precoMedio: 220, precoLongo: 250,
         jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 220, precoJumboMedio: 250, precoJumboLongo: 280
@@ -2037,7 +2051,7 @@
         precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
       },
       {
-        genero: "feminino", nome: "Entrelaçamento com Fibra", notaMaterial: "Com Fibra • Sem Jumbo • 6h Qualquer Tamanho",
+        genero: "feminino", nome: "Entreleice com Fibra", notaMaterial: "Com Fibra • Sem Jumbo • 6h Qualquer Tamanho",
         semJumboObrigatorio: true,
         curtoMin: 360, medioMin: 360, longoMin: 360,
         precoCurto: 260, precoMedio: 320, precoLongo: 380,
@@ -2053,7 +2067,7 @@
         precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
       },
 
-      // === MASCULINOS (15) ===
+      // === MASCULINOS (14) ===
       {
         genero: "masculino", nome: "Boxeadora", notaMaterial: "S/ Jumbo e C/ Jumbo",
         curtoMin: 120, medioMin: 120, longoMin: 120,
@@ -2155,14 +2169,6 @@
         precoCurto: 140, precoMedio: 170, precoLongo: 210,
         jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 190, precoJumboMedio: 220, precoJumboLongo: 260
-      },
-      {
-        genero: "masculino", nome: "Teste Pix", notaMaterial: "Item de teste Pix • Sinal 50% R$ 0,05",
-        tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 30, medioMin: 30, longoMin: 30,
-        precoCurto: 0.1, precoMedio: 0.1, precoLongo: 0.1,
-        jumboCurtoMin: 30, jumboMedioMin: 30, jumboLongoMin: 30,
-        precoJumboCurto: 0.1, precoJumboMedio: 0.1, precoJumboLongo: 0.1
       }
     ];
 
@@ -2172,6 +2178,7 @@
       "lemonade",
       "entrelacamento com fibra",
       "entrelaçamento com fibra",
+      "entreleice com fibra",
       "crochet braids com fibra",
       "crochet braids",
       "french curl",
@@ -2305,7 +2312,7 @@
             } else {
               item.curtoMin = cMin;
               item.precoCurto = pCurto;
-              if (normalizarChaveModelo(item.nome) === "lateral" || normalizarChaveModelo(item.nome) === "teste pix") {
+              if (normalizarChaveModelo(item.nome) === "lateral") {
                 item.medioMin = mMin;
                 item.longoMin = lMin;
                 item.precoMedio = pMedio;
@@ -2771,14 +2778,7 @@
     }
 
     function slugArquivoModelo(nomeServico, genero = "feminino") {
-      const chave = normalizarChaveModelo(nomeServico);
-      let nomeArquivoBase = nomeServico || "cabelo";
-      if (chave === "stitch braids" || chave === "stitch") {
-        nomeArquivoBase = "stitch";
-      } else if (chave === "entrelacamento com fibra" || chave === "entrelace com fibra") {
-        nomeArquivoBase = "entrelace-com-fibra";
-      }
-      const base = `${genero}-${nomeArquivoBase}`
+      const base = `${genero}-${nomeServico || "cabelo"}`
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
@@ -2820,11 +2820,11 @@
         const escalaNecessariaW = boxW / Math.max(1, imgEl.naturalWidth);
         const escalaNecessariaH = boxH / Math.max(1, imgEl.naturalHeight);
         const escalaMinima = Math.min(1.35, Math.max(escalaNecessariaW, escalaNecessariaH, zoomExtra));
-        imgEl.style.setProperty("--escala-base", escalaMinima.toFixed(3));
+        imgEl.style.transform = `scale(${escalaMinima.toFixed(3)})`;
       } else if (zoomExtra > 1) {
-        imgEl.style.setProperty("--escala-base", zoomExtra.toFixed(3));
+        imgEl.style.transform = `scale(${zoomExtra.toFixed(3)})`;
       } else {
-        imgEl.style.setProperty("--escala-base", "1.04");
+        imgEl.style.transform = "none";
       }
     }
 
@@ -2840,7 +2840,7 @@
     function descreverTempoMedioCard(srv) {
       if (srv.tamanhoUnico) {
         const nomeLower = srv.nome.toLowerCase();
-        if (nomeLower === "lateral" || nomeLower === "teste pix") {
+        if (nomeLower === "lateral") {
           return `Tamanho único • ${formatarDuracaoTexto(srv.curtoMin)}`;
         }
         const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
@@ -3011,6 +3011,7 @@
           preco_curto: s.precoCurto,
           preco_medio: s.precoMedio,
 <!-- ==================== FIM DA PARTE 3 ==================== --><!-- ==================== PARTE 4 ==================== -->
+          preco_medio: s.precoMedio,
           preco_longo: s.precoLongo,
           jumbo_curto_min: s.jumboCurtoMin,
           jumbo_medio_min: s.jumboMedioMin,
@@ -3020,205 +3021,301 @@
           preco_jumbo_longo: s.precoJumboLongo
         }));
 
-        if (!dadosJsonAtual || typeof dadosJsonAtual !== "object") {
-          await sbFetch("agenda_estado?id=eq.principal", {
-            method: "POST",
-            headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
-            body: JSON.stringify({
-              id: "principal",
-              dados: {
-                servicos: payloadServicos,
-                agendamentos: [],
-                dias: {}
-              }
-            })
-          });
-          return;
-        }
+        const baseDados = dadosJsonAtual && typeof dadosJsonAtual === "object"
+          ? { ...dadosJsonAtual }
+          : (estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object"
+            ? { ...estadoSite.dadosConsolidados }
+            : {});
 
-        const servicosAtuais = Array.isArray(dadosJsonAtual.servicos) ? dadosJsonAtual.servicos : [];
-        if (servicosAtuais.length === 0) {
+        const servicosAtuaisNoEstado = Array.isArray(baseDados.servicos) ? baseDados.servicos : [];
+        const jaTemTodos = SERVICOS_PADRAO.every(p =>
+          servicosAtuaisNoEstado.some(
+            r => String(r.nome || "").toLowerCase() === p.nome.toLowerCase() &&
+                 String(r.genero || "feminino").toLowerCase() === p.genero
+          )
+        );
+
+        if (!jaTemTodos) {
+          baseDados.servicos = payloadServicos;
+          baseDados.catalogoSincronizadoEm = new Date().toISOString();
+          estadoSite.dadosConsolidados = baseDados;
           await sbFetch("agenda_estado?id=eq.principal", {
             method: "PATCH",
-            body: JSON.stringify({
-              dados: {
-                ...dadosJsonAtual,
-                servicos: payloadServicos
-              }
-            })
-          });
+            body: JSON.stringify({ dados: baseDados })
+          }).catch(() => null);
         }
       } catch (_) {}
     }
 
-    async function carregarDadosSupabase(mostrarFeedback = true) {
+    async function carregarDadosSupabase(mostrarFeedback = false) {
       try {
-        const rows = await sbFetch("agenda_estado?select=id,dados&id=eq.principal");
-        const registro = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
-        const dados = registro && registro.dados && typeof registro.dados === "object" ? registro.dados : null;
-
-        if (dados) {
+        const rows = await sbFetch("agenda_estado?id=eq.principal&select=dados,atualizado_em");
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].dados) {
+          const dados = rows[0].dados;
           estadoSite.dadosConsolidados = dados;
-          estadoSite.servicos = mesclarServicosComPadrao(dados.servicos || []);
+          if (Array.isArray(dados.servicos) && dados.servicos.length > 0) {
+            estadoSite.servicos = mesclarServicosComPadrao(dados.servicos);
+          } else {
+            estadoSite.servicos = mesclarServicosComPadrao([]);
+          }
           estadoSite.agendamentos = Array.isArray(dados.agendamentos) ? dados.agendamentos : [];
-          estadoSite.dias = dados.dias && typeof dados.dias === "object" ? dados.dias : {};
-          await comunicarCatalogoComAgenda(dados);
-        } else {
-          estadoSite.dadosConsolidados = null;
-          estadoSite.servicos = mesclarServicosComPadrao([]);
-          estadoSite.agendamentos = [];
-          estadoSite.dias = {};
-          await comunicarCatalogoComAgenda(null);
-        }
+          estadoSite.dias = (dados.dias && typeof dados.dias === "object") ? dados.dias : {};
 
-        const textoSync = "Sincronizado com Supabase • Tempo real";
-        document.getElementById("info-sync-catalogo").textContent = textoSync;
-        document.getElementById("info-sync-agenda").textContent = textoSync;
-        renderizarCatalogo();
-        preencherSelectServicos();
-        atualizarResumoEHorarios();
+          await comunicarCatalogoComAgenda(dados);
+
+          const atualizadoEm = rows[0].atualizado_em
+            ? new Date(rows[0].atualizado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+            : new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+          const textoSync = `Sincronizado com a agenda às ${atualizadoEm}`;
+          document.getElementById("info-sync-catalogo").textContent = textoSync;
+          document.getElementById("info-sync-agenda").textContent = textoSync;
+
+          renderizarCatalogo();
+          popularSelectServicos();
+          atualizarResumoEHorarios();
+          if (mostrarFeedback) {
+            mostrarStatus("Agenda e valores sincronizados com sucesso!", "ok");
+          }
+        }
       } catch (err) {
         estadoSite.servicos = mesclarServicosComPadrao([]);
-        const textoErro = "Modo local ativo (verifique conexão Supabase)";
-        document.getElementById("info-sync-catalogo").textContent = textoErro;
-        document.getElementById("info-sync-agenda").textContent = textoErro;
+        const fallbackTxt = "Modo local ativo (verifique conexão com Supabase)";
+        document.getElementById("info-sync-catalogo").textContent = fallbackTxt;
+        document.getElementById("info-sync-agenda").textContent = fallbackTxt;
         renderizarCatalogo();
-        preencherSelectServicos();
+        popularSelectServicos();
         atualizarResumoEHorarios();
         if (mostrarFeedback) {
-          console.warn("Falha ao sincronizar Supabase:", err);
+          mostrarStatus("Não foi possível atualizar agora. Usando dados em cache.", "err");
         }
       }
+    }
+
+    function obterServicosPorGenero(genero) {
+      const alvo = genero === "masculino" ? "masculino" : "feminino";
+      return estadoSite.servicos.filter(s => {
+        const g = (s.genero || "feminino").toLowerCase();
+        if (g !== alvo) return false;
+        if (alvo === "masculino" && modeloMasculinoExcluido(s.nome)) return false;
+        return true;
+      });
+    }
+
+    function montarTagPreco(textoHtml, onClickFn) {
+      const span = document.createElement("span");
+      span.className = "tag-preco";
+      span.innerHTML = textoHtml;
+      span.title = "Clique para agendar esta opção";
+      span.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onClickFn();
+      });
+      return span;
     }
 
     function renderizarCatalogo() {
       const grid = document.getElementById("grid-catalogo");
-      const servicosFiltrados = estadoSite.servicos.filter(s => s.genero === generoCatalogoAtivo);
+      grid.innerHTML = "";
+      const lista = obterServicosPorGenero(generoCatalogoAtivo);
 
-      if (servicosFiltrados.length === 0) {
-        grid.innerHTML = `<div class="panel"><p>Nenhum modelo disponível nesta categoria.</p></div>`;
-        return;
-      }
+      const fragment = document.createDocumentFragment();
 
-      grid.innerHTML = servicosFiltrados.map((s, idx) => {
-        const idxGlobal = estadoSite.servicos.indexOf(s);
-        const arqImg = slugArquivoModelo(s.nome, s.genero);
-        const linhaSpec = montarLinhaEspecificacaoCard(s);
-        const alerta90Html = possuiLimite90Divisoes(s.nome)
-          ? `<div class="nota-90-card">Até 90 divisões • +90 pode ter acréscimo</div>`
-          : "";
+      lista.forEach((srv) => {
+        const card = document.createElement("article");
+        card.className = "card-modelo";
 
-        let blocoPrecos = "";
-        if (s.modoEspecial === "faux_locks") {
-          blocoPrecos = `
-            <div class="precos-mini precos-equilibrados">
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'curto', 'sem_jumbo')">Curto<br/>${formatarMoeda(s.precoCurto)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'medio', 'sem_jumbo')">Médio<br/>${formatarMoeda(s.precoMedio)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'longo', 'com_jumbo')">Longo / Expandido<br/>${formatarMoeda(s.precoJumboLongo)}</div>
-            </div>
-          `;
-        } else if (s.tamanhoUnico) {
-          const nomeLower = s.nome.toLowerCase();
-          if (nomeLower === "lateral" || nomeLower === "teste pix") {
-            blocoPrecos = `
-              <div class="precos-mini precos-equilibrados">
-                <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'curto', 'sem_jumbo')">Tamanho único<br/>${formatarMoeda(s.precoCurto)}</div>
-              </div>
-            `;
-          } else {
-            const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
-            blocoPrecos = `
-              <div class="precos-mini precos-equilibrados">
-                <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'curto', 'sem_jumbo')">Simples<br/>${formatarMoeda(s.precoCurto)}</div>
-                <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'medio', 'sem_jumbo')">${rotuloDesenhado}<br/>${formatarMoeda(s.precoMedio)}</div>
-              </div>
-            `;
-          }
-        } else if (s.apenasJumbo) {
-          blocoPrecos = `
-            <div class="bloco-jumbo-cat">Somente Com Jumbo</div>
-            <div class="precos-mini">
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'curto', 'com_jumbo')">Curto<br/>${formatarMoeda(s.precoJumboCurto)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'medio', 'com_jumbo')">Médio<br/>${formatarMoeda(s.precoJumboMedio)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'longo', 'com_jumbo')">Longo<br/>${formatarMoeda(s.precoJumboLongo)}</div>
-            </div>
-          `;
-        } else if (s.semJumboObrigatorio) {
-          blocoPrecos = `
-            <div class="precos-mini">
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'curto', 'sem_jumbo')">Curto<br/>${formatarMoeda(s.precoCurto)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'medio', 'sem_jumbo')">Médio<br/>${formatarMoeda(s.precoMedio)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'longo', 'sem_jumbo')">Longo<br/>${formatarMoeda(s.precoLongo)}</div>
-            </div>
-          `;
-        } else {
-          blocoPrecos = `
-            <div class="precos-mini">
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'curto', 'sem_jumbo')">S/ Jumbo Curto<br/>${formatarMoeda(s.precoCurto)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'medio', 'sem_jumbo')">S/ Jumbo Médio<br/>${formatarMoeda(s.precoMedio)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'longo', 'sem_jumbo')">S/ Jumbo Longo<br/>${formatarMoeda(s.precoLongo)}</div>
-            </div>
-            <div class="precos-mini">
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'curto', 'com_jumbo')">C/ Jumbo Curto<br/>${formatarMoeda(s.precoJumboCurto)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'medio', 'com_jumbo')">C/ Jumbo Médio<br/>${formatarMoeda(s.precoJumboMedio)}</div>
-              <div class="tag-preco" onclick="selecionarServicoDoCatalogo(${idxGlobal}, 'longo', 'com_jumbo')">C/ Jumbo Longo<br/>${formatarMoeda(s.precoJumboLongo)}</div>
-            </div>
-          `;
+        const media = document.createElement("div");
+        media.className = "card-media";
+        media.innerHTML = esbocoSvgMarkup(srv.nome, srv.notaMaterial || "Modelo disponível");
+
+        const img = document.createElement("img");
+        const arquivoCandidato = slugArquivoModelo(srv.nome, srv.genero || generoCatalogoAtivo);
+        img.src = arquivoCandidato;
+        img.alt = `Modelo ${srv.nome} (${srv.genero || generoCatalogoAtivo})`;
+        img.loading = "eager";
+        img.decoding = "async";
+        img.addEventListener("load", () => {
+          img.style.opacity = "1";
+          ajustarEnquadramentoAutomatico(img);
+        });
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+        });
+        media.appendChild(img);
+
+        const body = document.createElement("div");
+        body.className = "card-modelo-body";
+
+        const topo = document.createElement("div");
+        topo.className = "card-modelo-topo";
+
+        const h3 = document.createElement("h3");
+        h3.textContent = srv.nome;
+
+        const tempo = document.createElement("div");
+        tempo.className = "tempo-modelo";
+        tempo.textContent = montarLinhaEspecificacaoCard(srv);
+
+        topo.appendChild(h3);
+        topo.appendChild(tempo);
+
+        if (possuiLimite90Divisoes(srv.nome)) {
+          const badge90 = document.createElement("div");
+          badge90.className = "nota-90-card";
+          badge90.textContent = "Até 90 divisões • +divisões = acréscimo";
+          topo.appendChild(badge90);
         }
 
-        const atrasoBalanco = ((idx * 0.45) % 4.5).toFixed(2);
+        const nomeLower = srv.nome.toLowerCase();
 
-        return `
-          <article class="card-modelo">
-            <div class="card-media">
-              ${esbocoSvgMarkup(s.nome, s.genero === "masculino" ? "Masculino" : "Feminino")}
-              <img src="${arqImg}" alt="${s.nome}" style="animation-delay: -${atrasoBalanco}s;" onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none'; ajustarEnquadramentoAutomatico(this);" onerror="this.style.display='none'; if(this.previousElementSibling)this.previousElementSibling.style.display='block';" />
-            </div>
-            <div class="card-modelo-body">
-              <div class="card-modelo-topo">
-                <h3>${s.nome}</h3>
-                <div class="tempo-modelo">${linhaSpec}</div>
-                ${alerta90Html}
-              </div>
-              <div>
-                ${blocoPrecos}
-                <button type="button" class="btn btn-ouro-glitter" style="width:100%;padding:7px 9px;font-size:0.78rem;margin-top:4px;" onclick="selecionarServicoDoCatalogo(${idxGlobal})">
-                  Agendar este modelo
-                </button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
+        if (srv.modoEspecial === "faux_locks") {
+          const lbl1 = document.createElement("div");
+          lbl1.className = "bloco-jumbo-cat";
+          lbl1.textContent = "Padrão (Curto / Médio)";
+          const p1 = document.createElement("div");
+          p1.className = "precos-mini precos-equilibrados";
+          p1.appendChild(montarTagPreco(`Curto<br>${formatarMoeda(srv.precoCurto)}`, () => selecionarModeloNoAgendamento(srv, "curto", "sem_jumbo")));
+          p1.appendChild(montarTagPreco(`Médio<br>${formatarMoeda(srv.precoMedio)}`, () => selecionarModeloNoAgendamento(srv, "medio", "sem_jumbo")));
+
+          const lbl2 = document.createElement("div");
+          lbl2.className = "bloco-jumbo-cat";
+          lbl2.textContent = "Longo / Expandido";
+          const p2 = document.createElement("div");
+          p2.className = "precos-mini precos-equilibrados";
+          p2.appendChild(montarTagPreco(`Longo / Exp.<br>${formatarMoeda(srv.precoJumboLongo || srv.precoLongo)}`, () => selecionarModeloNoAgendamento(srv, "longo", "com_jumbo")));
+
+          topo.appendChild(lbl1);
+          topo.appendChild(p1);
+          topo.appendChild(lbl2);
+          topo.appendChild(p2);
+        } else if (srv.tamanhoUnico) {
+          const p = document.createElement("div");
+          p.className = "precos-mini precos-equilibrados";
+          if (nomeLower === "lateral") {
+            p.appendChild(montarTagPreco(`Tamanho único<br>${formatarMoeda(srv.precoCurto)}`, () => selecionarModeloNoAgendamento(srv, "curto", "sem_jumbo")));
+          } else {
+            const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
+            p.appendChild(montarTagPreco(`Simples (${formatarDuracaoTexto(srv.curtoMin)})<br>${formatarMoeda(srv.precoCurto)}`, () => selecionarModeloNoAgendamento(srv, "curto", "sem_jumbo")));
+            p.appendChild(montarTagPreco(`${rotuloDesenhado} (${formatarDuracaoTexto(srv.medioMin)})<br>${formatarMoeda(srv.precoMedio)}`, () => selecionarModeloNoAgendamento(srv, "medio", "sem_jumbo")));
+          }
+          topo.appendChild(p);
+        } else if (srv.apenasJumbo) {
+          const lblJ = document.createElement("div");
+          lblJ.className = "bloco-jumbo-cat";
+          lblJ.textContent = "Somente Com Jumbo";
+          const pJ = document.createElement("div");
+          pJ.className = "precos-mini precos-equilibrados";
+          pJ.appendChild(montarTagPreco(`Curto<br>${formatarMoeda(srv.precoJumboCurto)}`, () => selecionarModeloNoAgendamento(srv, "curto", "com_jumbo")));
+          pJ.appendChild(montarTagPreco(`Médio<br>${formatarMoeda(srv.precoJumboMedio)}`, () => selecionarModeloNoAgendamento(srv, "medio", "com_jumbo")));
+          pJ.appendChild(montarTagPreco(`Longo<br>${formatarMoeda(srv.precoJumboLongo)}`, () => selecionarModeloNoAgendamento(srv, "longo", "com_jumbo")));
+          topo.appendChild(lblJ);
+          topo.appendChild(pJ);
+        } else if (srv.semJumboObrigatorio) {
+          const lblS = document.createElement("div");
+          lblS.className = "bloco-jumbo-cat";
+          lblS.textContent = "Sem Jumbo";
+          const pS = document.createElement("div");
+          pS.className = "precos-mini precos-equilibrados";
+          pS.appendChild(montarTagPreco(`Curto<br>${formatarMoeda(srv.precoCurto)}`, () => selecionarModeloNoAgendamento(srv, "curto", "sem_jumbo")));
+          pS.appendChild(montarTagPreco(`Médio<br>${formatarMoeda(srv.precoMedio)}`, () => selecionarModeloNoAgendamento(srv, "medio", "sem_jumbo")));
+          pS.appendChild(montarTagPreco(`Longo<br>${formatarMoeda(srv.precoLongo)}`, () => selecionarModeloNoAgendamento(srv, "longo", "sem_jumbo")));
+          topo.appendChild(lblS);
+          topo.appendChild(pS);
+        } else {
+          const lblSem = document.createElement("div");
+          lblSem.className = "bloco-jumbo-cat";
+          lblSem.textContent = "Sem Jumbo";
+          const pSem = document.createElement("div");
+          pSem.className = "precos-mini precos-equilibrados";
+          pSem.appendChild(montarTagPreco(`Curto<br>${formatarMoeda(srv.precoCurto)}`, () => selecionarModeloNoAgendamento(srv, "curto", "sem_jumbo")));
+          pSem.appendChild(montarTagPreco(`Médio<br>${formatarMoeda(srv.precoMedio)}`, () => selecionarModeloNoAgendamento(srv, "medio", "sem_jumbo")));
+          pSem.appendChild(montarTagPreco(`Longo<br>${formatarMoeda(srv.precoLongo)}`, () => selecionarModeloNoAgendamento(srv, "longo", "sem_jumbo")));
+
+          const lblCom = document.createElement("div");
+          lblCom.className = "bloco-jumbo-cat";
+          lblCom.textContent = "Com Jumbo";
+          const pCom = document.createElement("div");
+          pCom.className = "precos-mini precos-equilibrados";
+          pCom.appendChild(montarTagPreco(`Curto<br>${formatarMoeda(srv.precoJumboCurto)}`, () => selecionarModeloNoAgendamento(srv, "curto", "com_jumbo")));
+          pCom.appendChild(montarTagPreco(`Médio<br>${formatarMoeda(srv.precoJumboMedio)}`, () => selecionarModeloNoAgendamento(srv, "medio", "com_jumbo")));
+          pCom.appendChild(montarTagPreco(`Longo<br>${formatarMoeda(srv.precoJumboLongo)}`, () => selecionarModeloNoAgendamento(srv, "longo", "com_jumbo")));
+
+          topo.appendChild(lblSem);
+          topo.appendChild(pSem);
+          topo.appendChild(lblCom);
+          topo.appendChild(pCom);
+        }
+
+        body.appendChild(topo);
+
+        const btn = document.createElement("button");
+        btn.className = "btn btn-ouro-glitter";
+        btn.style.width = "100%";
+        btn.style.marginTop = "8px";
+        btn.textContent = "Agendar este modelo";
+        btn.onclick = () => selecionarModeloNoAgendamento(srv);
+        body.appendChild(btn);
+
+        card.appendChild(media);
+        card.appendChild(body);
+        fragment.appendChild(card);
+      });
+
+      grid.innerHTML = "";
+      grid.appendChild(fragment);
     }
 
-    function preencherSelectServicos(preferirIndice = null) {
+    function selecionarModeloNoAgendamento(srv, tamanhoForcado = null, jumboForcado = null) {
+      const genero = srv.genero === "masculino" ? "masculino" : "feminino";
       const selGenero = document.getElementById("sel-genero-agenda");
-      const generoAtivo = selGenero ? selGenero.value : "feminino";
-      const sel = document.getElementById("sel-servico");
-      const listaGenero = estadoSite.servicos
-        .map((s, index) => ({ s, index }))
-        .filter(item => item.s.genero === generoAtivo);
+      selGenero.value = genero;
+      popularSelectServicos(srv.nome);
+      configurarControlesPorServico();
 
-      if (listaGenero.length === 0) {
-        sel.innerHTML = "";
-        return;
+      if (tamanhoForcado) {
+        const selTam = document.getElementById("sel-tamanho");
+        if (Array.from(selTam.options).some(o => o.value === tamanhoForcado)) {
+          selTam.value = tamanhoForcado;
+        }
       }
 
-      sel.innerHTML = listaGenero
-        .map(item => `<option value="${item.index}">${item.s.nome}</option>`)
-        .join("");
+      if (jumboForcado) {
+        const selJumbo = document.getElementById("sel-jumbo");
+        if (Array.from(selJumbo.options).some(o => o.value === jumboForcado)) {
+          selJumbo.value = jumboForcado;
+        }
+      }
 
-      const pertenceAoGenero = preferirIndice !== null &&
-        estadoSite.servicos[preferirIndice] &&
-        estadoSite.servicos[preferirIndice].genero === generoAtivo;
+      atualizarResumoEHorarios();
+      trocarAba("agendar");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-      sel.value = pertenceAoGenero ? String(preferirIndice) : String(listaGenero[0].index);
-      configurarControlesPorServico();
+    function popularSelectServicos(nomePreferido = "") {
+      const genero = document.getElementById("sel-genero-agenda").value || "feminino";
+      const lista = obterServicosPorGenero(genero);
+      const sel = document.getElementById("sel-servico");
+      const anterior = nomePreferido || sel.value;
+      sel.innerHTML = "";
+
+      lista.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.nome;
+        opt.textContent = s.nome;
+        sel.appendChild(opt);
+      });
+
+      if (anterior && lista.some(s => s.nome === anterior)) {
+        sel.value = anterior;
+      } else if (lista.length > 0) {
+        sel.value = lista[0].nome;
+      }
     }
 
     function aoMudarGeneroAgenda() {
-      preencherSelectServicos(null);
+      popularSelectServicos();
+      configurarControlesPorServico();
       atualizarResumoEHorarios();
     }
 
@@ -3227,324 +3324,412 @@
       atualizarResumoEHorarios();
     }
 
+    function obterServicoSelecionado() {
+      const genero = document.getElementById("sel-genero-agenda").value || "feminino";
+      const nome = document.getElementById("sel-servico").value;
+      const lista = obterServicosPorGenero(genero);
+      return lista.find(s => s.nome === nome) || lista[0] || estadoSite.servicos[0];
+    }
+
     function configurarControlesPorServico() {
       const srv = obterServicoSelecionado();
-      const lblTam = document.getElementById("lbl-opcao-tamanho");
       const selTam = document.getElementById("sel-tamanho");
+      const lblTam = document.getElementById("lbl-opcao-tamanho");
       const campoJumbo = document.getElementById("campo-opcao-jumbo");
-      const lblJumbo = document.getElementById("lbl-opcao-jumbo");
       const selJumbo = document.getElementById("sel-jumbo");
       const aviso90 = document.getElementById("aviso-divisoes-agenda");
-      if (!srv || !lblTam || !selTam || !campoJumbo || !lblJumbo || !selJumbo) return;
+      if (!srv || !selTam || !campoJumbo || !selJumbo) return;
+
+      const nomeLower = srv.nome.toLowerCase();
 
       if (aviso90) {
         aviso90.classList.toggle("show", possuiLimite90Divisoes(srv.nome));
       }
 
-      campoJumbo.style.display = "flex";
-      lblTam.textContent = "Tamanho do Cabelo (Curto / Médio / Longo)";
-      lblJumbo.textContent = "Opção com Jumbo ou Sem Jumbo";
-
       if (srv.modoEspecial === "faux_locks") {
+        lblTam.textContent = "Estilo / Comprimento";
         selTam.innerHTML = `
           <option value="curto">Curto</option>
           <option value="medio" selected>Médio</option>
-          <option value="longo">Longo</option>
+          <option value="longo">Longo / Expandido</option>
         `;
-        selJumbo.innerHTML = `
-          <option value="sem_jumbo" selected>Padrão</option>
-          <option value="com_jumbo">Longo / Expandido</option>
-        `;
+        campoJumbo.style.display = "none";
+        selJumbo.innerHTML = `<option value="sem_jumbo" selected>Padrão do modelo</option>`;
         return;
       }
 
       if (srv.tamanhoUnico) {
-        const nomeLower = srv.nome.toLowerCase();
-        lblTam.textContent = "Estilo / Variação";
-        if (nomeLower === "lateral" || nomeLower === "teste pix") {
-          selTam.innerHTML = `<option value="curto" selected>Tamanho único</option>`;
-        } else {
-          const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
-          selTam.innerHTML = `
-            <option value="curto" selected>Simples</option>
-            <option value="medio">${rotuloDesenhado}</option>
-          `;
-        }
         campoJumbo.style.display = "none";
         selJumbo.innerHTML = `<option value="sem_jumbo" selected>Sem Jumbo</option>`;
+        if (nomeLower === "lateral") {
+          lblTam.textContent = "Opção do Modelo";
+          selTam.innerHTML = `<option value="curto" selected>Tamanho único (${formatarDuracaoTexto(srv.curtoMin)})</option>`;
+        } else {
+          const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
+          lblTam.textContent = "Estilo do Modelo (Tamanho Único)";
+          selTam.innerHTML = `
+            <option value="curto" selected>Simples (${formatarDuracaoTexto(srv.curtoMin)})</option>
+            <option value="medio">${rotuloDesenhado} (${formatarDuracaoTexto(srv.medioMin)})</option>
+          `;
+        }
         return;
       }
 
+      lblTam.textContent = "Tamanho do Cabelo (Curto / Médio / Longo)";
+      const tamAnterior = selTam.value;
       selTam.innerHTML = `
         <option value="curto">Curto</option>
-        <option value="medio" selected>Médio</option>
+        <option value="medio">Médio</option>
         <option value="longo">Longo</option>
       `;
+      if (["curto", "medio", "longo"].includes(tamAnterior)) {
+        selTam.value = tamAnterior;
+      } else {
+        selTam.value = "medio";
+      }
 
       if (srv.apenasJumbo) {
-        selJumbo.innerHTML = `<option value="com_jumbo" selected>Somente Com Jumbo</option>`;
+        campoJumbo.style.display = "none";
+        selJumbo.innerHTML = `<option value="com_jumbo" selected>Com Jumbo</option>`;
       } else if (srv.semJumboObrigatorio) {
+        campoJumbo.style.display = "none";
         selJumbo.innerHTML = `<option value="sem_jumbo" selected>Sem Jumbo</option>`;
       } else {
+        campoJumbo.style.display = "flex";
+        const jumboAnterior = selJumbo.value;
         selJumbo.innerHTML = `
-          <option value="sem_jumbo" selected>Sem Jumbo</option>
+          <option value="sem_jumbo">Sem Jumbo</option>
           <option value="com_jumbo">Com Jumbo</option>
         `;
+        if (["sem_jumbo", "com_jumbo"].includes(jumboAnterior)) {
+          selJumbo.value = jumboAnterior;
+        } else {
+          selJumbo.value = "sem_jumbo";
+        }
       }
     }
 
-    function selecionarServicoDoCatalogo(index, tamanhoForcado = null, jumboForcado = null) {
-      const srv = estadoSite.servicos[index];
-      if (!srv) return;
-      const selGenero = document.getElementById("sel-genero-agenda");
-      if (selGenero) {
-        selGenero.value = srv.genero || "feminino";
+    function calcularDetalhesSelecao() {
+      const srv = obterServicoSelecionado();
+      const tamanho = document.getElementById("sel-tamanho").value || "medio";
+      const jumbo = document.getElementById("sel-jumbo").value || "sem_jumbo";
+      const nomeLower = srv.nome.toLowerCase();
+
+      if (srv.modoEspecial === "faux_locks") {
+        if (tamanho === "longo") {
+          return {
+            duracaoMin: srv.jumboLongoMin || 360,
+            precoTotal: srv.precoJumboLongo || 360,
+            descricaoOpcao: "Longo / Expandido"
+          };
+        }
+        const duracaoMin = tamanho === "curto" ? srv.curtoMin : srv.medioMin;
+        const precoTotal = tamanho === "curto" ? srv.precoCurto : srv.precoMedio;
+        return {
+          duracaoMin,
+          precoTotal,
+          descricaoOpcao: tamanho === "curto" ? "Curto" : "Médio"
+        };
       }
-      preencherSelectServicos(index);
 
-      const selTam = document.getElementById("sel-tamanho");
-      const selJumbo = document.getElementById("sel-jumbo");
-
-      if (tamanhoForcado && selTam && Array.from(selTam.options).some(o => o.value === tamanhoForcado)) {
-        selTam.value = tamanhoForcado;
+      if (srv.tamanhoUnico) {
+        if (nomeLower === "lateral") {
+          return {
+            duracaoMin: srv.curtoMin,
+            precoTotal: srv.precoCurto,
+            descricaoOpcao: "Tamanho único"
+          };
+        }
+        const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
+        const ehDesenhada = tamanho === "medio" || tamanho === "longo";
+        return {
+          duracaoMin: ehDesenhada ? srv.medioMin : srv.curtoMin,
+          precoTotal: ehDesenhada ? srv.precoMedio : srv.precoCurto,
+          descricaoOpcao: ehDesenhada ? rotuloDesenhada : "Simples"
+        };
       }
-      if (jumboForcado && selJumbo && Array.from(selJumbo.options).some(o => o.value === jumboForcado)) {
-        selJumbo.value = jumboForcado;
-      }
 
-      trocarAba("agendar");
-      atualizarResumoEHorarios();
-    }
-
-    function obterServicoSelecionado() {
-      const sel = document.getElementById("sel-servico");
-      const idx = Number(sel.value);
-      return estadoSite.servicos[idx] || estadoSite.servicos[0] || null;
-    }
-
-    function calcularDetalhesServico(srv, tamanho, jumboOpcao) {
-      if (!srv) return { duracaoMin: 120, valorTotal: 0, descricaoOpcao: "" };
-
-      const ehFauxComJumbo = srv.modoEspecial === "faux_locks" && jumboOpcao === "com_jumbo";
-      const comJumbo = srv.apenasJumbo ? true : (!srv.semJumboObrigatorio && jumboOpcao === "com_jumbo");
+      const usarJumbo = srv.apenasJumbo ? true : (srv.semJumboObrigatorio ? false : jumbo === "com_jumbo");
 
       let duracaoMin = srv.medioMin;
-      let valorTotal = srv.precoMedio;
+      let precoTotal = srv.precoMedio;
 
-      if (ehFauxComJumbo) {
-        duracaoMin = srv.jumboLongoMin || srv.longoMin || srv.medioMin;
-        valorTotal = srv.precoJumboLongo || srv.precoLongo || srv.precoMedio;
-      } else if (comJumbo) {
+      if (usarJumbo) {
         if (tamanho === "curto") {
           duracaoMin = srv.jumboCurtoMin;
-          valorTotal = srv.precoJumboCurto;
+          precoTotal = srv.precoJumboCurto;
         } else if (tamanho === "longo") {
           duracaoMin = srv.jumboLongoMin;
-          valorTotal = srv.precoJumboLongo;
+          precoTotal = srv.precoJumboLongo;
         } else {
           duracaoMin = srv.jumboMedioMin;
-          valorTotal = srv.precoJumboMedio;
+          precoTotal = srv.precoJumboMedio;
         }
       } else {
         if (tamanho === "curto") {
           duracaoMin = srv.curtoMin;
-          valorTotal = srv.precoCurto;
+          precoTotal = srv.precoCurto;
         } else if (tamanho === "longo") {
           duracaoMin = srv.longoMin;
-          valorTotal = srv.precoLongo;
+          precoTotal = srv.precoLongo;
         } else {
           duracaoMin = srv.medioMin;
-          valorTotal = srv.precoMedio;
+          precoTotal = srv.precoMedio;
         }
       }
 
-      const selTam = document.getElementById("sel-tamanho");
-      const textoTam = selTam && selTam.selectedOptions[0]
-        ? selTam.selectedOptions[0].textContent.trim()
-        : (tamanho === "curto" ? "Curto" : tamanho === "longo" ? "Longo" : "Médio");
-
-      let descricaoOpcao = textoTam;
-      if (srv.modoEspecial === "faux_locks") {
-        descricaoOpcao = ehFauxComJumbo ? "Longo / Expandido" : `${textoTam} • Padrão`;
-      } else if (!srv.tamanhoUnico) {
-        descricaoOpcao = `${textoTam} • ${comJumbo ? "Com Jumbo" : "Sem Jumbo"}`;
-      }
+      const rotuloTam = tamanho === "curto" ? "Curto" : tamanho === "longo" ? "Longo" : "Médio";
+      const rotuloJumbo = srv.apenasJumbo
+        ? "Somente Com Jumbo"
+        : (srv.semJumboObrigatorio ? "Sem Jumbo" : (usarJumbo ? "Com Jumbo" : "Sem Jumbo"));
 
       return {
-        duracaoMin: Number(duracaoMin || 120),
-        valorTotal: Number(valorTotal || 0),
-        descricaoOpcao
+        duracaoMin,
+        precoTotal,
+        descricaoOpcao: `${rotuloTam} • ${rotuloJumbo}`
       };
+    }
+
+    function minParaHora(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
     function obterConfigDia(dataIso) {
-      const cfgPadrao = {
-        fechado: false,
-        horaInicio: "08:00",
-        horaFim: "20:00",
-        intervaloMin: 60,
-        observacao: ""
-      };
-      if (!dataIso) return cfgPadrao;
-
-      const dt = new Date(`${dataIso}T12:00:00`);
-      const diaSemana = dt.getDay();
-      if (diaSemana === 0) {
-        return {
-          ...cfgPadrao,
-          fechado: true,
-          observacao: "Atendimento fechado aos domingos."
-        };
-      }
-
-      const cfgDia = estadoSite.dias[dataIso] || {};
+      const cfg = estadoSite.dias[dataIso] || {};
+      const horariosPadrao = ["08:00", "09:00", "10:00", "13:00", "14:00", "15:00", "16:00"];
+      const horarios = Array.isArray(cfg.horarios) && cfg.horarios.length > 0 ? cfg.horarios : horariosPadrao;
       return {
-        fechado: Boolean(cfgDia.fechado),
-        horaInicio: cfgDia.horaInicio || cfgPadrao.horaInicio,
-        horaFim: cfgDia.horaFim || cfgPadrao.horaFim,
-        intervaloMin: Number(cfgDia.intervaloMin ?? cfgPadrao.intervaloMin),
-        observacao: cfgDia.observacao || ""
+        fechado: Boolean(cfg.fechado),
+        observacao: cfg.observacao || "",
+        horarios
       };
     }
 
-    function minParaHora(minutosTotais) {
-      const h = Math.floor(minutosTotais / 60);
-      const m = minutosTotais % 60;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    function horarioOcupado(dataIso, inicioMin, duracaoMin) {
+      const fimMin = inicioMin + duracaoMin;
+      return estadoSite.agendamentos.some(ag => {
+        if (ag.data !== dataIso) return false;
+        const st = String(ag.status || "").toLowerCase();
+        if (st.includes("cancel") || st.includes("recus")) return false;
+        const agIni = horaParaMin(ag.horaInicio || ag.hora_inicio || ag.horario);
+        if (agIni === null) return false;
+        const agDur = Number(ag.duracaoMin || ag.duracao_min || 120);
+        const agFim = agIni + agDur;
+        return inicioMin < agFim && fimMin > agIni;
+      });
     }
 
     function atualizarResumoEHorarios() {
       aplicarLimiteMinimoData();
-      const srv = obterServicoSelecionado();
-      const tamanho = document.getElementById("sel-tamanho").value;
-      const jumboOpcao = document.getElementById("sel-jumbo").value;
-      const dataIso = document.getElementById("inp-data").value;
-      const detalhes = calcularDetalhesServico(srv, tamanho, jumboOpcao);
-      const sinal = Number((detalhes.valorTotal * 0.5).toFixed(2));
+      const det = calcularDetalhesSelecao();
+      const sinal = det.precoTotal * 0.5;
 
-      document.getElementById("res-duracao").textContent = formatarDuracaoTexto(detalhes.duracaoMin);
-      document.getElementById("res-total").textContent = formatarMoeda(detalhes.valorTotal);
+      document.getElementById("res-duracao").textContent = formatarDuracaoTexto(det.duracaoMin);
+      document.getElementById("res-total").textContent = formatarMoeda(det.precoTotal);
       document.getElementById("res-sinal").textContent = formatarMoeda(sinal);
 
-      const cfgDia = obterConfigDia(dataIso);
+      const dataIso = document.getElementById("inp-data").value;
       const obsEl = document.getElementById("obs-do-dia");
-      obsEl.textContent = cfgDia.observacao ? `Obs. do dia: ${cfgDia.observacao}` : "";
+      const listaEl = document.getElementById("lista-horarios");
+      listaEl.innerHTML = "";
 
-      const boxHorarios = document.getElementById("lista-horarios");
-      boxHorarios.innerHTML = "";
-      horarioSelecionado = "";
-
-      if (!dataIso || cfgDia.fechado) {
-        boxHorarios.innerHTML = `<span style="color:var(--muted);font-size:0.86rem;">${cfgDia.observacao || "Sem atendimento nesta data."}</span>`;
+      if (!dataIso) {
+        obsEl.textContent = "";
+        listaEl.innerHTML = `<span style="color:var(--muted);font-size:0.86rem;">Selecione uma data (mínimo 2 dias à frente).</span>`;
+        horarioSelecionado = "";
         return;
       }
 
-      const inicioDia = horaParaMin(cfgDia.horaInicio) ?? 480;
-      const fimDia = horaParaMin(cfgDia.horaFim) ?? 1200;
-      const intervalo = Number(cfgDia.intervaloMin ?? 60);
-
-      const bloqueios = estadoSite.agendamentos
-        .filter(ag => ag.data === dataIso && ag.status !== "cancelado")
-        .map(ag => {
-          const ini = horaParaMin(ag.horaInicio);
-          if (ini === null) return null;
-          const dur = Number(ag.duracaoMin || 120);
-          const fimComIntervalo = ini + dur + intervalo;
-          return { ini, fimComIntervalo };
-        })
-        .filter(Boolean);
-
-      const slotsDisponiveis = [];
-      for (let cand = inicioDia; cand + detalhes.duracaoMin <= fimDia; cand += 30) {
-        const candFimComIntervalo = cand + detalhes.duracaoMin + intervalo;
-        const conflita = bloqueios.some(b => cand < b.fimComIntervalo && candFimComIntervalo > b.ini);
-        if (!conflita) {
-          slotsDisponiveis.push(cand);
-        }
-      }
-
-      if (slotsDisponiveis.length === 0) {
-        boxHorarios.innerHTML = `<span style="color:var(--muted);font-size:0.86rem;">Nenhum horário disponível para esta duração neste dia.</span>`;
+      const minIso = obterDataMinimaIso();
+      if (dataIso < minIso) {
+        obsEl.textContent = "Agendamento online disponível apenas com no mínimo 2 dias de antecedência.";
+        listaEl.innerHTML = `<span style="color:var(--muted);font-size:0.86rem;">Para datas próximas, fale direto no WhatsApp.</span>`;
+        horarioSelecionado = "";
         return;
       }
 
-      slotsDisponiveis.forEach((minInicio, idx) => {
-        const horaStr = minParaHora(minInicio);
+      const cfg = obterConfigDia(dataIso);
+      obsEl.textContent = cfg.observacao ? `Aviso do dia: ${cfg.observacao}` : "";
+
+      if (cfg.fechado) {
+        listaEl.innerHTML = `<span style="color:#fca5a5;font-size:0.88rem;font-weight:700;">Agenda fechada neste dia.</span>`;
+        horarioSelecionado = "";
+        return;
+      }
+
+      const livres = cfg.horarios.filter(h => {
+        const ini = horaParaMin(h);
+        if (ini === null) return false;
+        return !horarioOcupado(dataIso, ini, det.duracaoMin);
+      });
+
+      if (livres.length === 0) {
+        listaEl.innerHTML = `<span style="color:var(--muted);font-size:0.88rem;">Sem horários livres para a duração deste serviço neste dia.</span>`;
+        horarioSelecionado = "";
+        return;
+      }
+
+      if (!livres.includes(horarioSelecionado)) {
+        horarioSelecionado = livres[0];
+      }
+
+      livres.forEach(h => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "slot-btn" + (idx === 0 ? " selected" : "");
-        btn.textContent = horaStr;
+        btn.className = "slot-btn" + (h === horarioSelecionado ? " selected" : "");
+        btn.textContent = h;
         btn.onclick = () => {
-          document.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("selected"));
-          btn.classList.add("selected");
-          horarioSelecionado = horaStr;
+          horarioSelecionado = h;
+          atualizarResumoEHorarios();
         };
-        boxHorarios.appendChild(btn);
-        if (idx === 0) {
-          horarioSelecionado = horaStr;
-        }
+        listaEl.appendChild(btn);
       });
     }
 
+    function mostrarStatus(msg, tipo = "ok") {
+      const el = document.getElementById("status-agendamento");
+      el.textContent = msg;
+      el.className = `status-msg ${tipo}`;
+    }
+
     function coletarDadosFormulario() {
-      const nome = document.getElementById("cli-nome").value.trim();
-      const cpf = document.getElementById("cli-cpf").value.trim();
-      const tel = document.getElementById("cli-tel").value.trim();
-      const end = document.getElementById("cli-end").value.trim();
-      const pref = document.getElementById("cli-pref").value.trim();
-      const dataIso = document.getElementById("inp-data").value;
-      const minDataIso = obterDataMinimaIso();
+      const generoLabel = document.getElementById("sel-genero-agenda").value === "masculino" ? "Masculino" : "Feminino";
       const srv = obterServicoSelecionado();
-      const tamanho = document.getElementById("sel-tamanho").value;
-      const jumboOpcao = document.getElementById("sel-jumbo").value;
-      const detalhes = calcularDetalhesServico(srv, tamanho, jumboOpcao);
-      const sinal = Number((detalhes.valorTotal * 0.5).toFixed(2));
-      const aceitouTamanho = Boolean(document.getElementById("aceite-tamanho-cabelo")?.checked);
-      const aceitouSinal = Boolean(document.getElementById("aceite-sinal-50")?.checked);
-
-      if (!nome) return { erro: "Preencha seu nome completo." };
-      if (!tel) return { erro: "Preencha seu telefone / WhatsApp." };
-      if (!dataIso) return { erro: "Escolha a data do atendimento." };
-      if (dataIso < minDataIso) {
-        return { erro: `Agendamento online apenas a partir de ${formatarDataBr(minDataIso)} (mínimo de 2 dias de antecedência). Para hoje ou amanhã, chame no WhatsApp.` };
-      }
-      if (!horarioSelecionado) return { erro: "Selecione um horário disponível." };
-      if (!aceitouTamanho) {
-        return { erro: "Marque a caixa confirmando que está ciente sobre o tamanho do cabelo e o limite de 90 divisões." };
-      }
-      if (!aceitouSinal) {
-        return { erro: "Marque a caixa confirmando que está ciente do sinal de 50% via Pix e do prazo de 48h para cancelamento/reagendamento." };
-      }
-
-      const iniMin = horaParaMin(horarioSelecionado);
-      const horaTermino = minParaHora(iniMin + detalhes.duracaoMin);
+      const det = calcularDetalhesSelecao();
+      const dataIso = document.getElementById("inp-data").value;
+      const cliente = document.getElementById("cli-nome").value.trim();
+      const cpf = document.getElementById("cli-cpf").value.trim();
+      const telefone = document.getElementById("cli-tel").value.trim();
+      const endereco = document.getElementById("cli-end").value.trim();
+      const preferencia = document.getElementById("cli-pref").value.trim();
+      const aceiteTamanho = document.getElementById("aceite-tamanho-cabelo")?.checked ?? true;
+      const aceiteSinal50 = document.getElementById("aceite-sinal-50")?.checked ?? true;
 
       return {
-        cliente: nome,
-        cpf,
-        telefone: tel,
-        endereco: end,
-        preferencia: pref,
-        genero: srv.genero,
-        servico: srv.nome,
-        opcaoCabelo: detalhes.descricaoOpcao,
-        duracaoMin: detalhes.duracaoMin,
-        valorTotal: detalhes.valorTotal,
-        valorSinal: sinal,
+        genero: generoLabel,
+        servico: `${srv.nome} (${generoLabel})`,
+        nomeModelo: srv.nome,
+        opcaoCabelo: det.descricaoOpcao,
+        duracaoMin: det.duracaoMin,
+        valorTotal: det.precoTotal,
+        valorSinal: Number((det.precoTotal * 0.5).toFixed(2)),
         data: dataIso,
         horaInicio: horarioSelecionado,
-        horaTermino,
+        horaTermino: horarioSelecionado ? minParaHora(horaParaMin(horarioSelecionado) + det.duracaoMin) : "",
+        cliente,
+        cpf,
+        telefone,
+        endereco,
+        preferencia,
         termosAceitos: {
-          alteracaoTamanhoEDivisoes: aceitouTamanho,
-          sinal50ECancelamento48h: aceitouSinal
+          alteracaoTamanhoEDivisoes: aceiteTamanho,
+          sinal50ECancelamento48h: aceiteSinal50
         }
       };
     }
 
-    function mostrarStatus(tipo, texto) {
-      const el = document.getElementById("status-agendamento");
-      el.className = `status-msg ${tipo}`;
-      el.textContent = texto;
+    function validarFormulario(dados) {
+      if (!dados.cliente) {
+        mostrarStatus("Preencha seu nome completo.", "err");
+        return false;
+      }
+      if (!dados.telefone) {
+        mostrarStatus("Preencha seu telefone / WhatsApp.", "err");
+        return false;
+      }
+      const minIso = obterDataMinimaIso();
+      if (!dados.data || dados.data < minIso) {
+        mostrarStatus("Escolha uma data com pelo menos 2 dias de antecedência.", "err");
+        return false;
+      }
+      if (!dados.horaInicio) {
+        mostrarStatus("Selecione um horário disponível.", "err");
+        return false;
+      }
+      if (!dados.termosAceitos || !dados.termosAceitos.alteracaoTamanhoEDivisoes) {
+        mostrarStatus("Marque a confirmação sobre alteração de tamanho do cabelo e acréscimo de divisões.", "err");
+        return false;
+      }
+      if (!dados.termosAceitos || !dados.termosAceitos.sinal50ECancelamento48h) {
+        mostrarStatus("Marque a confirmação sobre o sinal de 50% e o prazo de cancelamento de até 48 horas.", "err");
+        return false;
+      }
+      return true;
+    }
+
+    async function persistirAgendamentoNoSupabase(dados, statusPagamento = "Aguardando WhatsApp") {
+      await carregarDadosSupabase(false);
+      const det = calcularDetalhesSelecao();
+      const iniMin = horaParaMin(dados.horaInicio);
+      if (iniMin !== null && horarioOcupado(dados.data, iniMin, det.duracaoMin)) {
+        throw new Error("Esse horário acabou de ser ocupado. Escolha outro horário.");
+      }
+
+      const novoAgendamento = {
+        id: "ag_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        cliente: dados.cliente,
+        cpf: dados.cpf,
+        telefone: dados.telefone,
+        endereco: dados.endereco,
+        preferencia: dados.preferencia,
+        servico: `${dados.servico} — ${dados.opcaoCabelo}`,
+        data: dados.data,
+        horaInicio: dados.horaInicio,
+        horaTermino: dados.horaTermino,
+        duracaoMin: dados.duracaoMin,
+        valorTotal: dados.valorTotal,
+        valorSinal: dados.valorSinal,
+        status: statusPagamento,
+        criadoEm: new Date().toISOString()
+      };
+
+      const rows = await sbFetch("agenda_estado?id=eq.principal&select=dados");
+      const atual = (Array.isArray(rows) && rows[0] && rows[0].dados && typeof rows[0].dados === "object")
+        ? { ...rows[0].dados }
+        : { ...(estadoSite.dadosConsolidados || {}) };
+
+      const listaAtual = Array.isArray(atual.agendamentos) ? [...atual.agendamentos] : [];
+      listaAtual.push(novoAgendamento);
+      atual.agendamentos = listaAtual;
+
+      await sincronizarClienteSilenciosoPosPix(novoAgendamento, atual);
+
+      const estadoParaSalvar = {
+        ...(estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object"
+          ? estadoSite.dadosConsolidados
+          : atual),
+        agendamentos: listaAtual
+      };
+
+      await sbFetch("agenda_estado?id=eq.principal", {
+        method: "PATCH",
+        body: JSON.stringify({ dados: estadoParaSalvar })
+      });
+
+      estadoSite.dadosConsolidados = estadoParaSalvar;
+      estadoSite.agendamentos = listaAtual;
+      atualizarResumoEHorarios();
+      return novoAgendamento;
+    }
+
+    async function enviarEmailConfirmacaoTabata(resumo) {
+      try {
+        await fetch(EMAIL_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`
+          },
+          body: JSON.stringify({
+            para: EMAIL_NOTIFICACAO_TABATA,
+            assunto: `Novo Agendamento Confirmado (Pix) - ${resumo.cliente} - ${formatarDataBr(resumo.data)} ${resumo.horaInicio}`,
+            agendamento: resumo
+          })
+        });
+      } catch (_) {}
     }
 
     function limparTimersPix() {
@@ -3558,172 +3743,120 @@
       }
     }
 
-    function iniciarCronometroPix() {
-      limparTimersPix();
-      let restante = TEMPO_EXPIRACAO_PIX_SEG;
-      const elTimer = document.getElementById("timer-pix");
-      const elPolling = document.getElementById("status-pix-polling");
+    function iniciarContadorPix(segundosTotais = TEMPO_EXPIRACAO_PIX_SEG) {
+      if (intervaloPixTimer) clearInterval(intervaloPixTimer);
+      let restante = segundosTotais;
+      const el = document.getElementById("timer-pix");
 
       const atualizarTexto = () => {
-        const min = Math.floor(restante / 60);
-        const seg = restante % 60;
-        if (elTimer) {
-          elTimer.textContent = `Tempo restante: ${String(min).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
-        }
+        const min = String(Math.floor(restante / 60)).padStart(2, "0");
+        const seg = String(restante % 60).padStart(2, "0");
+        if (el) el.textContent = `Tempo restante: ${min}:${seg}`;
       };
 
       atualizarTexto();
       intervaloPixTimer = setInterval(() => {
         if (pagamentoJaConfirmado) {
-          limparTimersPix();
+          clearInterval(intervaloPixTimer);
           return;
         }
         restante -= 1;
         if (restante <= 0) {
-          limparTimersPix();
-          if (elTimer) elTimer.textContent = "Tempo restante: 00:00 (Expirado)";
-          if (elPolling) elPolling.textContent = "Tempo do QR Code encerrado. Gere um novo Pix para tentar novamente.";
+          clearInterval(intervaloPixTimer);
+          if (intervaloPollingPix) clearInterval(intervaloPollingPix);
+          if (el) el.textContent = "Tempo expirado: 00:00";
+          document.getElementById("status-pix-polling").textContent = "QR Code expirado. Gere um novo Pix para continuar.";
           return;
         }
         atualizarTexto();
       }, 1000);
     }
 
-    async function salvarAgendamentoConfirmado(dadosForm, paymentId) {
-      const payload = {
-        cliente: dadosForm.cliente,
-        cpf: dadosForm.cpf,
-        telefone: dadosForm.telefone,
-        endereco: dadosForm.endereco,
-        preferencia: dadosForm.preferencia,
-        genero: dadosForm.genero,
-        servico: dadosForm.servico,
-        opcaoCabelo: dadosForm.opcaoCabelo,
-        duracaoMin: dadosForm.duracaoMin,
-        valorTotal: dadosForm.valorTotal,
-        valorSinal: dadosForm.valorSinal,
-        data: dadosForm.data,
-        horaInicio: dadosForm.horaInicio,
-        horaTermino: dadosForm.horaTermino,
-        status: "confirmado_pix",
-        paymentId: String(paymentId || ""),
-        criadoEm: new Date().toISOString()
-      };
+    function renderizarQrCodeNaTela(dadosPix) {
+      const qrBox = document.getElementById("qr-pagamento-box");
+      const visual = document.getElementById("qr-visual");
+      const copiaCola = document.getElementById("pix-copia-cola");
+      const titularEl = document.getElementById("titular-pix-info");
 
-      const rows = await sbFetch("agenda_estado?select=id,dados&id=eq.principal");
-      const atual = Array.isArray(rows) && rows.length > 0 && rows[0].dados ? rows[0].dados : {
-        servicos: [],
-        agendamentos: [],
-        dias: {}
-      };
+      qrBox.classList.add("show");
+      atualizarLayoutPixRecibo();
+      if (titularEl) {
+        titularEl.textContent = `Pix feito no nome de ${TITULAR_PIX_NOME}`;
+      }
+      const codigoPix = dadosPix.qr_code || dadosPix.copia_cola || dadosPix.pix_copia_cola || "";
+      copiaCola.value = codigoPix;
 
-      const listaAtual = Array.isArray(atual.agendamentos) ? atual.agendamentos : [];
-      const jaExiste = listaAtual.some(item => String(item.paymentId || "") === String(paymentId));
-      const novaLista = jaExiste ? listaAtual : [...listaAtual, payload];
+      if (dadosPix.qr_code_base64) {
+        const src = dadosPix.qr_code_base64.startsWith("data:image")
+          ? dadosPix.qr_code_base64
+          : `data:image/png;base64,${dadosPix.qr_code_base64}`;
+        visual.innerHTML = `<img src="${src}" alt="QR Code Pix" style="width:100%;height:100%;object-fit:contain;" />`;
+      } else if (codigoPix) {
+        const urlQr = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(codigoPix)}`;
+        visual.innerHTML = `<img src="${urlQr}" alt="QR Code Pix" style="width:100%;height:100%;object-fit:contain;" />`;
+      } else {
+        visual.textContent = "QR Code indisponível";
+      }
+    }
 
-      const novoDadosJson = {
-        ...atual,
-        agendamentos: novaLista
-      };
-
-      await sbFetch("agenda_estado?id=eq.principal", {
-        method: "PATCH",
-        body: JSON.stringify({
-          dados: novoDadosJson
-        })
-      });
-
-      await sincronizarClienteSilenciosoPosPix(payload, novoDadosJson);
-
-      estadoSite.agendamentos = novaLista;
-      estadoSite.dadosConsolidados = novoDadosJson;
-      atualizarResumoEHorarios();
-
-      const restante = Math.max(0, Number(dadosForm.valorTotal || 0) - Number(dadosForm.valorSinal || 0));
-      ultimoResumoConfirmadoObj = {
-        ...dadosForm,
-        paymentId: String(paymentId || ""),
-        valorRestante: restante
-      };
-
-      ultimoReciboTexto = [
-        "=========================================",
-        "   TABATA A TRANSCISTA - COMPROVANTE PIX",
-        "=========================================",
-        `Status: CONFIRMADO (SINAL 50% PAGO VIA PIX)`,
+    function gerarRecibo(dados, paymentId) {
+      const restante = Math.max(0, dados.valorTotal - dados.valorSinal);
+      const texto = [
+        "TABATA A TRANSCISTA — RECIBO DE AGENDAMENTO",
+        "----------------------------------------",
+        `Status: CONFIRMADO (Sinal Pix Pago)`,
+        `ID Pagamento Pix: ${paymentId}`,
         `Titular do Pix: ${TITULAR_PIX_NOME}`,
-        `ID Pagamento: ${paymentId}`,
-        `Cliente: ${dadosForm.cliente}`,
-        `CPF: ${dadosForm.cpf || "Não informado"}`,
-        `Telefone: ${dadosForm.telefone}`,
-        `Categoria: ${dadosForm.genero === "masculino" ? "Masculino" : "Feminino"}`,
-        `Modelo: ${dadosForm.servico}`,
-        `Tamanho / Opção: ${dadosForm.opcaoCabelo}`,
-        `Preferência: ${dadosForm.preferencia || "Não informada"}`,
-        `Data: ${formatarDataBr(dadosForm.data)}`,
-        `Horário: ${dadosForm.horaInicio} às ${dadosForm.horaTermino}`,
-        `Duração: ${formatarDuracaoTexto(dadosForm.duracaoMin)} (+1h intervalo)`,
-        `Valor Total: ${formatarMoeda(dadosForm.valorTotal)}`,
-        `Sinal Pago (50%): ${formatarMoeda(dadosForm.valorSinal)}`,
-        `Restante no Dia: ${formatarMoeda(restante)}`,
-        `Termo 1 (Tamanho e divisões): ${dadosForm.termosAceitos && dadosForm.termosAceitos.alteracaoTamanhoEDivisoes ? "Aceito" : "Não informado"}`,
-        `Termo 2 (Sinal 50% e 48h): ${dadosForm.termosAceitos && dadosForm.termosAceitos.sinal50ECancelamento48h ? "Aceito" : "Não informado"}`,
-        "========================================="
-      ].join("\n");
+        `Cliente: ${dados.cliente}`,
+        dados.cpf ? `CPF: ${dados.cpf}` : null,
+        `WhatsApp: ${dados.telefone}`,
+        dados.endereco ? `Endereço: ${dados.endereco}` : null,
+        `Serviço: ${dados.servico}`,
+        `Opção: ${dados.opcaoCabelo}`,
+        dados.preferencia ? `Preferência/Cor: ${dados.preferencia}` : null,
+        `Data: ${formatarDataBr(dados.data)}`,
+        `Horário: ${dados.horaInicio} às ${dados.horaTermino} (${formatarDuracaoTexto(dados.duracaoMin)})`,
+        `Valor Total: ${formatarMoeda(dados.valorTotal)}`,
+        `Sinal Pago (50%): ${formatarMoeda(dados.valorSinal)}`,
+        `Restante no dia do atendimento: ${formatarMoeda(restante)}`,
+        `Termo 1 (Tamanho e divisões): ${dados.termosAceitos?.alteracaoTamanhoEDivisoes ? "Aceito (até 90 divisões; acréscimo se exceder ou alterar tamanho)" : "Não informado"}`,
+        `Termo 2 (Sinal 50% e 48h): ${dados.termosAceitos?.sinal50ECancelamento48h ? "Aceito (reembolso apenas até 48h com contato com a Tabata)" : "Não informado"}`
+      ].filter(Boolean).join("\n");
 
-      document.getElementById("recibo-conteudo").textContent = ultimoReciboTexto;
+      ultimoReciboTexto = texto;
+      document.getElementById("recibo-conteudo").textContent = texto;
       document.getElementById("recibo-box").classList.add("show");
       atualizarLayoutPixRecibo();
-      mostrarStatus("ok", "AGENDAMENTO CONFIRMADO");
-      tocarAlertaSonoroAgenda();
-      exibirBlocoPosPixConfirmado(ultimoResumoConfirmadoObj);
+    }
 
-      try {
-        await fetch(EMAIL_FUNCTION_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            para: EMAIL_NOTIFICACAO_TABATA,
-            assunto: `Novo Agendamento Confirmado Pix - ${dadosForm.cliente} (${formatarDataBr(dadosForm.data)} ${dadosForm.horaInicio})`,
-            mensagem: ultimoReciboTexto,
-            agendamento: payload
-          })
-        });
-      } catch (_) {}
+    function baixarRecibo() {
+      if (!ultimoReciboTexto) return;
+      const blob = new Blob([ultimoReciboTexto], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "recibo-agendamento-tabata.txt";
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function abrirGeradorQrCodePix() {
       const dados = coletarDadosFormulario();
-      if (dados.erro) {
-        mostrarStatus("err", dados.erro);
-        return;
-      }
+      if (!validarFormulario(dados)) return;
 
-      if (dados.valorSinal <= 0) {
-        mostrarStatus("err", "Valor do sinal inválido para este serviço.");
-        return;
-      }
-
-      pagamentoJaConfirmado = false;
       limparTimersPix();
-      document.getElementById("pos-pix-fluxo-box").classList.remove("show");
-      document.getElementById("area-aviso-wpp-pos-pix").classList.remove("show");
+      pagamentoJaConfirmado = false;
+      ultimoResumoConfirmadoObj = null;
+      mensagemWhatsappPosPixPronta = "";
+      document.getElementById("pos-pix-fluxo-box")?.classList.remove("show");
+      document.getElementById("area-aviso-wpp-pos-pix")?.classList.remove("show");
       document.getElementById("recibo-box").classList.remove("show");
       atualizarLayoutPixRecibo();
-      mostrarStatus("ok", "Gerando QR Code Pix...");
 
-      const qrBox = document.getElementById("qr-pagamento-box");
-      const qrVisual = document.getElementById("qr-visual");
-      const copiaInput = document.getElementById("pix-copia-cola");
-      const detalheEl = document.getElementById("qr-detalhe-valor");
-      const pollingEl = document.getElementById("status-pix-polling");
-
-      qrBox.classList.add("show");
-      atualizarLayoutPixRecibo();
-      qrVisual.textContent = "Gerando QR Code...";
-      copiaInput.value = "Gerando código Pix...";
-      detalheEl.textContent = `Titular: ${TITULAR_PIX_NOME} • Sinal 50%: ${formatarMoeda(dados.valorSinal)} (Total: ${formatarMoeda(dados.valorTotal)})`;
-      pollingEl.textContent = "Conectando ao gerador Pix...";
+      mostrarStatus(`Gerando QR Code Pix no nome de ${TITULAR_PIX_NOME}...`, "ok");
+      document.getElementById("qr-detalhe-valor").textContent =
+        `Sinal de 50%: ${formatarMoeda(dados.valorSinal)} (Total: ${formatarMoeda(dados.valorTotal)}) • Pix feito no nome de ${TITULAR_PIX_NOME}`;
+      document.getElementById("status-pix-polling").textContent = "Aguardando confirmação automática do pagamento...";
 
       try {
         const res = await fetch(PIX_FUNCTION_URL, {
@@ -3734,49 +3867,27 @@
             "Authorization": `Bearer ${SB_KEY}`
           },
           body: JSON.stringify({
-            acao: "criar",
+            acao: "criar_pix",
             valor: dados.valorSinal,
-            descricao: `Sinal 50% ${dados.servico} (${dados.opcaoCabelo}) - ${dados.cliente}`,
-            cliente_nome: dados.cliente,
-            cliente_cpf: dados.cpf,
-            cliente_telefone: dados.telefone,
+            descricao: `Sinal 50% - ${dados.servico} (${dados.opcaoCabelo}) - ${dados.cliente}`,
+            pagador: {
+              nome: dados.cliente,
+              cpf: dados.cpf,
+              telefone: dados.telefone
+            },
             agendamento: dados
           })
         });
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error || data.message || `Falha ao gerar Pix (HTTP ${res.status})`);
+        const data = await res.json();
+        if (!res.ok || !data || (!data.id && !data.payment_id && !data.qr_code && !data.qr_code_base64)) {
+          throw new Error(data?.error || data?.message || "Falha ao gerar Pix na Edge Function.");
         }
 
-        const paymentId = data.payment_id || data.id || "";
-        const qrCodeTexto = data.qr_code || data.point_of_interaction?.transaction_data?.qr_code || "";
-        const qrBase64 = data.qr_code_base64 || data.point_of_interaction?.transaction_data?.qr_code_base64 || "";
-
-        if (qrBase64) {
-          const srcImg = qrBase64.startsWith("data:image") ? qrBase64 : `data:image/png;base64,${qrBase64}`;
-          qrVisual.innerHTML = `<img src="${srcImg}" alt="QR Code Pix" style="width:150px;height:150px;object-fit:contain;" />`;
-        } else if (qrCodeTexto) {
-          const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrCodeTexto)}`;
-          qrVisual.innerHTML = `<img src="${qrUrl}" alt="QR Code Pix" style="width:150px;height:150px;object-fit:contain;" />`;
-        } else {
-          qrVisual.textContent = "QR Code indisponível";
-        }
-
-        copiaInput.value = qrCodeTexto || "Código Pix não retornado";
-        copiaInput.onclick = () => {
-          copiaInput.select();
-          navigator.clipboard?.writeText(copiaInput.value).catch(() => {});
-        };
-
-        pollingEl.textContent = "Aguardando confirmação automática do pagamento Pix...";
-        mostrarStatus("ok", `QR Code gerado para ${TITULAR_PIX_NOME}. Escaneie ou copie o código Pix.`);
-        iniciarCronometroPix();
-
-        if (!paymentId) {
-          pollingEl.textContent = "Pagamento gerado sem ID para consulta automática.";
-          return;
-        }
+        const paymentId = String(data.id || data.payment_id);
+        renderizarQrCodeNaTela(data);
+        iniciarContadorPix(TEMPO_EXPIRACAO_PIX_SEG);
+        mostrarStatus("QR Code gerado! Escaneie ou use o Pix Copia e Cola.", "ok");
 
         intervaloPollingPix = setInterval(async () => {
           if (pagamentoJaConfirmado) return;
@@ -3789,75 +3900,82 @@
                 "Authorization": `Bearer ${SB_KEY}`
               },
               body: JSON.stringify({
-                acao: "consultar",
+                acao: "consultar_pix",
                 payment_id: paymentId
               })
             });
-            const checkData = await checkRes.json().catch(() => ({}));
-            const statusPg = String(checkData.status || "").toLowerCase();
+            const checkData = await checkRes.json();
+            const statusPix = String(checkData?.status || "").toLowerCase();
 
-            if (statusPg === "approved" || statusPg === "paid" || statusPg === "confirmado" || checkData.aprovado === true) {
+            if (statusPix === "approved" || statusPix === "aprovado" || statusPix === "paid") {
               pagamentoJaConfirmado = true;
               limparTimersPix();
-              pollingEl.textContent = "Pagamento Pix aprovado!";
-              await salvarAgendamentoConfirmado(dados, paymentId);
-            } else if (statusPg === "cancelled" || statusPg === "rejected" || statusPg === "expired") {
-              pagamentoJaConfirmado = true;
-              limparTimersPix();
-              pollingEl.textContent = `Pagamento ${statusPg}. Gere um novo Pix para tentar novamente.`;
+              document.getElementById("status-pix-polling").textContent = "Pagamento Pix aprovado!";
+
+              await persistirAgendamentoNoSupabase(dados, "Confirmado (Pix Pago)");
+              gerarRecibo(dados, paymentId);
+              const resumoConfirmado = { ...dados, paymentId, status: "Confirmado (Pix Pago)" };
+              ultimoResumoConfirmadoObj = resumoConfirmado;
+              await enviarEmailConfirmacaoTabata(resumoConfirmado);
+              exibirBlocoPosPixConfirmado(resumoConfirmado);
+              tocarAlertaSonoroAgenda();
+              mostrarStatus("Agendamento confirmado!", "ok");
             }
           } catch (_) {}
         }, 4000);
       } catch (err) {
-        limparTimersPix();
-        qrVisual.textContent = "Erro ao gerar Pix";
-        copiaInput.value = err.message || "Erro na função criar-pix-agendamento";
-        pollingEl.textContent = "Verifique a Edge Function criar-pix-agendamento no Supabase.";
-        mostrarStatus("err", err.message || "Não foi possível gerar o QR Code Pix.");
+        mostrarStatus(`Erro ao gerar Pix: ${err.message}`, "err");
       }
     }
 
-    function finalizarNoWhatsApp() {
+    async function finalizarNoWhatsApp() {
       const dados = coletarDadosFormulario();
-      if (dados.erro) {
-        mostrarStatus("err", dados.erro);
+      if (!validarFormulario(dados)) return;
+
+      mostrarStatus("Registrando solicitação e abrindo WhatsApp...", "ok");
+
+      try {
+        await persistirAgendamentoNoSupabase(dados, "Aguardando WhatsApp");
+      } catch (err) {
+        mostrarStatus(err.message || "Não foi possível registrar o horário.", "err");
         return;
       }
 
-      const restante = Math.max(0, Number(dados.valorTotal || 0) - Number(dados.valorSinal || 0));
-      const texto = [
+      const restante = Math.max(0, dados.valorTotal - dados.valorSinal);
+      const linhas = [
         "Olá Tabata! Gostaria de confirmar meu agendamento:",
         `• Nome: ${dados.cliente}`,
-        `• Telefone: ${dados.telefone}`,
-        `• Categoria: ${dados.genero === "masculino" ? "Masculino" : "Feminino"}`,
-        `• Modelo: ${dados.servico}`,
-        `• Tamanho / Opção: ${dados.opcaoCabelo}`,
-        `• Data: ${formatarDataBr(dados.data)} às ${dados.horaInicio} (término ~${dados.horaTermino})`,
-        `• Duração estimada: ${formatarDuracaoTexto(dados.duracaoMin)} (+1h intervalo)`,
-        `• Valor total: ${formatarMoeda(dados.valorTotal)}`,
-        `• Sinal 50% via Pix (Titular: ${TITULAR_PIX_NOME}): ${formatarMoeda(dados.valorSinal)}`,
-        `• Restante no dia: ${formatarMoeda(restante)}`,
-        `• Aceite tamanho e divisões (até 90): ${dados.termosAceitos && dados.termosAceitos.alteracaoTamanhoEDivisoes ? "Confirmado" : "Pendente"}`,
-        `• Aceite sinal 50% e cancelamento/reagendamento em até 48h: ${dados.termosAceitos && dados.termosAceitos.sinal50ECancelamento48h ? "Confirmado" : "Pendente"}`,
-        dados.preferencia ? `• Preferência/Obs.: ${dados.preferencia}` : null
-      ].filter(Boolean).join("\n");
+        dados.cpf ? `• CPF: ${dados.cpf}` : null,
+        `• WhatsApp: ${dados.telefone}`,
+        dados.endereco ? `• Endereço: ${dados.endereco}` : null,
+        `• Serviço: ${dados.servico}`,
+        `• Opção: ${dados.opcaoCabelo}`,
+        dados.preferencia ? `• Preferência/Cor: ${dados.preferencia}` : null,
+        `• Data: ${formatarDataBr(dados.data)}`,
+        `• Horário: ${dados.horaInicio} às ${dados.horaTermino} (${formatarDuracaoTexto(dados.duracaoMin)})`,
+        `• Valor Total: ${formatarMoeda(dados.valorTotal)}`,
+        `• Sinal (50%): ${formatarMoeda(dados.valorSinal)} (Restante no dia: ${formatarMoeda(restante)})`,
+        `• Termo 1 (Tamanho e divisões): ${dados.termosAceitos?.alteracaoTamanhoEDivisoes ? "Aceito (até 90 divisões; acréscimo se exceder ou alterar tamanho)" : "Não informado"}`,
+        `• Termo 2 (Sinal 50% e 48h): ${dados.termosAceitos?.sinal50ECancelamento48h ? "Aceito (reembolso apenas até 48h com contato com a Tabata)" : "Não informado"}`
+      ].filter(Boolean);
 
-      const url = `https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(texto)}`;
+      const url = `https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(linhas.join("\n"))}`;
       window.open(url, "_blank", "noopener");
+      mostrarStatus("Solicitação registrada! WhatsApp aberto com os detalhes.", "ok");
     }
 
-    function baixarRecibo() {
-      if (!ultimoReciboTexto) return;
-      const blob = new Blob([ultimoReciboTexto], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "comprovante-agendamento-tabata.txt";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+    let timerScrollSuave = null;
+    window.addEventListener("scroll", () => {
+      if (!document.body.classList.contains("rolando-suave")) {
+        document.body.classList.add("rolando-suave");
+      }
+      if (timerScrollSuave) clearTimeout(timerScrollSuave);
+      timerScrollSuave = setTimeout(() => {
+        document.body.classList.remove("rolando-suave");
+      }, 140);
+    }, { passive: true });
 
-    document.getElementById("cli-cpf").addEventListener("input", e => {
+    document.getElementById("cli-cpf").addEventListener("input", (e) => {
       let v = e.target.value.replace(/\D/g, "").slice(0, 11);
       v = v.replace(/(\d{3})(\d)/, "$1.$2");
       v = v.replace(/(\d{3})(\d)/, "$1.$2");
@@ -3865,37 +3983,28 @@
       e.target.value = v;
     });
 
-    document.getElementById("cli-tel").addEventListener("input", e => {
+    document.getElementById("cli-tel").addEventListener("input", (e) => {
       let v = e.target.value.replace(/\D/g, "").slice(0, 11);
-      v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
-      v = v.replace(/(\d{5})(\d{1,4})$/, "$1-$2");
+      if (v.length > 6) {
+        v = v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3");
+      } else if (v.length > 2) {
+        v = v.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
+      }
       e.target.value = v;
     });
 
-    let timerScrollSuave = null;
-    window.addEventListener("scroll", () => {
-      document.body.classList.add("rolando-suave");
-      if (timerScrollSuave) clearTimeout(timerScrollSuave);
-      timerScrollSuave = setTimeout(() => {
-        document.body.classList.remove("rolando-suave");
-      }, 140);
-    }, { passive: true });
-
-    window.addEventListener("resize", () => {
-      document.querySelectorAll(".card-media img").forEach(img => {
-        if (img.complete && img.naturalWidth > 0) {
-          ajustarEnquadramentoAutomatico(img);
-        }
-      });
-    }, { passive: true });
-
-    aplicarLimiteMinimoData();
-    atualizarRelogio();
-    setInterval(atualizarRelogio, 1000);
-    dispararBrilhosEntrada();
-    inicializarRadioPop();
-    carregarDadosSupabase(true);
-    setInterval(() => carregarDadosSupabase(false), 30000);
+    (function init() {
+      dispararBrilhosEntrada();
+      atualizarRelogio();
+      setInterval(atualizarRelogio, 1000);
+      inicializarRadioPop();
+      aplicarLimiteMinimoData();
+      selecionarGeneroCatalogo("feminino");
+      popularSelectServicos();
+      configurarControlesPorServico();
+      atualizarResumoEHorarios();
+      carregarDadosSupabase(false);
+    })();
   </script>
 </body>
 </html>
