@@ -830,7 +830,7 @@
 
     .pos-pix-fluxo-box.show {
       display: block;
-      animation: revealEntrada 0.35s ease;
+      animation: revealEntrada 0.2s ease;
     }
 
     .btn-finalizar-pos-pix {
@@ -862,7 +862,7 @@
 
     .area-aviso-wpp-pos-pix.show {
       display: block;
-      animation: revealEntrada 0.3s ease;
+      animation: revealEntrada 0.2s ease;
     }
 
     .btn-avisar-wpp-pos-pix {
@@ -2267,7 +2267,6 @@
 
         if (!nomeLimpo && !cpfLimpo && !telLimpo) return;
 
-        // 1) Atualiza lista interna em agenda_estado (sem duplicar)
         const baseEstado = estadoAtualObj && typeof estadoAtualObj === "object"
           ? { ...estadoAtualObj }
           : (estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object"
@@ -2309,7 +2308,6 @@
           body: JSON.stringify({ dados: baseEstado })
         }).catch(() => null);
 
-        // 2) Grava diretamente na tabela public.agenda_clientes sem duplicar
         const rows = await sbFetch("agenda_clientes?select=*").catch(() => null);
         if (!Array.isArray(rows)) return;
 
@@ -2349,9 +2347,7 @@
             body: JSON.stringify(payloadNovo)
           }).catch(() => null);
         }
-      } catch (_) {
-        // Silencioso de propósito: não interrompe o fluxo nem exibe aviso ao cliente
-      }
+      } catch (_) {}
     }
 
     let intervaloPixTimer = null;
@@ -3346,6 +3342,118 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
+    async function executarSincronizacaoSegundoPlanoPosPix(registro, dadosAgendamento, paymentId, estadoAtualSnapshot, avulsoDivisoes, textoTermoTamanho, textoTermoSinal) {
+      try {
+        await sbFetch("agenda_agendamentos", {
+          method: "POST",
+          headers: { "Prefer": "return=representation" },
+          body: JSON.stringify({
+            data: registro.data,
+            hora_inicio: registro.horaInicio,
+            hora_termino: registro.horaTermino,
+            duracao_min: registro.duracaoMin,
+            folga_min: registro.folgaMin,
+            bloqueio_dia: false,
+            servico: registro.servico,
+            cliente: registro.cliente
+          })
+        }).catch(() => null);
+
+        const estadoAtual = estadoAtualSnapshot && typeof estadoAtualSnapshot === "object"
+          ? { ...estadoAtualSnapshot }
+          : {};
+        const registrosAtuais = Array.isArray(estadoAtual.registros) ? [...estadoAtual.registros] : [];
+        registrosAtuais.push(registro);
+        estadoAtual.registros = registrosAtuais;
+
+        await sbFetch("agenda_estado?id=eq.principal", {
+          method: "PATCH",
+          body: JSON.stringify({ dados: estadoAtual })
+        }).catch(() => null);
+
+        await sincronizarClienteSilenciosoPosPix(registro, estadoAtual).catch(() => null);
+
+        const assuntoEmail = `Pedido concluído — ${registro.cliente} (${formatarDataBr(registro.data)} às ${registro.horaInicio})`;
+        const corpoEmailTexto = [
+          "Pedido concluído com sucesso! Novo agendamento confirmado — Tabata A Transcista",
+          "RECIBO ELETRÔNICO E AVISO PARA CONTATO DE AGENDAMENTO",
+          "",
+          `ID do Pagamento Pix: ${paymentId}`,
+          `Titular do Pix: ${TITULAR_PIX_NOME}`,
+          `Sinal Pago (50%): ${formatarMoeda(registro.valorSinal)}`,
+          `Valor Total do Serviço: ${formatarMoeda(registro.valorTotal)}`,
+          `Valor Restante no Dia: ${formatarMoeda(Math.max(0, Number(registro.valorTotal || 0) - Number(registro.valorSinal || 0)))}`,
+          "",
+          "--- DADOS DA CLIENTE / CONTATO ---",
+          `Nome: ${registro.cliente}`,
+          `WhatsApp / Telefone: ${registro.telefone}`,
+          registro.cpf ? `CPF: ${registro.cpf}` : "CPF: Não informado",
+          registro.endereco ? `Endereço: ${registro.endereco}` : "Endereço: Não informado",
+          "",
+          "--- DETALHES DO CABELO E AGENDAMENTO ---",
+          `Serviço Completo (Categoria, Modelo, Tamanho e Jumbo): ${registro.servico}`,
+          `Observações / Preferência de Cabelo / Cor do Jumbo: ${registro.preferencia || "Nenhuma observação informada"}`,
+          `Data: ${formatarDataBr(registro.data)}`,
+          `Horário: ${registro.horaInicio}${registro.horaTermino ? ` (término previsto ${registro.horaTermino})` : ""}`,
+          `Duração Estimada: ${formatarDuracaoTexto(registro.duracaoMin)}`,
+          "",
+          "--- TERMOS ACEITOS E AVISOS ---",
+          textoTermoTamanho,
+          textoTermoSinal,
+          `Aviso de Divisões: ${avulsoDivisoes}`
+        ].filter(Boolean).join("\n");
+
+        const corpoEmailHtml = `
+          <div style="font-family:Arial,sans-serif;line-height:1.5;color:#111;max-width:640px;">
+            <h2 style="margin-bottom:4px;">Pedido concluído com sucesso — Tabata A Transcista</h2>
+            <p style="margin-top:0;color:#444;">Recibo eletrônico e aviso para contato de agendamento.</p>
+            <hr/>
+            <p><strong>ID do Pagamento Pix:</strong> ${paymentId}</p>
+            <p><strong>Titular do Pix:</strong> ${TITULAR_PIX_NOME}</p>
+            <p><strong>Sinal Pago (50%):</strong> ${formatarMoeda(registro.valorSinal)} | <strong>Valor Total:</strong> ${formatarMoeda(registro.valorTotal)}</p>
+            <h3>Dados da Cliente</h3>
+            <ul>
+              <li><strong>Nome:</strong> ${registro.cliente}</li>
+              <li><strong>WhatsApp / Telefone:</strong> ${registro.telefone}</li>
+              <li><strong>CPF:</strong> ${registro.cpf || "Não informado"}</li>
+              <li><strong>Endereço:</strong> ${registro.endereco || "Não informado"}</li>
+            </ul>
+            <h3>Cabelo, Horário e Observações</h3>
+            <ul>
+              <li><strong>Serviço / Tamanho / Jumbo:</strong> ${registro.servico}</li>
+              <li><strong>Observações / Preferência / Cor:</strong> ${registro.preferencia || "Nenhuma observação informada"}</li>
+              <li><strong>Data e Horário:</strong> ${formatarDataBr(registro.data)} às ${registro.horaInicio}${registro.horaTermino ? ` (término previsto ${registro.horaTermino})` : ""}</li>
+              <li><strong>Duração Estimada:</strong> ${formatarDuracaoTexto(registro.duracaoMin)}</li>
+            </ul>
+            <h3>Termos Aceitos e Regras</h3>
+            <ul>
+              <li>${textoTermoTamanho}</li>
+              <li>${textoTermoSinal}</li>
+              <li>${avulsoDivisoes}</li>
+            </ul>
+          </div>
+        `;
+
+        await chamarFuncaoEmail({
+          to: EMAIL_NOTIFICACAO_TABATA,
+          destinatario: EMAIL_NOTIFICACAO_TABATA,
+          para: EMAIL_NOTIFICACAO_TABATA,
+          subject: assuntoEmail,
+          assunto: assuntoEmail,
+          text: corpoEmailTexto,
+          mensagem: corpoEmailTexto,
+          html: corpoEmailHtml,
+          paymentId,
+          agendamento: {
+            ...registro,
+            termosAceitos: dadosAgendamento.termosAceitos || {}
+          }
+        }).catch(() => null);
+
+        await carregarDadosSupabase(false).catch(() => null);
+      } catch (_) {}
+    }
+
     async function registrarAgendamentoConfirmado(dadosAgendamento, paymentId) {
       const horaTermino = calcularHoraTermino(dadosAgendamento.hora, dadosAgendamento.duracaoMin);
       const registro = {
@@ -3368,39 +3476,6 @@
         emailNotificacao: EMAIL_NOTIFICACAO_TABATA
       };
 
-      await sbFetch("agenda_agendamentos", {
-        method: "POST",
-        headers: { "Prefer": "return=representation" },
-        body: JSON.stringify({
-          data: registro.data,
-          hora_inicio: registro.horaInicio,
-          hora_termino: registro.horaTermino,
-          duracao_min: registro.duracaoMin,
-          folga_min: registro.folgaMin,
-          bloqueio_dia: false,
-          servico: registro.servico,
-          cliente: registro.cliente
-        })
-      }).catch(() => null);
-
-      const estadoAtual = estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object"
-        ? { ...estadoSite.dadosConsolidados }
-        : {};
-      const registrosAtuais = Array.isArray(estadoAtual.registros) ? [...estadoAtual.registros] : [];
-      registrosAtuais.push(registro);
-      estadoAtual.registros = registrosAtuais;
-
-      await sbFetch("agenda_estado?id=eq.principal", {
-        method: "PATCH",
-        body: JSON.stringify({ dados: estadoAtual })
-      }).catch(() => null);
-
-      // Cadastro automático e silencioso de cliente na Supabase (apenas na confirmação do Pix, sem duplicar)
-      await sincronizarClienteSilenciosoPosPix(registro, estadoAtual);
-
-      let emailEnviadoComSucesso = false;
-      let motivoFalhaEmail = "";
-
       const avulsoDivisoes = possuiLimite90Divisoes(registro.servico)
         ? "Limite contratado: até 90 divisões. Caso deseje mais divisões, haverá acréscimo referente às divisões."
         : "Caso deseje mais divisões além do padrão contratado, poderá haver acréscimo referente às divisões.";
@@ -3413,100 +3488,12 @@
         ? "ACEITO — Sinal de 50% e cancelamento: Ciente de que, para receber o sinal de 50% de volta em caso de cancelamento, deve falar com a Tabata e o cancelamento no valor total só pode ser feito em até 48 horas; passando desse prazo, o valor fica retido para a trancista e não é devolvido."
         : "NÃO INFORMADO / PENDENTE — Sinal de 50% e cancelamento em até 48h.";
 
-      const assuntoEmail = `Pedido concluído — ${registro.cliente} (${formatarDataBr(registro.data)} às ${registro.horaInicio})`;
-      const corpoEmailTexto = [
-        "Pedido concluído com sucesso! Novo agendamento confirmado — Tabata A Transcista",
-        "RECIBO ELETRÔNICO E AVISO PARA CONTATO DE AGENDAMENTO",
-        "",
-        `ID do Pagamento Pix: ${paymentId}`,
-        `Titular do Pix: ${TITULAR_PIX_NOME}`,
-        `Sinal Pago (50%): ${formatarMoeda(registro.valorSinal)}`,
-        `Valor Total do Serviço: ${formatarMoeda(registro.valorTotal)}`,
-        `Valor Restante no Dia: ${formatarMoeda(Math.max(0, Number(registro.valorTotal || 0) - Number(registro.valorSinal || 0)))}`,
-        "",
-        "--- DADOS DA CLIENTE / CONTATO ---",
-        `Nome: ${registro.cliente}`,
-        `WhatsApp / Telefone: ${registro.telefone}`,
-        registro.cpf ? `CPF: ${registro.cpf}` : "CPF: Não informado",
-        registro.endereco ? `Endereço: ${registro.endereco}` : "Endereço: Não informado",
-        "",
-        "--- DETALHES DO CABELO E AGENDAMENTO ---",
-        `Serviço Completo (Categoria, Modelo, Tamanho e Jumbo): ${registro.servico}`,
-        `Observações / Preferência de Cabelo / Cor do Jumbo: ${registro.preferencia || "Nenhuma observação informada"}`,
-        `Data: ${formatarDataBr(registro.data)}`,
-        `Horário: ${registro.horaInicio}${registro.horaTermino ? ` (término previsto ${registro.horaTermino})` : ""}`,
-        `Duração Estimada: ${formatarDuracaoTexto(registro.duracaoMin)}`,
-        "",
-        "--- TERMOS ACEITOS E AVISOS ---",
-        textoTermoTamanho,
-        textoTermoSinal,
-        `Aviso de Divisões: ${avulsoDivisoes}`
-      ].filter(Boolean).join("\n");
-
-      const corpoEmailHtml = `
-        <div style="font-family:Arial,sans-serif;line-height:1.5;color:#111;max-width:640px;">
-          <h2 style="margin-bottom:4px;">Pedido concluído com sucesso — Tabata A Transcista</h2>
-          <p style="margin-top:0;color:#444;">Recibo eletrônico e aviso para contato de agendamento.</p>
-          <hr/>
-          <p><strong>ID do Pagamento Pix:</strong> ${paymentId}</p>
-          <p><strong>Titular do Pix:</strong> ${TITULAR_PIX_NOME}</p>
-          <p><strong>Sinal Pago (50%):</strong> ${formatarMoeda(registro.valorSinal)} | <strong>Valor Total:</strong> ${formatarMoeda(registro.valorTotal)}</p>
-          <h3>Dados da Cliente</h3>
-          <ul>
-            <li><strong>Nome:</strong> ${registro.cliente}</li>
-            <li><strong>WhatsApp / Telefone:</strong> ${registro.telefone}</li>
-            <li><strong>CPF:</strong> ${registro.cpf || "Não informado"}</li>
-            <li><strong>Endereço:</strong> ${registro.endereco || "Não informado"}</li>
-          </ul>
-          <h3>Cabelo, Horário e Observações</h3>
-          <ul>
-            <li><strong>Serviço / Tamanho / Jumbo:</strong> ${registro.servico}</li>
-            <li><strong>Observações / Preferência / Cor:</strong> ${registro.preferencia || "Nenhuma observação informada"}</li>
-            <li><strong>Data e Horário:</strong> ${formatarDataBr(registro.data)} às ${registro.horaInicio}${registro.horaTermino ? ` (término previsto ${registro.horaTermino})` : ""}</li>
-            <li><strong>Duração Estimada:</strong> ${formatarDuracaoTexto(registro.duracaoMin)}</li>
-          </ul>
-          <h3>Termos Aceitos e Regras</h3>
-          <ul>
-            <li>${textoTermoTamanho}</li>
-            <li>${textoTermoSinal}</li>
-            <li>${avulsoDivisoes}</li>
-          </ul>
-        </div>
-      `;
-
-      try {
-        const respEmail = await chamarFuncaoEmail({
-          to: EMAIL_NOTIFICACAO_TABATA,
-          destinatario: EMAIL_NOTIFICACAO_TABATA,
-          para: EMAIL_NOTIFICACAO_TABATA,
-          subject: assuntoEmail,
-          assunto: assuntoEmail,
-          text: corpoEmailTexto,
-          mensagem: corpoEmailTexto,
-          html: corpoEmailHtml,
-          paymentId,
-          agendamento: {
-            ...registro,
-            termosAceitos: dadosAgendamento.termosAceitos || {}
-          }
-        });
-        if (respEmail && (respEmail.ok !== false && !respEmail.error)) {
-          emailEnviadoComSucesso = true;
-        } else {
-          motivoFalhaEmail = (respEmail && respEmail.error) || "Falha ao enviar pela Edge Function enviar-email-agendamento";
-        }
-      } catch (errEmail) {
-        motivoFalhaEmail = errEmail && errEmail.message ? errEmail.message : "Falha ao enviar pela Edge Function enviar-email-agendamento";
-      }
-
       ultimoReciboTexto = [
         "PEDIDO CONCLUÍDO COM SUCESSO",
         "TABATA A TRANSCISTA — COMPROVANTE DE AGENDAMENTO",
         `Pagamento Pix Confirmado (ID: ${paymentId})`,
         `Pix feito no nome de ${TITULAR_PIX_NOME}`,
-        emailEnviadoComSucesso
-          ? `E-mail de aviso enviado para: ${EMAIL_NOTIFICACAO_TABATA}`
-          : `Aviso por e-mail para ${EMAIL_NOTIFICACAO_TABATA}: pendente (${motivoFalhaEmail})`,
+        `E-mail de aviso para: ${EMAIL_NOTIFICACAO_TABATA}`,
         `Cliente: ${registro.cliente}`,
         `Telefone / WhatsApp: ${registro.telefone}`,
         registro.cpf ? `CPF: ${registro.cpf}` : null,
@@ -3541,15 +3528,16 @@
         termosAceitos: dadosAgendamento.termosAceitos || {},
         paymentId
       };
+
+      // Libera recibo, botão "Finalizar agora", som e mensagem imediatamente
       document.getElementById("recibo-conteudo").textContent = ultimoReciboTexto;
       document.getElementById("recibo-box").classList.add("show");
       exibirBlocoPosPixConfirmado(ultimoResumoConfirmadoObj);
-      atualizarLayoutPixRecibo();
-      tocarAlertaSonoroAgenda();
-
       pararTimersPix();
       document.getElementById("qr-pagamento-box").classList.remove("show");
       atualizarLayoutPixRecibo();
+      tocarAlertaSonoroAgenda();
+
       document.getElementById("qr-visual").innerHTML = "";
       document.getElementById("pix-copia-cola").value = "";
       document.getElementById("timer-pix").textContent = "";
@@ -3565,7 +3553,20 @@
       if (chkSinEl) chkSinEl.checked = false;
 
       mostrarStatus("Pix confirmado com sucesso!", "ok");
-      await carregarDadosSupabase(false);
+
+      // Salva no Supabase, cadastra cliente silenciosamente e envia e-mail em segundo plano sem atrasar o botão
+      const estadoAtualSnapshot = estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object"
+        ? { ...estadoSite.dadosConsolidados }
+        : {};
+      executarSincronizacaoSegundoPlanoPosPix(
+        registro,
+        dadosAgendamento,
+        paymentId,
+        estadoAtualSnapshot,
+        avulsoDivisoes,
+        textoTermoTamanho,
+        textoTermoSinal
+      );
     }
 
     function iniciarMonitoramentoPagamento(paymentId, dadosAgendamento) {
@@ -3583,8 +3584,9 @@
         }
         try {
           const res = await chamarFuncaoPix({ acao: "status", paymentId });
-          if (res.status === "approved") {
+          if (res.status === "approved" && !pagamentoJaConfirmado) {
             pagamentoJaConfirmado = true;
+            clearInterval(intervaloPollingPix);
             pararTimersPix();
             document.getElementById("timer-pix").textContent = "Pagamento confirmado!";
             pollEl.textContent = "Sinal aprovado pelo Mercado Pago.";
@@ -3596,7 +3598,7 @@
         } catch (_) {
           pollEl.textContent = "Aguardando pagamento Pix...";
         }
-      }, 4000);
+      }, 2500);
     }
 
     async function abrirGeradorQrCodePix() {
