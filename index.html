@@ -1313,7 +1313,7 @@
           Modelos Femininos (22)
         </button>
         <button type="button" class="genero-btn" data-genero="masculino" onclick="selecionarGeneroCatalogo('masculino')">
-          Modelos Masculinos (14)
+          Modelos Masculinos (15)
         </button>
       </div>
 
@@ -1335,7 +1335,7 @@
               <label for="sel-genero-agenda">Categoria (Feminino / Masculino)</label>
               <select id="sel-genero-agenda" onchange="aoMudarGeneroAgenda()">
                 <option value="feminino" selected>Cabelo Feminino (22 modelos)</option>
-                <option value="masculino">Cabelo Masculino (14 modelos)</option>
+                <option value="masculino">Cabelo Masculino (15 modelos)</option>
               </select>
             </div>
             <div class="field">
@@ -1852,7 +1852,7 @@
         precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
       },
 
-      // === MASCULINOS (14 — excluídos Gipsy, Goddess, Lemonade, Entrelace, Crochet, French Curl, Faux Locks) ===
+      // === MASCULINOS (15 — excluídos Gipsy, Goddess, Lemonade, Entrelace, Crochet, French Curl, Faux Locks + item teste) ===
       {
         genero: "masculino", nome: "Boxeadora", notaMaterial: "S/ Jumbo e C/ Jumbo",
         curtoMin: 120, medioMin: 120, longoMin: 120,
@@ -1954,6 +1954,13 @@
         precoCurto: 140, precoMedio: 170, precoLongo: 210,
         jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 190, precoJumboMedio: 220, precoJumboLongo: 260
+      },
+      {
+        genero: "masculino", nome: "teste", notaMaterial: "teste",
+        curtoMin: 30, medioMin: 30, longoMin: 30,
+        precoCurto: 0.05, precoMedio: 0.05, precoLongo: 0.05,
+        jumboCurtoMin: 30, jumboMedioMin: 30, jumboLongoMin: 30,
+        precoJumboCurto: 0.05, precoJumboMedio: 0.05, precoJumboLongo: 0.05
       }
     ];
 
@@ -2194,6 +2201,12 @@
     function montarLinhaEspecificacaoCard(srv) {
       const partes = [srv.genero === "masculino" ? "Masculino" : "Feminino"];
 
+      if (srv.notaMaterial && srv.notaMaterial.trim().toLowerCase() === "teste") {
+        partes.push("teste");
+        partes.push(descreverTempoMedioCard(srv));
+        return partes.join(" • ");
+      }
+
       if (srv.apenasJumbo) {
         partes.push("Somente C/ Jumbo");
       } else if (srv.semJumboObrigatorio || srv.tamanhoUnico || srv.modoEspecial === "faux_locks") {
@@ -2252,7 +2265,14 @@
     }
 
     function formatarMoeda(valor) {
-      return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const n = Number(valor || 0);
+      const frac = n > 0 && n < 1 ? 2 : 2;
+      return n.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        minimumFractionDigits: frac,
+        maximumFractionDigits: frac
+      });
     }
 
     function formatarDataBr(dataIso) {
@@ -2764,21 +2784,21 @@
 
       if (comJumbo) {
         if (tamKey === "curto") {
-          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboCurtoMin || srv.curtoMin || 120, preco: srv.precoJumboCurto || srv.precoCurto || 0 };
+          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboCurtoMin || srv.curtoMin || 120, preco: srv.precoJumboCurto ?? srv.precoCurto ?? 0 };
         }
         if (tamKey === "longo") {
-          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboLongoMin || srv.longoMin || 240, preco: srv.precoJumboLongo || srv.precoLongo || 0 };
+          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboLongoMin || srv.longoMin || 240, preco: srv.precoJumboLongo ?? srv.precoLongo ?? 0 };
         }
-        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboMedioMin || srv.medioMin || 180, preco: srv.precoJumboMedio || srv.precoMedio || 0 };
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboMedioMin || srv.medioMin || 180, preco: srv.precoJumboMedio ?? srv.precoMedio ?? 0 };
       }
 
       if (tamKey === "curto") {
-        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.curtoMin || 120, preco: srv.precoCurto || 0 };
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.curtoMin || 120, preco: srv.precoCurto ?? 0 };
       }
       if (tamKey === "longo") {
-        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.longoMin || 240, preco: srv.precoLongo || 0 };
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.longoMin || 240, preco: srv.precoLongo ?? 0 };
       }
-      return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.medioMin || 180, preco: srv.precoMedio || 0 };
+      return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.medioMin || 180, preco: srv.precoMedio ?? 0 };
     }
 
     function ehFolgaFixaDataIso(dataIso) {
