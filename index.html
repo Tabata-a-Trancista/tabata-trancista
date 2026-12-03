@@ -2260,6 +2260,8 @@
         const cpfLimpo = normalizarDigitos(registro.cpf);
         const telLimpo = normalizarDigitos(registro.telefone);
         const nomeLimpo = String(registro.cliente || "").replace(/\s+/g, " ").trim();
+        const cpfValor = String(registro.cpf || cpfLimpo || "").trim();
+        const telValor = String(registro.telefone || telLimpo || "").trim();
         const endLimpo = String(registro.endereco || "").trim();
         const prefLimpa = String(registro.preferencia || "").trim();
 
@@ -2282,21 +2284,18 @@
         const agoraIso = new Date().toISOString();
         if (duplicadoEstado) {
           duplicadoEstado.nome = duplicadoEstado.nome || nomeLimpo;
-          duplicadoEstado.cpf = duplicadoEstado.cpf || registro.cpf || cpfLimpo || "";
-          duplicadoEstado.telefone = duplicadoEstado.telefone || registro.telefone || telLimpo || "";
+          duplicadoEstado.cpf = duplicadoEstado.cpf || cpfValor;
+          duplicadoEstado.telefone = duplicadoEstado.telefone || telValor;
           if (endLimpo) duplicadoEstado.endereco = endLimpo;
           if (prefLimpa) duplicadoEstado.preferencia = prefLimpa;
-          duplicadoEstado.ultimoAgendamento = registro.data || agoraIso;
           duplicadoEstado.atualizadoEm = agoraIso;
         } else {
           listaEstado.push({
-            id: `cli_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             nome: nomeLimpo,
-            cpf: registro.cpf || cpfLimpo || "",
-            telefone: registro.telefone || telLimpo || "",
+            cpf: cpfValor,
+            telefone: telValor,
             endereco: endLimpo,
             preferencia: prefLimpa,
-            ultimoAgendamento: registro.data || agoraIso,
             criadoEm: agoraIso,
             atualizadoEm: agoraIso
           });
@@ -2310,53 +2309,45 @@
           body: JSON.stringify({ dados: baseEstado })
         }).catch(() => null);
 
-        // 2) Tenta sincronizar também na tabela de clientes do Supabase (caso exista) sem duplicar
-        const tabelasCandidatas = ["clientes", "agenda_clientes"];
-        for (const tabela of tabelasCandidatas) {
-          const rows = await sbFetch(`${tabela}?select=*`).catch(() => null);
-          if (!Array.isArray(rows)) continue;
+        // 2) Grava diretamente na tabela public.agenda_clientes sem duplicar
+        const rows = await sbFetch("agenda_clientes?select=*").catch(() => null);
+        if (!Array.isArray(rows)) return;
 
-          const existente = encontrarClienteDuplicado(rows, {
-            nome: nomeLimpo,
-            cpf: cpfLimpo || registro.cpf,
-            telefone: telLimpo || registro.telefone
-          });
+        const existente = encontrarClienteDuplicado(rows, {
+          nome: nomeLimpo,
+          cpf: cpfLimpo || registro.cpf,
+          telefone: telLimpo || registro.telefone
+        });
 
-          if (existente) {
-            const idExist = existente.id ?? existente.uuid ?? existente.cliente_id;
-            if (idExist !== undefined && idExist !== null) {
-              const patchBody = {};
-              if (!existente.cpf && (registro.cpf || cpfLimpo)) patchBody.cpf = registro.cpf || cpfLimpo;
-              if (!existente.telefone && (registro.telefone || telLimpo)) patchBody.telefone = registro.telefone || telLimpo;
-              if (endLimpo && "endereco" in existente) patchBody.endereco = endLimpo;
-              if (prefLimpa && "preferencia" in existente) patchBody.preferencia = prefLimpa;
-              if ("ultimo_agendamento" in existente) patchBody.ultimo_agendamento = registro.data || agoraIso;
+        if (existente) {
+          const idExist = existente.id ?? existente.uuid ?? existente.cliente_id;
+          if (idExist !== undefined && idExist !== null) {
+            const patchBody = {};
+            if (!existente.cpf && cpfValor) patchBody.cpf = cpfValor;
+            if (!existente.telefone && telValor) patchBody.telefone = telValor;
+            if (endLimpo) patchBody.endereco = endLimpo;
+            if (prefLimpa) patchBody.preferencia = prefLimpa;
 
-              if (Object.keys(patchBody).length > 0) {
-                await sbFetch(`${tabela}?id=eq.${encodeURIComponent(String(idExist))}`, {
-                  method: "PATCH",
-                  body: JSON.stringify(patchBody)
-                }).catch(() => null);
-              }
+            if (Object.keys(patchBody).length > 0) {
+              await sbFetch(`agenda_clientes?id=eq.${encodeURIComponent(String(idExist))}`, {
+                method: "PATCH",
+                body: JSON.stringify(patchBody)
+              }).catch(() => null);
             }
-            break;
-          } else {
-            const payloadNovo = {
-              nome: nomeLimpo,
-              cpf: registro.cpf || cpfLimpo || "",
-              telefone: registro.telefone || telLimpo || "",
-              endereco: endLimpo,
-              preferencia: prefLimpa,
-              ultimo_agendamento: registro.data || agoraIso
-            };
-            const inserido = await sbFetch(tabela, {
-              method: "POST",
-              headers: { "Prefer": "return=representation" },
-              body: JSON.stringify(payloadNovo)
-            }).catch(() => null);
-
-            if (inserido !== null) break;
           }
+        } else {
+          const payloadNovo = {
+            nome: nomeLimpo,
+            cpf: cpfValor,
+            telefone: telValor,
+            endereco: endLimpo,
+            preferencia: prefLimpa
+          };
+          await sbFetch("agenda_clientes", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify(payloadNovo)
+          }).catch(() => null);
         }
       } catch (_) {
         // Silencioso de propósito: não interrompe o fluxo nem exibe aviso ao cliente
