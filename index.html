@@ -813,9 +813,15 @@
 
     .status-msg.ok {
       display: block;
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1.5px solid rgba(34, 197, 94, 0.65);
+      color: #dcfce7;
+      font-size: 1.25rem;
+      font-weight: 900;
+      text-align: center;
+      padding: 18px 16px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.14);
     }
 
     .status-msg.err {
@@ -825,8 +831,22 @@
       color: #fecaca;
     }
 
+    .pix-recibo-lado-a-lado {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 901px) {
+      .pix-recibo-lado-a-lado.duplo-ativo {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
     .qr-pagamento-box {
-      margin-top: 16px;
+      margin-top: 0;
       background: #0d0c11;
       border: 1px solid var(--border-gold);
       border-radius: 14px;
@@ -890,7 +910,7 @@
     }
 
     .recibo-box {
-      margin-top: 16px;
+      margin-top: 0;
       background: #0b0a0e;
       border: 1px dashed var(--gold-bright);
       border-radius: 14px;
@@ -1396,6 +1416,20 @@
               Pix feito no nome de Rodrigo Regis Brasilio
             </div>
           </div>
+
+          <div id="cartao-aviso-agenda-esq" class="resumo-box" style="margin-top:14px;background:rgba(248,214,109,0.05);">
+            <div style="font-size:0.88rem;font-weight:800;color:var(--gold-bright);margin-bottom:6px;">
+              Como funciona o agendamento e o aviso
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);line-height:1.45;margin-bottom:8px;">
+              1. Escolha o modelo, tamanho, dia e horário disponível.<br/>
+              2. Pague o sinal de 50% via Pix ou envie os detalhes direto no WhatsApp.<br/>
+              3. Após confirmar, baixe o recibo ou envie a confirmação no WhatsApp da Tabata para aviso imediato.
+            </p>
+            <button type="button" id="btn-enviar-confirmacao-wpp-tabata" class="btn btn-outline-gold" style="width:100%;font-size:0.84rem;padding:9px 12px;" onclick="enviarConfirmacaoAgendamentoWhatsAppTabata()">
+              Avisar Agendamento no WhatsApp da Tabata
+            </button>
+          </div>
         </div>
 
         <div class="panel">
@@ -1453,25 +1487,27 @@
 
           <div id="status-agendamento" class="status-msg"></div>
 
-          <div id="qr-pagamento-box" class="qr-pagamento-box">
-            <h3 class="texto-ouro-glitter">QR Code Pix — Sinal de 50%</h3>
-            <div id="titular-pix-info" class="titular-pix-destaque">
-              Pix feito no nome de Rodrigo Regis Brasilio
+          <div id="pix-recibo-lado-a-lado" class="pix-recibo-lado-a-lado">
+            <div id="qr-pagamento-box" class="qr-pagamento-box">
+              <h3 class="texto-ouro-glitter">QR Code Pix — Sinal de 50%</h3>
+              <div id="titular-pix-info" class="titular-pix-destaque">
+                Pix feito no nome de Rodrigo Regis Brasilio
+              </div>
+              <div id="timer-pix" class="timer-pix">Tempo restante: 10:00</div>
+              <p id="qr-detalhe-valor" style="font-size:0.9rem;color:var(--muted);margin-top:6px;"></p>
+              <div id="qr-visual" class="qr-visual">
+                Gerando QR Code...
+              </div>
+              <input id="pix-copia-cola" class="pix-copia-cola" type="text" readonly value="" />
+              <p id="status-pix-polling" style="font-size:0.8rem;color:var(--muted);margin-top:8px;"></p>
             </div>
-            <div id="timer-pix" class="timer-pix">Tempo restante: 10:00</div>
-            <p id="qr-detalhe-valor" style="font-size:0.9rem;color:var(--muted);margin-top:6px;"></p>
-            <div id="qr-visual" class="qr-visual">
-              Gerando QR Code...
-            </div>
-            <input id="pix-copia-cola" class="pix-copia-cola" type="text" readonly value="" />
-            <p id="status-pix-polling" style="font-size:0.8rem;color:var(--muted);margin-top:8px;"></p>
-          </div>
 
-          <div id="recibo-box" class="recibo-box">
-            <h3 class="texto-ouro-glitter" style="margin-bottom:8px;">Recibo de Agendamento</h3>
-            <div id="recibo-conteudo" style="font-size:0.9rem; white-space:pre-line;"></div>
-            <div style="margin-top:12px;">
-              <button class="btn btn-outline-gold" onclick="baixarRecibo()">Baixar Recibo</button>
+            <div id="recibo-box" class="recibo-box">
+              <h3 class="texto-ouro-glitter" style="margin-bottom:8px;">Recibo de Agendamento</h3>
+              <div id="recibo-conteudo" style="font-size:0.9rem; white-space:pre-line;"></div>
+              <div style="margin-top:12px;">
+                <button class="btn btn-outline-gold" onclick="baixarRecibo()">Baixar Recibo</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2014,6 +2050,65 @@
     let generoCatalogoAtivo = "feminino";
     let horarioSelecionado = "";
     let ultimoReciboTexto = "";
+    let ultimoResumoConfirmadoObj = null;
+
+    function atualizarLayoutPixRecibo() {
+      const wrap = document.getElementById("pix-recibo-lado-a-lado");
+      const qrBox = document.getElementById("qr-pagamento-box");
+      const recBox = document.getElementById("recibo-box");
+      if (!wrap || !qrBox || !recBox) return;
+      const qrVisivel = qrBox.classList.contains("show");
+      const recVisivel = recBox.classList.contains("show");
+      wrap.classList.toggle("duplo-ativo", qrVisivel && recVisivel);
+    }
+
+    function tocarAlertaSonoroAgenda() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const agora = ctx.currentTime;
+        const notas = [587.33, 783.99, 1046.5]; // D5 -> G5 -> C6
+        notas.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, agora + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, agora + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.22, agora + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, agora + idx * 0.14 + 0.34);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(agora + idx * 0.14);
+          osc.stop(agora + idx * 0.14 + 0.36);
+        });
+        setTimeout(() => {
+          ctx.close().catch(() => {});
+        }, 1200);
+      } catch (_) {}
+    }
+
+    function enviarConfirmacaoAgendamentoWhatsAppTabata() {
+      if (ultimoResumoConfirmadoObj) {
+        const r = ultimoResumoConfirmadoObj;
+        const msgConfirmada =
+          `Olá Tabata! Pedido concluído com sucesso no site.%0A` +
+          `Cliente: ${r.cliente}%0A` +
+          `Telefone: ${r.telefone}%0A` +
+          `Serviço: ${r.servico}%0A` +
+          `Data: ${formatarDataBr(r.data)} às ${r.horaInicio}%0A` +
+          `Valor total: ${formatarMoeda(r.valorTotal)} | Sinal pago (50%): ${formatarMoeda(r.valorSinal)}%0A` +
+          `ID Pix: ${r.paymentId}`;
+        window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${msgConfirmada}`, "_blank", "noopener");
+        return;
+      }
+      const det = obterDetalheServico();
+      const dataIso = document.getElementById("inp-data").value;
+      const nomeCli = document.getElementById("cli-nome").value.trim() || "Cliente";
+      const msgPadrao = `Olá Tabata! Gostaria de confirmar/acompanhar meu agendamento (${det.srv.nome} - ${det.tam}) no dia ${formatarDataBr(dataIso)} às ${horarioSelecionado || "a combinar"} — ${nomeCli}.`;
+      window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(msgPadrao)}`, "_blank", "noopener");
+    }
+
     let intervaloPixTimer = null;
     let intervaloPollingPix = null;
     let pagamentoJaConfirmado = false;
@@ -3180,12 +3275,25 @@
         "Aviso de sinal e cancelamento: O sinal é de 50% do valor do serviço. Para receber o sinal de volta em caso de cancelamento, deve falar com a Tabata e o cancelamento no valor total só pode ser feito em até 48 horas; passando desse prazo, o valor fica retido para a trancista e não é devolvido."
       ].filter(Boolean).join("\n");
 
+      ultimoResumoConfirmadoObj = {
+        cliente: registro.cliente,
+        telefone: registro.telefone,
+        servico: registro.servico,
+        data: registro.data,
+        horaInicio: registro.horaInicio,
+        valorTotal: registro.valorTotal,
+        valorSinal: registro.valorSinal,
+        paymentId
+      };
       document.getElementById("recibo-conteudo").textContent = ultimoReciboTexto;
       document.getElementById("recibo-box").classList.add("show");
+      atualizarLayoutPixRecibo();
+      tocarAlertaSonoroAgenda();
 
       // Limpa o QR Code, esconde a caixa do QR Code e limpa os campos preenchidos após confirmar
       pararTimersPix();
       document.getElementById("qr-pagamento-box").classList.remove("show");
+      atualizarLayoutPixRecibo();
       document.getElementById("qr-visual").innerHTML = "";
       document.getElementById("pix-copia-cola").value = "";
       document.getElementById("timer-pix").textContent = "";
@@ -3200,11 +3308,7 @@
       if (chkTamEl) chkTamEl.checked = false;
       if (chkSinEl) chkSinEl.checked = false;
 
-      if (emailEnviadoComSucesso) {
-        mostrarStatus(`Pedido concluído com sucesso! Agendamento salvo, e-mail enviado para ${EMAIL_NOTIFICACAO_TABATA} e recibo pronto para baixar.`, "ok");
-      } else {
-        mostrarStatus(`Pedido concluído com sucesso! Agendamento salvo e recibo pronto para baixar (aviso de e-mail: ${motivoFalhaEmail}).`, "ok");
-      }
+      mostrarStatus("Pedido concluído com sucesso!", "ok");
       await carregarDadosSupabase(false);
     }
 
@@ -3271,6 +3375,7 @@
       document.getElementById("status-agendamento").className = "status-msg";
       document.getElementById("recibo-box").classList.remove("show");
       document.getElementById("qr-pagamento-box").classList.add("show");
+      atualizarLayoutPixRecibo();
       document.getElementById("titular-pix-info").textContent = `Pix feito no nome de ${TITULAR_PIX_NOME}`;
       document.getElementById("qr-detalhe-valor").textContent =
         `${rotuloGenero} • ${det.srv.nome} (${det.tam}) • ${formatarDataBr(dataIso)} às ${horarioSelecionado} • Sinal 50%: ${formatarMoeda(sinal)}`;
