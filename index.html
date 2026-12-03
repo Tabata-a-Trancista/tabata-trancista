@@ -2143,7 +2143,7 @@
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const agora = ctx.currentTime;
-        const notas = [587.33, 783.99, 1046.5]; // D5 -> G5 -> C6
+        const notas = [587.33, 783.99, 1046.5];
         notas.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -2220,6 +2220,147 @@
       const texto = mensagemWhatsappPosPixPronta || (ultimoResumoConfirmadoObj ? montarReciboWhatsappConfirmado(ultimoResumoConfirmadoObj) : "");
       if (!texto) return;
       window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+    }
+
+    // --- Cadastro automático silencioso de clientes no Supabase (somente após Pix confirmado, anti-duplicidade) ---
+    function normalizarDigitos(v) {
+      return String(v || "").replace(/\D+/g, "").trim();
+    }
+
+    function normalizarNomeCliente(v) {
+      return String(v || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function encontrarClienteDuplicado(listaClientes, novoCliente) {
+      if (!Array.isArray(listaClientes) || listaClientes.length === 0) return null;
+      const cpfNovo = normalizarDigitos(novoCliente.cpf);
+      const telNovo = normalizarDigitos(novoCliente.telefone);
+      const nomeNovo = normalizarNomeCliente(novoCliente.nome);
+
+      for (const c of listaClientes) {
+        if (!c || typeof c !== "object") continue;
+        const cpfExist = normalizarDigitos(c.cpf || c.documento || "");
+        const telExist = normalizarDigitos(c.telefone || c.whatsapp || c.celular || c.fone || "");
+        const nomeExist = normalizarNomeCliente(c.nome || c.nome_completo || c.cliente || "");
+
+        if (cpfNovo && cpfExist && cpfNovo === cpfExist) return c;
+        if (telNovo && telExist && telNovo === telExist) return c;
+        if (nomeNovo && nomeExist && nomeNovo === nomeExist) return c;
+      }
+      return null;
+    }
+
+    async function sincronizarClienteSilenciosoPosPix(registro, estadoAtualObj) {
+      try {
+        const cpfLimpo = normalizarDigitos(registro.cpf);
+        const telLimpo = normalizarDigitos(registro.telefone);
+        const nomeLimpo = String(registro.cliente || "").replace(/\s+/g, " ").trim();
+        const endLimpo = String(registro.endereco || "").trim();
+        const prefLimpa = String(registro.preferencia || "").trim();
+
+        if (!nomeLimpo && !cpfLimpo && !telLimpo) return;
+
+        // 1) Atualiza lista interna em agenda_estado (sem duplicar)
+        const baseEstado = estadoAtualObj && typeof estadoAtualObj === "object"
+          ? { ...estadoAtualObj }
+          : (estadoSite.dadosConsolidados && typeof estadoSite.dadosConsolidados === "object"
+            ? { ...estadoSite.dadosConsolidados }
+            : {});
+
+        const listaEstado = Array.isArray(baseEstado.clientes) ? [...baseEstado.clientes] : [];
+        const duplicadoEstado = encontrarClienteDuplicado(listaEstado, {
+          nome: nomeLimpo,
+          cpf: cpfLimpo || registro.cpf,
+          telefone: telLimpo || registro.telefone
+        });
+
+        const agoraIso = new Date().toISOString();
+        if (duplicadoEstado) {
+          duplicadoEstado.nome = duplicadoEstado.nome || nomeLimpo;
+          duplicadoEstado.cpf = duplicadoEstado.cpf || registro.cpf || cpfLimpo || "";
+          duplicadoEstado.telefone = duplicadoEstado.telefone || registro.telefone || telLimpo || "";
+          if (endLimpo) duplicadoEstado.endereco = endLimpo;
+          if (prefLimpa) duplicadoEstado.preferencia = prefLimpa;
+          duplicadoEstado.ultimoAgendamento = registro.data || agoraIso;
+          duplicadoEstado.atualizadoEm = agoraIso;
+        } else {
+          listaEstado.push({
+            id: `cli_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            nome: nomeLimpo,
+            cpf: registro.cpf || cpfLimpo || "",
+            telefone: registro.telefone || telLimpo || "",
+            endereco: endLimpo,
+            preferencia: prefLimpa,
+            ultimoAgendamento: registro.data || agoraIso,
+            criadoEm: agoraIso,
+            atualizadoEm: agoraIso
+          });
+        }
+
+        baseEstado.clientes = listaEstado;
+        estadoSite.dadosConsolidados = baseEstado;
+
+        await sbFetch("agenda_estado?id=eq.principal", {
+          method: "PATCH",
+          body: JSON.stringify({ dados: baseEstado })
+        }).catch(() => null);
+
+        // 2) Tenta sincronizar também na tabela de clientes do Supabase (caso exista) sem duplicar
+        const tabelasCandidatas = ["clientes", "agenda_clientes"];
+        for (const tabela of tabelasCandidatas) {
+          const rows = await sbFetch(`${tabela}?select=*`).catch(() => null);
+          if (!Array.isArray(rows)) continue;
+
+          const existente = encontrarClienteDuplicado(rows, {
+            nome: nomeLimpo,
+            cpf: cpfLimpo || registro.cpf,
+            telefone: telLimpo || registro.telefone
+          });
+
+          if (existente) {
+            const idExist = existente.id ?? existente.uuid ?? existente.cliente_id;
+            if (idExist !== undefined && idExist !== null) {
+              const patchBody = {};
+              if (!existente.cpf && (registro.cpf || cpfLimpo)) patchBody.cpf = registro.cpf || cpfLimpo;
+              if (!existente.telefone && (registro.telefone || telLimpo)) patchBody.telefone = registro.telefone || telLimpo;
+              if (endLimpo && "endereco" in existente) patchBody.endereco = endLimpo;
+              if (prefLimpa && "preferencia" in existente) patchBody.preferencia = prefLimpa;
+              if ("ultimo_agendamento" in existente) patchBody.ultimo_agendamento = registro.data || agoraIso;
+
+              if (Object.keys(patchBody).length > 0) {
+                await sbFetch(`${tabela}?id=eq.${encodeURIComponent(String(idExist))}`, {
+                  method: "PATCH",
+                  body: JSON.stringify(patchBody)
+                }).catch(() => null);
+              }
+            }
+            break;
+          } else {
+            const payloadNovo = {
+              nome: nomeLimpo,
+              cpf: registro.cpf || cpfLimpo || "",
+              telefone: registro.telefone || telLimpo || "",
+              endereco: endLimpo,
+              preferencia: prefLimpa,
+              ultimo_agendamento: registro.data || agoraIso
+            };
+            const inserido = await sbFetch(tabela, {
+              method: "POST",
+              headers: { "Prefer": "return=representation" },
+              body: JSON.stringify(payloadNovo)
+            }).catch(() => null);
+
+            if (inserido !== null) break;
+          }
+        }
+      } catch (_) {
+        // Silencioso de propósito: não interrompe o fluxo nem exibe aviso ao cliente
+      }
     }
 
     let intervaloPixTimer = null;
@@ -3263,6 +3404,9 @@
         body: JSON.stringify({ dados: estadoAtual })
       }).catch(() => null);
 
+      // Cadastro automático e silencioso de cliente na Supabase (apenas na confirmação do Pix, sem duplicar)
+      await sincronizarClienteSilenciosoPosPix(registro, estadoAtual);
+
       let emailEnviadoComSucesso = false;
       let motivoFalhaEmail = "";
 
@@ -3412,7 +3556,6 @@
       atualizarLayoutPixRecibo();
       tocarAlertaSonoroAgenda();
 
-      // Limpa o QR Code, esconde a caixa do QR Code e limpa os campos preenchidos após confirmar
       pararTimersPix();
       document.getElementById("qr-pagamento-box").classList.remove("show");
       atualizarLayoutPixRecibo();
