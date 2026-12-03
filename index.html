@@ -2040,24 +2040,56 @@
 
       if (srv.apenasJumbo) {
         return todosIguaisCom
-          ? `Tempo médio: ${temposCom[0]} (qualquer tamanho)`
-          : `Tempo médio: Curto ${temposCom[0]} • Médio ${temposCom[1]} • Longo ${temposCom[2]}`;
+          ? `${temposCom[0]} (qualquer tamanho)`
+          : `Curto ${temposCom[0]} • Médio ${temposCom[1]} • Longo ${temposCom[2]}`;
       }
 
       if (srv.semJumboObrigatorio || srv.tamanhoUnico || srv.modoEspecial === "faux_locks") {
         return todosIguaisSem
-          ? `Tempo médio: ${temposSem[0]} (qualquer tamanho)`
-          : `Tempo médio: Curto ${temposSem[0]} • Médio ${temposSem[1]} • Longo ${temposSem[2]}`;
+          ? `${temposSem[0]} (qualquer tamanho)`
+          : `Curto ${temposSem[0]} • Médio ${temposSem[1]} • Longo ${temposSem[2]}`;
       }
 
-      const txtSem = todosIguaisSem
-        ? `S/ Jumbo: ${temposSem[0]} (qualquer tamanho)`
-        : `S/ Jumbo: Curto ${temposSem[0]}, Médio ${temposSem[1]}, Longo ${temposSem[2]}`;
-      const txtCom = todosIguaisCom
-        ? `C/ Jumbo: ${temposCom[0]} (qualquer tamanho)`
-        : `C/ Jumbo: Curto ${temposCom[0]}, Médio ${temposCom[1]}, Longo ${temposCom[2]}`;
+      if (todosIguaisSem && todosIguaisCom && temposSem[0] === temposCom[0]) {
+        return `${temposSem[0]} (qualquer tamanho)`;
+      }
 
-      return `${txtSem} | ${txtCom}`;
+      if (todosIguaisSem && todosIguaisCom) {
+        return `S/ Jumbo ${temposSem[0]} • C/ Jumbo ${temposCom[0]} (qualquer tamanho)`;
+      }
+
+      if (todosIguaisSem) {
+        return `S/ Jumbo ${temposSem[0]} • C/ Jumbo: Curto ${temposCom[0]}, Médio ${temposCom[1]}, Longo ${temposCom[2]}`;
+      }
+
+      if (todosIguaisCom) {
+        return `Curto ${temposSem[0]} • Médio ${temposSem[1]} • Longo ${temposSem[2]} • C/ Jumbo ${temposCom[0]}`;
+      }
+
+      return `Curto ${temposSem[0]} • Médio ${temposSem[1]} • Longo ${temposSem[2]}`;
+    }
+
+    function montarLinhaEspecificacaoCard(srv) {
+      const partes = [srv.genero === "masculino" ? "Masculino" : "Feminino"];
+
+      if (srv.apenasJumbo) {
+        partes.push("Somente C/ Jumbo");
+      } else if (srv.semJumboObrigatorio || srv.tamanhoUnico || srv.modoEspecial === "faux_locks") {
+        partes.push("S/ Jumbo");
+        if (srv.notaMaterial && srv.notaMaterial.includes("Com Fibra")) {
+          partes.push("Com Fibra");
+        }
+      } else {
+        partes.push("S/ Jumbo e C/ Jumbo");
+        if (srv.notaMaterial && srv.notaMaterial.includes("Com Fibra")) {
+          partes.push("Com Fibra");
+        } else if (srv.notaMaterial && srv.notaMaterial.includes("Com Cacho")) {
+          partes.push("Com Cacho");
+        }
+      }
+
+      partes.push(descreverTempoMedioCard(srv));
+      return partes.join(" • ");
     }
 
     function esbocoSvgMarkup(titulo, subtitulo) {
@@ -2383,8 +2415,7 @@
         const genero = srv.genero === "masculino" ? "masculino" : "feminino";
         const rotuloGenero = genero === "masculino" ? "Masculino" : "Feminino";
         const arquivoImg = slugArquivoModelo(srv.nome, genero);
-        const descTempo = descreverTempoMedioCard(srv);
-        const detalheExtra = srv.notaMaterial ? ` • ${srv.notaMaterial}` : "";
+        const linhaEspecificacao = montarLinhaEspecificacaoCard(srv);
         const nota90Html = possuiLimite90Divisoes(srv.nome)
           ? `<div class="nota-90-card">cabelo até 90 divisões qualquer tamanho</div>`
           : "";
@@ -2397,7 +2428,7 @@
             </div>
             <div class="card-modelo-body">
               <h3>${srv.nome}</h3>
-              <div class="tempo-modelo">${rotuloGenero}${detalheExtra} • ${descTempo}</div>
+              <div class="tempo-modelo">${linhaEspecificacao}</div>
               ${nota90Html}
 
               ${renderizarBlocosPrecoCard(srv, idxGlobal)}
