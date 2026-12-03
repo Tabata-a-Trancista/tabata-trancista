@@ -640,25 +640,17 @@
       margin-bottom: 4px;
     }
 
-    .precos-mini.precos-ampliados {
-      flex: 1;
+    .precos-mini.precos-equilibrados {
       gap: 6px;
-      margin-top: 4px;
-      margin-bottom: 6px;
-      align-items: stretch;
+      margin-top: 8px;
+      margin-bottom: 8px;
     }
 
-    .precos-mini.precos-ampliados .tag-preco {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 64px;
-      height: 100%;
-      padding: 8px 6px;
-      font-size: 0.7rem;
-      line-height: 1.3;
-      border-radius: 9px;
+    .precos-mini.precos-equilibrados .tag-preco {
+      padding: 6px 6px;
+      font-size: 0.66rem;
+      line-height: 1.28;
+      border-radius: 8px;
     }
 
     .tag-preco {
@@ -735,11 +727,12 @@
     }
 
     .field input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(1) sepia(1) saturate(4) hue-rotate(6deg) brightness(1.25);
+      filter: invert(0);
+      background-color: #f8d66d;
       opacity: 1;
       cursor: pointer;
-      padding: 2px;
-      border-radius: 4px;
+      padding: 4px;
+      border-radius: 6px;
     }
 
     .field input:focus,
@@ -1111,10 +1104,9 @@
         margin-bottom: 4px;
       }
 
-      .precos-mini.precos-ampliados .tag-preco {
-        min-height: 44px;
-        padding: 5px 5px;
-        font-size: 0.64rem;
+      .precos-mini.precos-equilibrados .tag-preco {
+        padding: 4px 5px;
+        font-size: 0.62rem;
       }
 
       .tag-preco {
@@ -2393,7 +2385,7 @@
       if (srv.modoEspecial === "faux_locks") {
         return `
           <div class="bloco-jumbo-cat">Faux Locks (Com Fibra — clique para agendar):</div>
-          <div class="precos-mini precos-ampliados" style="grid-template-columns: 1fr 1fr;">
+          <div class="precos-mini precos-equilibrados" style="grid-template-columns: 1fr 1fr;">
             <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'sem_jumbo')">Tamanho Médio (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(340)}</button>
             <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'longo', 'com_jumbo')">Expandido C/ Jumbo (${formatarDuracaoTexto(srv.longoMin)})<br/>${formatarMoeda(360)}</button>
           </div>
@@ -2405,7 +2397,7 @@
         if (nomeLower === "lateral") {
           return `
             <div class="bloco-jumbo-cat">Tamanho Único • Sem Jumbo (clique para agendar):</div>
-            <div class="precos-mini precos-ampliados" style="grid-template-columns: 1fr;">
+            <div class="precos-mini precos-equilibrados" style="grid-template-columns: 1fr;">
               <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'sem_jumbo')">Tamanho Único (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</button>
             </div>
           `;
@@ -2413,7 +2405,7 @@
         const labelDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
         return `
           <div class="bloco-jumbo-cat">Tamanho Único • Sem Jumbo (clique para agendar):</div>
-          <div class="precos-mini precos-ampliados" style="grid-template-columns: 1fr 1fr;">
+          <div class="precos-mini precos-equilibrados" style="grid-template-columns: 1fr 1fr;">
             <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'sem_jumbo')">Simples (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</button>
             <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'sem_jumbo')">${labelDesenhado} (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(srv.precoMedio)}</button>
           </div>
