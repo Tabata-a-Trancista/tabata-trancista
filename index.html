@@ -1,4 +1,4 @@
-<!-- PARTE UM — INÍCIO DO CÓDIGO (PARTE 1) -->
+<!-- PARTE 1 DE 2 — CÓDIGO COMPLETO (PRIMEIRA METADE) -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -557,20 +557,8 @@
       transition: transform 0.25s ease;
     }
 
-    .card-media img.ajuste-auto-cover {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 22%;
-    }
-
-    .card-media img.ajuste-auto-recorte-lateral {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 22%;
-    }
-
+    .card-media img.ajuste-auto-cover,
+    .card-media img.ajuste-auto-recorte-lateral,
     .card-media img.ajuste-auto-contain {
       width: 100%;
       height: 100%;
@@ -829,6 +817,71 @@
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(239, 68, 68, 0.45);
       color: #fecaca;
+    }
+
+    .pos-pix-fluxo-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.5px solid #22c55e;
+      background: rgba(22, 163, 74, 0.12);
+      display: none;
+    }
+
+    .pos-pix-fluxo-box.show {
+      display: block;
+      animation: revealEntrada 0.35s ease;
+    }
+
+    .btn-finalizar-pos-pix {
+      width: 100%;
+      padding: 16px 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+      color: #06130a;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.28);
+      transition: 0.2s ease;
+    }
+
+    .btn-finalizar-pos-pix:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .area-aviso-wpp-pos-pix {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(34, 197, 94, 0.55);
+      display: none;
+    }
+
+    .area-aviso-wpp-pos-pix.show {
+      display: block;
+      animation: revealEntrada 0.3s ease;
+    }
+
+    .btn-avisar-wpp-pos-pix {
+      width: 100%;
+      padding: 15px 14px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #128c7e 0%, #25d366 100%);
+      color: #05140b;
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.26);
+      transition: 0.2s ease;
+    }
+
+    .btn-avisar-wpp-pos-pix:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
     }
 
     .pix-recibo-lado-a-lado {
@@ -1194,7 +1247,6 @@
       cursor: pointer;
     }
 
-    /* === OTIMIZAÇÃO DE ROLAGEM LISA (SEM PISCADA BRANCA) === */
     html {
       background-color: #070709;
       scroll-behavior: smooth;
@@ -1424,7 +1476,7 @@
             <p style="font-size:0.82rem;color:var(--muted);line-height:1.45;margin-bottom:8px;">
               1. Escolha o modelo, tamanho, dia e horário disponível.<br/>
               2. Pague o sinal de 50% via Pix ou envie os detalhes direto no WhatsApp.<br/>
-              3. Após confirmar, baixe o recibo ou envie a confirmação no WhatsApp da Tabata para aviso imediato.
+              3. Após confirmar o Pix, clique em <strong>Finalizar atendimento</strong> para liberar o botão <strong>Avisar agendamento no WhatsApp</strong> e/ou baixar o recibo.
             </p>
             <button type="button" id="btn-enviar-confirmacao-wpp-tabata" class="btn btn-outline-gold" style="width:100%;font-size:0.84rem;padding:9px 12px;" onclick="enviarConfirmacaoAgendamentoWhatsAppTabata()">
               Avisar Agendamento no WhatsApp da Tabata
@@ -1486,6 +1538,29 @@
           </div>
 
           <div id="status-agendamento" class="status-msg"></div>
+
+          <!-- Fluxo liberado APÓS confirmação do pagamento Pix de 50% -->
+          <div id="pos-pix-fluxo-box" class="pos-pix-fluxo-box">
+            <button
+              type="button"
+              id="btn-finalizar-atendimento-pix"
+              class="btn-finalizar-pos-pix"
+              onclick="finalizarAtendimentoPixConfirmado()"
+            >
+              PAGAMENTO CONFIRMADO COM SUCESSO — FINALIZAR ATENDIMENTO
+            </button>
+
+            <div id="area-aviso-wpp-pos-pix" class="area-aviso-wpp-pos-pix">
+              <button
+                type="button"
+                id="btn-avisar-agendamento-pos-pix"
+                class="btn-avisar-wpp-pos-pix"
+                onclick="avisarAgendamentoNoWhatsAppPosPix()"
+              >
+                Avisar agendamento no WhatsApp
+              </button>
+            </div>
+          </div>
 
           <div id="pix-recibo-lado-a-lado" class="pix-recibo-lado-a-lado">
             <div id="qr-pagamento-box" class="qr-pagamento-box">
@@ -1751,7 +1826,7 @@
       },
       {
         genero: "feminino", nome: "Ponytail", notaMaterial: "Somente C/ Jumbo", apenasJumbo: true,
-<!-- FIM DA PARTE UM — PARADA AQUI ATÉ CONFIRMAR A PARTE DOIS --><!-- PARTE DOIS — CONTINUAÇÃO DO CÓDIGO (PARTE 2) -->
+<!-- FIM DA PARTE 1 DE 2 — ME DÊ O OK PARA ENVIAR A PARTE 2 DE 2 INTEIRA --><!-- PARTE DOIS — CONTINUAÇÃO DO CÓDIGO (PARTE 2) -->
         curtoMin: 300, medioMin: 300, longoMin: 300,
         precoCurto: 0, precoMedio: 0, precoLongo: 0,
         jumboCurtoMin: 300, jumboMedioMin: 300, jumboLongoMin: 300,
@@ -1826,14 +1901,14 @@
       {
         genero: "feminino", nome: "Goddess Braids", notaMaterial: "Com Cacho • S/ Jumbo e C/ Jumbo",
         curtoMin: 480, medioMin: 480, longoMin: 480,
-        precoCurto: 260, precoMedio: 310, precoLongo: 360,
+        precoCurto: 260, precoMedio: 310, longoMin: 360,
         jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 290, precoJumboMedio: 340, precoJumboLongo: 390
       },
       {
         genero: "feminino", nome: "Triangle Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
         curtoMin: 480, medioMin: 480, longoMin: 480,
-        precoCurto: 190, precoMedio: 220, precoLongo: 250,
+        precoCurto: 190, precoMedio: 220, longoMin: 250,
         jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 220, precoJumboMedio: 250, precoJumboLongo: 280
       },
@@ -1855,7 +1930,7 @@
       {
         genero: "feminino", nome: "Stitch", notaMaterial: "S/ Jumbo e C/ Jumbo",
         curtoMin: 480, medioMin: 480, longoMin: 480,
-        precoCurto: 150, precoMedio: 180, precoLongo: 220,
+        precoCurto: 150, precoMedio: 180, longoMin: 220,
         jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 200, precoJumboMedio: 230, precoJumboLongo: 270
       },
@@ -2088,24 +2163,46 @@
       } catch (_) {}
     }
 
+    function montarReciboWhatsappConfirmado(r) {
+      const restante = Math.max(0, Number(r.valorTotal || 0) - Number(r.valorSinal || 0));
+      const linhas = [
+        "COMPROVANTE DE AGENDAMENTO — PIX CONFIRMADO",
+        `ID do Pagamento Pix: ${r.paymentId}`,
+        `Titular do Pix: ${TITULAR_PIX_NOME}`,
+        `Cliente: ${r.cliente}`,
+        `Telefone / WhatsApp: ${r.telefone}`,
+        r.cpf ? `CPF: ${r.cpf}` : null,
+        r.endereco ? `Endereço: ${r.endereco}` : null,
+        `Serviço / Cabelo: ${r.servico}`,
+        r.preferencia ? `Observações / Preferência / Cor: ${r.preferencia}` : "Observações / Preferência / Cor: Nenhuma",
+        `Data: ${formatarDataBr(r.data)} às ${r.horaInicio}${r.horaTermino ? ` (término previsto ${r.horaTermino})` : ""}`,
+        r.duracaoMin ? `Duração estimada: ${formatarDuracaoTexto(r.duracaoMin)}` : null,
+        `Valor total: ${formatarMoeda(r.valorTotal)}`,
+        `Sinal pago (50%): ${formatarMoeda(r.valorSinal)}`,
+        `Valor restante no dia: ${formatarMoeda(restante)}`
+      ].filter(Boolean);
+      return encodeURIComponent(linhas.join("\n"));
+    }
+
     function enviarConfirmacaoAgendamentoWhatsAppTabata() {
       if (ultimoResumoConfirmadoObj) {
-        const r = ultimoResumoConfirmadoObj;
-        const msgConfirmada =
-          `Olá Tabata! Pedido concluído com sucesso no site.%0A` +
-          `Cliente: ${r.cliente}%0A` +
-          `Telefone: ${r.telefone}%0A` +
-          `Serviço: ${r.servico}%0A` +
-          `Data: ${formatarDataBr(r.data)} às ${r.horaInicio}%0A` +
-          `Valor total: ${formatarMoeda(r.valorTotal)} | Sinal pago (50%): ${formatarMoeda(r.valorSinal)}%0A` +
-          `ID Pix: ${r.paymentId}`;
+        const msgConfirmada = montarReciboWhatsappConfirmado(ultimoResumoConfirmadoObj);
         window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${msgConfirmada}`, "_blank", "noopener");
         return;
       }
       const det = obterDetalheServico();
       const dataIso = document.getElementById("inp-data").value;
       const nomeCli = document.getElementById("cli-nome").value.trim() || "Cliente";
-      const msgPadrao = `Olá Tabata! Gostaria de confirmar/acompanhar meu agendamento (${det.srv.nome} - ${det.tam}) no dia ${formatarDataBr(dataIso)} às ${horarioSelecionado || "a combinar"} — ${nomeCli}.`;
+      const sinalExato = calcularSinal50PorCento(det.preco);
+      const msgPadrao = [
+        "COMPROVANTE DE AGENDAMENTO — PIX CONFIRMADO",
+        `Titular do Pix: ${TITULAR_PIX_NOME}`,
+        `Cliente: ${nomeCli}`,
+        `Serviço / Cabelo: ${det.srv.nome} (${det.tam})`,
+        `Data: ${formatarDataBr(dataIso)} às ${horarioSelecionado || "a combinar"}`,
+        `Valor total: ${formatarMoeda(det.preco)}`,
+        `Sinal pago (50%): ${formatarMoeda(sinalExato)}`
+      ].join("\n");
       window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(msgPadrao)}`, "_blank", "noopener");
     }
 
@@ -3278,9 +3375,14 @@
       ultimoResumoConfirmadoObj = {
         cliente: registro.cliente,
         telefone: registro.telefone,
+        cpf: registro.cpf,
+        endereco: registro.endereco,
+        preferencia: registro.preferencia,
         servico: registro.servico,
         data: registro.data,
         horaInicio: registro.horaInicio,
+        horaTermino: registro.horaTermino,
+        duracaoMin: registro.duracaoMin,
         valorTotal: registro.valorTotal,
         valorSinal: registro.valorSinal,
         paymentId
