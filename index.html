@@ -1852,7 +1852,7 @@
         precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
       },
 
-      // === MASCULINOS (15 — excluídos Gipsy, Goddess, Lemonade, Entrelace, Crochet, French Curl, Faux Locks + item teste) ===
+      // === MASCULINOS (14 — excluídos Gipsy, Goddess, Lemonade, Entrelace, Crochet, French Curl, Faux Locks) ===
       {
         genero: "masculino", nome: "Boxeadora", notaMaterial: "S/ Jumbo e C/ Jumbo",
         curtoMin: 120, medioMin: 120, longoMin: 120,
@@ -2200,12 +2200,6 @@
 
     function montarLinhaEspecificacaoCard(srv) {
       const partes = [srv.genero === "masculino" ? "Masculino" : "Feminino"];
-
-      if (srv.notaMaterial && srv.notaMaterial.trim().toLowerCase() === "teste") {
-        partes.push("teste");
-        partes.push(descreverTempoMedioCard(srv));
-        return partes.join(" • ");
-      }
 
       if (srv.apenasJumbo) {
         partes.push("Somente C/ Jumbo");
@@ -2784,21 +2778,21 @@
 
       if (comJumbo) {
         if (tamKey === "curto") {
-          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboCurtoMin || srv.curtoMin || 120, preco: srv.precoJumboCurto ?? srv.precoCurto ?? 0 };
+          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboCurtoMin || srv.curtoMin || 120, preco: srv.precoJumboCurto || srv.precoCurto || 0 };
         }
         if (tamKey === "longo") {
-          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboLongoMin || srv.longoMin || 240, preco: srv.precoJumboLongo ?? srv.precoLongo ?? 0 };
+          return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboLongoMin || srv.longoMin || 240, preco: srv.precoJumboLongo || srv.precoLongo || 0 };
         }
-        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboMedioMin || srv.medioMin || 180, preco: srv.precoJumboMedio ?? srv.precoMedio ?? 0 };
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.jumboMedioMin || srv.medioMin || 180, preco: srv.precoJumboMedio || srv.precoMedio || 0 };
       }
 
       if (tamKey === "curto") {
-        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.curtoMin || 120, preco: srv.precoCurto ?? 0 };
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.curtoMin || 120, preco: srv.precoCurto || 0 };
       }
       if (tamKey === "longo") {
-        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.longoMin || 240, preco: srv.precoLongo ?? 0 };
+        return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.longoMin || 240, preco: srv.precoLongo || 0 };
       }
-      return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.medioMin || 180, preco: srv.precoMedio ?? 0 };
+      return { srv, tam: `${rotuloTam} • ${rotuloJumbo}`, durMin: srv.medioMin || 180, preco: srv.precoMedio || 0 };
     }
 
     function ehFolgaFixaDataIso(dataIso) {
@@ -3040,12 +3034,45 @@
         body: JSON.stringify({ dados: estadoAtual })
       }).catch(() => null);
 
-      await chamarFuncaoPix({
-        acao: "notificar_email",
-        para: EMAIL_NOTIFICACAO_TABATA,
-        paymentId,
-        agendamento: registro
-      }).catch(() => null);
+      let emailEnviadoComSucesso = false;
+      let motivoFalhaEmail = "";
+
+      const assuntoEmail = `Novo agendamento confirmado — ${registro.cliente} (${formatarDataBr(registro.data)} às ${registro.horaInicio})`;
+      const corpoEmailTexto = [
+        "Novo agendamento confirmado no site Tabata A Transcista!",
+        "",
+        `ID do Pagamento Pix: ${paymentId}`,
+        `Titular do Pix: ${TITULAR_PIX_NOME}`,
+        `Cliente: ${registro.cliente}`,
+        `Telefone/WhatsApp: ${registro.telefone}`,
+        registro.cpf ? `CPF: ${registro.cpf}` : null,
+        registro.endereco ? `Endereço: ${registro.endereco}` : null,
+        registro.preferencia ? `Preferência/Cor: ${registro.preferencia}` : null,
+        `Serviço: ${registro.servico}`,
+        `Data e Horário: ${formatarDataBr(registro.data)} às ${registro.horaInicio}${registro.horaTermino ? ` (término previsto ${registro.horaTermino})` : ""}`,
+        `Duração estimada: ${formatarDuracaoTexto(registro.duracaoMin)}`,
+        `Valor total: ${formatarMoeda(registro.valorTotal)}`,
+        `Sinal pago (50%): ${formatarMoeda(registro.valorSinal)}`
+      ].filter(Boolean).join("\n");
+
+      try {
+        const respEmail = await chamarFuncaoPix({
+          acao: "notificar_email_dona",
+          destinatario: EMAIL_NOTIFICACAO_TABATA,
+          para: EMAIL_NOTIFICACAO_TABATA,
+          assunto: assuntoEmail,
+          mensagem: corpoEmailTexto,
+          paymentId,
+          agendamento: registro
+        });
+        if (respEmail && (respEmail.ok !== false && !respEmail.error)) {
+          emailEnviadoComSucesso = true;
+        } else {
+          motivoFalhaEmail = (respEmail && respEmail.error) || "Rota Gmail/SMTP não configurada na Edge Function pagamento-pix";
+        }
+      } catch (errEmail) {
+        motivoFalhaEmail = errEmail && errEmail.message ? errEmail.message : "Rota Gmail/SMTP não configurada na Edge Function pagamento-pix";
+      }
 
       const avulsoDivisoes = possuiLimite90Divisoes(registro.servico)
         ? "Limite contratado: até 90 divisões. Caso deseje mais divisões, haverá acréscimo referente às divisões."
@@ -3055,7 +3082,9 @@
         "TABATA A TRANSCISTA — COMPROVANTE DE AGENDAMENTO",
         `Pagamento Pix Confirmado (ID: ${paymentId})`,
         `Pix feito no nome de ${TITULAR_PIX_NOME}`,
-        `Notificação registrada para: ${EMAIL_NOTIFICACAO_TABATA}`,
+        emailEnviadoComSucesso
+          ? `E-mail de aviso enviado para: ${EMAIL_NOTIFICACAO_TABATA}`
+          : `Aviso por e-mail para ${EMAIL_NOTIFICACAO_TABATA}: pendente de configuração Gmail/SMTP na Edge Function (${motivoFalhaEmail})`,
         `Cliente: ${registro.cliente}`,
         `Telefone: ${registro.telefone}`,
         registro.cpf ? `CPF: ${registro.cpf}` : null,
@@ -3071,7 +3100,29 @@
 
       document.getElementById("recibo-conteudo").textContent = ultimoReciboTexto;
       document.getElementById("recibo-box").classList.add("show");
-      mostrarStatus("Pagamento confirmado! Agendamento registrado e recibo gerado.", "ok");
+
+      // Limpa o QR Code, esconde a caixa do QR Code e limpa os campos preenchidos após confirmar
+      pararTimersPix();
+      document.getElementById("qr-pagamento-box").classList.remove("show");
+      document.getElementById("qr-visual").innerHTML = "";
+      document.getElementById("pix-copia-cola").value = "";
+      document.getElementById("timer-pix").textContent = "";
+      document.getElementById("status-pix-polling").textContent = "";
+      document.getElementById("cli-nome").value = "";
+      document.getElementById("cli-cpf").value = "";
+      document.getElementById("cli-tel").value = "";
+      document.getElementById("cli-end").value = "";
+      document.getElementById("cli-pref").value = "";
+      const chkTamEl = document.getElementById("aceite-tamanho-cabelo");
+      const chkSinEl = document.getElementById("aceite-sinal-50");
+      if (chkTamEl) chkTamEl.checked = false;
+      if (chkSinEl) chkSinEl.checked = false;
+
+      if (emailEnviadoComSucesso) {
+        mostrarStatus(`Pagamento confirmado! Agendamento salvo, e-mail enviado para ${EMAIL_NOTIFICACAO_TABATA} e recibo gerado.`, "ok");
+      } else {
+        mostrarStatus(`Pagamento confirmado e agendamento salvo! Recibo gerado (falta configurar Gmail/SMTP na Edge Function para ${EMAIL_NOTIFICACAO_TABATA}).`, "ok");
+      }
       await carregarDadosSupabase(false);
     }
 
