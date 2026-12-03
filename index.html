@@ -1958,7 +1958,40 @@
     ];
 
     function mesclarServicosComPadrao(servicosRemotos = []) {
-      return SERVICOS_PADRAO.map(padrao => ({ ...padrao }));
+      const base = SERVICOS_PADRAO.map(padrao => ({ ...padrao }));
+      if (!Array.isArray(servicosRemotos) || servicosRemotos.length === 0) {
+        return base;
+      }
+      const norm = v => String(v || "").trim().toLowerCase();
+      servicosRemotos.forEach(rem => {
+        if (!rem || typeof rem !== "object") return;
+        const nomeRem = norm(rem.nome || rem.servico);
+        if (!nomeRem) return;
+        const genRem = norm(rem.genero || rem.categoria || "feminino").includes("masc") ? "masculino" : "feminino";
+        const idx = base.findIndex(item => norm(item.nome) === nomeRem && norm(item.genero) === genRem);
+        if (idx >= 0) {
+          if (rem.ativo === false) {
+            base.splice(idx, 1);
+            return;
+          }
+          base[idx] = {
+            ...base[idx],
+            curtoMin: Number(rem.curtoMin ?? rem.curto_min ?? base[idx].curtoMin),
+            medioMin: Number(rem.medioMin ?? rem.medio_min ?? base[idx].medioMin),
+            longoMin: Number(rem.longoMin ?? rem.longo_min ?? base[idx].longoMin),
+            precoCurto: Number(rem.precoCurto ?? rem.preco_curto ?? base[idx].precoCurto),
+            precoMedio: Number(rem.precoMedio ?? rem.preco_medio ?? base[idx].precoMedio),
+            precoLongo: Number(rem.precoLongo ?? rem.preco_longo ?? base[idx].precoLongo),
+            jumboCurtoMin: Number(rem.jumboCurtoMin ?? rem.jumbo_curto_min ?? base[idx].jumboCurtoMin),
+            jumboMedioMin: Number(rem.jumboMedioMin ?? rem.jumbo_medio_min ?? base[idx].jumboMedioMin),
+            jumboLongoMin: Number(rem.jumboLongoMin ?? rem.jumbo_longo_min ?? base[idx].jumboLongoMin),
+            precoJumboCurto: Number(rem.precoJumboCurto ?? rem.preco_jumbo_curto ?? base[idx].precoJumboCurto),
+            precoJumboMedio: Number(rem.precoJumboMedio ?? rem.preco_jumbo_medio ?? base[idx].precoJumboMedio),
+            precoJumboLongo: Number(rem.precoJumboLongo ?? rem.preco_jumbo_longo ?? base[idx].precoJumboLongo)
+          };
+        }
+      });
+      return base;
     }
 
     let estadoSite = {
@@ -2985,6 +3018,13 @@
       await sbFetch("agenda_estado?id=eq.principal", {
         method: "PATCH",
         body: JSON.stringify({ dados: estadoAtual })
+      }).catch(() => null);
+
+      await chamarFuncaoPix({
+        acao: "notificar_email",
+        para: EMAIL_NOTIFICACAO_TABATA,
+        paymentId,
+        agendamento: registro
       }).catch(() => null);
 
       const avulsoDivisoes = possuiLimite90Divisoes(registro.servico)
