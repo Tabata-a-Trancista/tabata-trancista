@@ -588,6 +588,16 @@
 
     .card-modelo-body {
       padding: 10px 11px 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-modelo-topo {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
     }
 
     .card-modelo h3 {
@@ -649,6 +659,22 @@
       color: #09080b;
       border-color: transparent;
       transform: translateY(-1px);
+    }
+
+    .respiro-card-unico {
+      flex: 1;
+      margin: 6px 0;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: rgba(248, 214, 109, 0.05);
+      border: 1px dashed rgba(248, 214, 109, 0.22);
+      color: var(--muted);
+      font-size: 0.66rem;
+      line-height: 1.32;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
     .agenda-layout {
@@ -1083,6 +1109,12 @@
         padding: 2px 4px;
       }
 
+      .respiro-card-unico {
+        margin: 4px 0;
+        padding: 6px;
+        font-size: 0.6rem;
+      }
+
       .form-grid,
       .acoes-conclusao {
         grid-template-columns: 1fr;
@@ -1162,7 +1194,7 @@
       </div>
 
       <div class="header-right">
-        <div id="radio-pop-widget" class="radio-pop-box" title="Rádio Pop — 20 faixas intercaladas">
+        <div id="radio-pop-widget" class="radio-pop-box" title="Rádio Pop — 20 faixas completas intercaladas">
           <div class="vinil-disco" aria-hidden="true"></div>
           <div class="equalizer-barras" aria-hidden="true">
             <span class="barra-audio"></span>
@@ -1481,6 +1513,7 @@
       if (!audio) return;
       indiceRadioAtual = ((idx % FAIXAS_RADIO_POP.length) + FAIXAS_RADIO_POP.length) % FAIXAS_RADIO_POP.length;
       const faixa = FAIXAS_RADIO_POP[indiceRadioAtual];
+      audio.loop = false;
       audio.src = faixa.arquivo;
       audio.volume = VOLUME_RADIO_POP;
       atualizarEstadoVisualRadio();
@@ -1493,6 +1526,7 @@
       const audio = document.getElementById("audio-radio-pop");
       if (!audio) return;
       siteEncerradoOuOculto = false;
+      audio.loop = false;
       audio.volume = VOLUME_RADIO_POP;
       if (!audio.getAttribute("src")) {
         carregarFaixaRadio(indiceRadioAtual, true);
@@ -1561,6 +1595,7 @@
       const audio = document.getElementById("audio-radio-pop");
       if (!audio) return;
       siteEncerradoOuOculto = false;
+      audio.loop = false;
       audio.volume = VOLUME_RADIO_POP;
       embaralharIndicesRadio(-1);
       indiceRadioAtual = radioEmModoIntercalado && filaAleatoriaRadio.length > 0
@@ -1569,6 +1604,7 @@
       carregarFaixaRadio(indiceRadioAtual, false);
 
       audio.addEventListener("play", () => {
+        audio.loop = false;
         audio.volume = VOLUME_RADIO_POP;
         atualizarEstadoVisualRadio();
       });
@@ -1656,9 +1692,9 @@
       },
       {
         genero: "feminino", nome: "Boho Braids", notaMaterial: "Com Fibra • S/ Jumbo e C/ Jumbo",
-        curtoMin: 240, medioMin: 300, longoMin: 360,
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 250, precoMedio: 280, precoLongo: 350,
-        jumboCurtoMin: 240, jumboMedioMin: 300, jumboLongoMin: 360,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 270, precoJumboMedio: 300, precoJumboLongo: 380
       },
       {
@@ -1670,107 +1706,107 @@
       },
       {
         genero: "feminino", nome: "Gipsy Braids", notaMaterial: "Com Fibra • S/ Jumbo e C/ Jumbo",
-        curtoMin: 240, medioMin: 300, longoMin: 360,
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 290, precoMedio: 340, precoLongo: 390,
-        jumboCurtoMin: 240, jumboMedioMin: 300, jumboLongoMin: 360,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 320, precoJumboMedio: 370, precoJumboLongo: 420
       },
       {
-        genero: "feminino", nome: "Topo", notaMaterial: "Tamanho Único • Simples R$ 30 / Desenhado R$ 50",
+        genero: "feminino", nome: "Topo", notaMaterial: "Tamanho Único • Simples 40m / Desenhada 1h30",
         tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 120, longoMin: 120,
+        curtoMin: 40, medioMin: 90, longoMin: 90,
         precoCurto: 30, precoMedio: 50, precoLongo: 50,
-        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        jumboCurtoMin: 40, jumboMedioMin: 90, jumboLongoMin: 90,
         precoJumboCurto: 30, precoJumboMedio: 50, precoJumboLongo: 50
       },
       {
-        genero: "feminino", nome: "Lateral", notaMaterial: "Tamanho Único • R$ 30,00",
+        genero: "feminino", nome: "Lateral", notaMaterial: "Tamanho Único • 40m • R$ 30,00",
         tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 120, longoMin: 120,
+        curtoMin: 40, medioMin: 40, longoMin: 40,
         precoCurto: 30, precoMedio: 30, precoLongo: 30,
-        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        jumboCurtoMin: 40, jumboMedioMin: 40, jumboLongoMin: 40,
         precoJumboCurto: 30, precoJumboMedio: 30, precoJumboLongo: 30
       },
       {
-        genero: "feminino", nome: "Topo Todo", notaMaterial: "Tamanho Único • Simples R$ 40 / Desenhado R$ 55",
+        genero: "feminino", nome: "Topo Todo", notaMaterial: "Tamanho Único • Simples 50m / Desenhada 2h",
         tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 120, longoMin: 120,
+        curtoMin: 50, medioMin: 120, longoMin: 120,
         precoCurto: 40, precoMedio: 55, precoLongo: 55,
-        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        jumboCurtoMin: 50, jumboMedioMin: 120, jumboLongoMin: 120,
         precoJumboCurto: 40, precoJumboMedio: 55, precoJumboLongo: 55
       },
       {
         genero: "feminino", nome: "Knotless Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 240, medioMin: 300, longoMin: 360,
+        curtoMin: 360, medioMin: 420, longoMin: 480,
         precoCurto: 160, precoMedio: 180, precoLongo: 200,
-        jumboCurtoMin: 240, jumboMedioMin: 300, jumboLongoMin: 360,
+        jumboCurtoMin: 360, jumboMedioMin: 420, jumboLongoMin: 480,
         precoJumboCurto: 240, precoJumboMedio: 280, precoJumboLongo: 320
       },
       {
         genero: "feminino", nome: "Goddess Braids", notaMaterial: "Com Cacho • S/ Jumbo e C/ Jumbo",
-        curtoMin: 240, medioMin: 300, longoMin: 360,
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 260, precoMedio: 310, precoLongo: 360,
-        jumboCurtoMin: 240, jumboMedioMin: 300, jumboLongoMin: 360,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 290, precoJumboMedio: 340, precoJumboLongo: 390
       },
       {
         genero: "feminino", nome: "Triangle Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 240, medioMin: 300, longoMin: 360,
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 190, precoMedio: 220, precoLongo: 250,
-        jumboCurtoMin: 240, jumboMedioMin: 300, jumboLongoMin: 360,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 220, precoJumboMedio: 250, precoJumboLongo: 280
       },
       {
-        genero: "feminino", nome: "Tiara", notaMaterial: "Tamanho Único • Simples R$ 50 / Desenhada R$ 70",
+        genero: "feminino", nome: "Tiara", notaMaterial: "Tamanho Único • Simples 1h / Desenhado 2h",
         tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 120, longoMin: 120,
+        curtoMin: 60, medioMin: 120, longoMin: 120,
         precoCurto: 50, precoMedio: 70, precoLongo: 70,
-        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        jumboCurtoMin: 60, jumboMedioMin: 120, jumboLongoMin: 120,
         precoJumboCurto: 50, precoJumboMedio: 70, precoJumboLongo: 70
       },
       {
         genero: "feminino", nome: "Ghana Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 120, medioMin: 180, longoMin: 240,
+        curtoMin: 360, medioMin: 360, longoMin: 360,
         precoCurto: 60, precoMedio: 80, precoLongo: 120,
-        jumboCurtoMin: 120, jumboMedioMin: 180, jumboLongoMin: 240,
+        jumboCurtoMin: 360, jumboMedioMin: 360, jumboLongoMin: 360,
         precoJumboCurto: 80, precoJumboMedio: 100, precoJumboLongo: 140
       },
       {
         genero: "feminino", nome: "Stitch", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 120, medioMin: 180, longoMin: 240,
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 150, precoMedio: 180, precoLongo: 220,
-        jumboCurtoMin: 120, jumboMedioMin: 180, jumboLongoMin: 240,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 200, precoJumboMedio: 230, precoJumboLongo: 270
       },
       {
-        genero: "feminino", nome: "Faux Locks", notaMaterial: "Com Fibra • Médio R$ 340 / Expandido C/ Jumbo R$ 360",
+        genero: "feminino", nome: "Faux Locks", notaMaterial: "Com Fibra • 6h Qualquer Tamanho",
         modoEspecial: "faux_locks",
-        curtoMin: 240, medioMin: 240, longoMin: 360,
+        curtoMin: 360, medioMin: 360, longoMin: 360,
         precoCurto: 340, precoMedio: 340, precoLongo: 360,
-        jumboCurtoMin: 240, jumboMedioMin: 240, jumboLongoMin: 360,
+        jumboCurtoMin: 360, jumboMedioMin: 360, jumboLongoMin: 360,
         precoJumboCurto: 360, precoJumboMedio: 360, precoJumboLongo: 360
       },
       {
-        genero: "feminino", nome: "Lemonade", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 120, medioMin: 180, longoMin: 240,
+        genero: "feminino", nome: "Lemonade", notaMaterial: "S/ Jumbo e C/ Jumbo • 8h Qualquer Tamanho",
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 200, precoMedio: 240, precoLongo: 300,
-        jumboCurtoMin: 120, jumboMedioMin: 180, jumboLongoMin: 240,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
       },
       {
-        genero: "feminino", nome: "Entrelace com Fibra", notaMaterial: "Com Fibra • Sem Jumbo",
+        genero: "feminino", nome: "Entrelace com Fibra", notaMaterial: "Com Fibra • Sem Jumbo • 6h Qualquer Tamanho",
         semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 180, longoMin: 240,
+        curtoMin: 360, medioMin: 360, longoMin: 360,
         precoCurto: 260, precoMedio: 320, precoLongo: 380,
-        jumboCurtoMin: 120, jumboMedioMin: 180, jumboLongoMin: 240,
+        jumboCurtoMin: 360, jumboMedioMin: 360, jumboLongoMin: 360,
         precoJumboCurto: 260, precoJumboMedio: 320, precoJumboLongo: 380
       },
       {
-        genero: "feminino", nome: "Crochet Braids com Fibra", notaMaterial: "Com Fibra • Sem Jumbo",
+        genero: "feminino", nome: "Crochet Braids com Fibra", notaMaterial: "Com Fibra • Sem Jumbo • 6h Qualquer Tamanho",
         semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 180, longoMin: 240,
+        curtoMin: 360, medioMin: 360, longoMin: 360,
         precoCurto: 230, precoMedio: 270, precoLongo: 330,
-        jumboCurtoMin: 120, jumboMedioMin: 180, jumboLongoMin: 240,
+        jumboCurtoMin: 360, jumboMedioMin: 360, jumboLongoMin: 360,
         precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
       },
 
@@ -1811,70 +1847,70 @@
         precoJumboCurto: 200, precoJumboMedio: 260, precoJumboLongo: 310
       },
       {
-        genero: "masculino", nome: "Boho Braids", notaMaterial: "Com Fibra • S/ Jumbo e C/ Jumbo",
-        curtoMin: 120, medioMin: 180, longoMin: 240,
+        genero: "masculino", nome: "Boho Braids", notaMaterial: "Com Fibra • S/ Jumbo e C/ Jumbo • 8h Qualquer Tamanho",
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 200, precoMedio: 240, precoLongo: 280,
-        jumboCurtoMin: 120, jumboMedioMin: 180, jumboLongoMin: 240,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 220, precoJumboMedio: 260, precoJumboLongo: 320
       },
       {
-        genero: "masculino", nome: "Topo", notaMaterial: "Tamanho Único • Simples R$ 30 / Desenhado R$ 50",
+        genero: "masculino", nome: "Topo", notaMaterial: "Tamanho Único • Simples 40m / Desenhada 1h30",
         tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 120, longoMin: 120,
+        curtoMin: 40, medioMin: 90, longoMin: 90,
         precoCurto: 30, precoMedio: 50, precoLongo: 50,
-        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        jumboCurtoMin: 40, jumboMedioMin: 90, jumboLongoMin: 90,
         precoJumboCurto: 30, precoJumboMedio: 50, precoJumboLongo: 50
       },
       {
-        genero: "masculino", nome: "Lateral", notaMaterial: "Tamanho Único • R$ 30,00",
+        genero: "masculino", nome: "Lateral", notaMaterial: "Tamanho Único • 40m • R$ 30,00",
         tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 120, longoMin: 120,
+        curtoMin: 40, medioMin: 40, longoMin: 40,
         precoCurto: 30, precoMedio: 30, precoLongo: 30,
-        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        jumboCurtoMin: 40, jumboMedioMin: 40, jumboLongoMin: 40,
         precoJumboCurto: 30, precoJumboMedio: 30, precoJumboLongo: 30
       },
       {
-        genero: "masculino", nome: "Topo Todo", notaMaterial: "Tamanho Único • Simples R$ 40 / Desenhado R$ 55",
+        genero: "masculino", nome: "Topo Todo", notaMaterial: "Tamanho Único • Simples 50m / Desenhada 2h",
         tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 120, longoMin: 120,
+        curtoMin: 50, medioMin: 120, longoMin: 120,
         precoCurto: 40, precoMedio: 55, precoLongo: 55,
-        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        jumboCurtoMin: 50, jumboMedioMin: 120, jumboLongoMin: 120,
         precoJumboCurto: 40, precoJumboMedio: 55, precoJumboLongo: 55
       },
       {
         genero: "masculino", nome: "Knotless Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 180, medioMin: 240, longoMin: 300,
+        curtoMin: 360, medioMin: 420, longoMin: 480,
         precoCurto: 140, precoMedio: 160, precoLongo: 200,
-        jumboCurtoMin: 180, jumboMedioMin: 240, jumboLongoMin: 300,
+        jumboCurtoMin: 360, jumboMedioMin: 420, jumboLongoMin: 480,
         precoJumboCurto: 200, precoJumboMedio: 260, precoJumboLongo: 310
       },
       {
-        genero: "masculino", nome: "Triangle Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 180, medioMin: 240, longoMin: 300,
+        genero: "masculino", nome: "Triangle Braids", notaMaterial: "S/ Jumbo e C/ Jumbo • 8h Qualquer Tamanho",
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 180, precoMedio: 210, precoLongo: 240,
-        jumboCurtoMin: 180, jumboMedioMin: 240, jumboLongoMin: 300,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 210, precoJumboMedio: 240, precoJumboLongo: 270
       },
       {
-        genero: "masculino", nome: "Tiara", notaMaterial: "Tamanho Único • Simples R$ 50 / Desenhada R$ 70",
+        genero: "masculino", nome: "Tiara", notaMaterial: "Tamanho Único • Simples 1h / Desenhado 2h",
         tamanhoUnico: true, semJumboObrigatorio: true,
-        curtoMin: 120, medioMin: 120, longoMin: 120,
+        curtoMin: 60, medioMin: 120, longoMin: 120,
         precoCurto: 50, precoMedio: 70, precoLongo: 70,
-        jumboCurtoMin: 120, jumboMedioMin: 120, jumboLongoMin: 120,
+        jumboCurtoMin: 60, jumboMedioMin: 120, jumboLongoMin: 120,
         precoJumboCurto: 50, precoJumboMedio: 70, precoJumboLongo: 70
       },
       {
-        genero: "masculino", nome: "Ghana Braids", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 120, medioMin: 180, longoMin: 240,
+        genero: "masculino", nome: "Ghana Braids", notaMaterial: "S/ Jumbo e C/ Jumbo • 6h Qualquer Tamanho",
+        curtoMin: 360, medioMin: 360, longoMin: 360,
         precoCurto: 60, precoMedio: 80, precoLongo: 120,
-        jumboCurtoMin: 120, jumboMedioMin: 180, jumboLongoMin: 240,
+        jumboCurtoMin: 360, jumboMedioMin: 360, jumboLongoMin: 360,
         precoJumboCurto: 80, precoJumboMedio: 100, precoJumboLongo: 140
       },
       {
-        genero: "masculino", nome: "Stitch", notaMaterial: "S/ Jumbo e C/ Jumbo",
-        curtoMin: 120, medioMin: 180, longoMin: 240,
+        genero: "masculino", nome: "Stitch", notaMaterial: "S/ Jumbo e C/ Jumbo • 8h Qualquer Tamanho",
+        curtoMin: 480, medioMin: 480, longoMin: 480,
         precoCurto: 140, precoMedio: 170, precoLongo: 210,
-        jumboCurtoMin: 120, jumboMedioMin: 180, jumboLongoMin: 240,
+        jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
         precoJumboCurto: 190, precoJumboMedio: 220, precoJumboLongo: 260
       }
     ];
@@ -2028,10 +2064,21 @@
       const total = Number(min || 0);
       const h = Math.floor(total / 60);
       const m = total % 60;
+      if (h === 0) return `${m}min`;
+      if (m === 0) return `${h}h`;
       return `${h}h${String(m).padStart(2, "0")}`;
     }
 
     function descreverTempoMedioCard(srv) {
+      if (srv.tamanhoUnico) {
+        const nomeLower = srv.nome.toLowerCase();
+        if (nomeLower === "lateral") {
+          return `Tamanho único • ${formatarDuracaoTexto(srv.curtoMin)}`;
+        }
+        const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
+        return `Simples ${formatarDuracaoTexto(srv.curtoMin)} • ${rotuloDesenhado} ${formatarDuracaoTexto(srv.medioMin)}`;
+      }
+
       const temposSem = [srv.curtoMin, srv.medioMin, srv.longoMin].map(v => formatarDuracaoTexto(v));
       const todosIguaisSem = temposSem[0] === temposSem[1] && temposSem[1] === temposSem[2];
 
@@ -2044,7 +2091,7 @@
           : `Curto ${temposCom[0]} • Médio ${temposCom[1]} • Longo ${temposCom[2]}`;
       }
 
-      if (srv.semJumboObrigatorio || srv.tamanhoUnico || srv.modoEspecial === "faux_locks") {
+      if (srv.semJumboObrigatorio || srv.modoEspecial === "faux_locks") {
         return todosIguaisSem
           ? `${temposSem[0]} (qualquer tamanho)`
           : `Curto ${temposSem[0]} • Médio ${temposSem[1]} • Longo ${temposSem[2]}`;
@@ -2340,8 +2387,8 @@
         return `
           <div class="bloco-jumbo-cat">Faux Locks (Com Fibra — clique para agendar):</div>
           <div class="precos-mini" style="grid-template-columns: 1fr 1fr;">
-            <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'sem_jumbo')">Tamanho Médio<br/>${formatarMoeda(340)}</button>
-            <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'longo', 'com_jumbo')">Expandido C/ Jumbo<br/>${formatarMoeda(360)}</button>
+            <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'sem_jumbo')">Tamanho Médio (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(340)}</button>
+            <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'longo', 'com_jumbo')">Expandido C/ Jumbo (${formatarDuracaoTexto(srv.longoMin)})<br/>${formatarMoeda(360)}</button>
           </div>
         `;
       }
@@ -2352,17 +2399,19 @@
           return `
             <div class="bloco-jumbo-cat">Tamanho Único • Sem Jumbo (clique para agendar):</div>
             <div class="precos-mini" style="grid-template-columns: 1fr;">
-              <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'sem_jumbo')">Tamanho Único<br/>${formatarMoeda(srv.precoCurto)}</button>
+              <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'sem_jumbo')">Tamanho Único (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</button>
             </div>
+            <div class="respiro-card-unico">Atendimento rápido e prático • Sem adição de jumbo</div>
           `;
         }
-        const labelDesenhado = nomeLower === "tiara" ? "Desenhada" : "Desenhado";
+        const labelDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
         return `
           <div class="bloco-jumbo-cat">Tamanho Único • Sem Jumbo (clique para agendar):</div>
           <div class="precos-mini" style="grid-template-columns: 1fr 1fr;">
-            <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'sem_jumbo')">Simples<br/>${formatarMoeda(srv.precoCurto)}</button>
-            <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'sem_jumbo')">${labelDesenhado}<br/>${formatarMoeda(srv.precoMedio)}</button>
+            <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'sem_jumbo')">Simples (${formatarDuracaoTexto(srv.curtoMin)})<br/>${formatarMoeda(srv.precoCurto)}</button>
+            <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'sem_jumbo')">${labelDesenhado} (${formatarDuracaoTexto(srv.medioMin)})<br/>${formatarMoeda(srv.precoMedio)}</button>
           </div>
+          <div class="respiro-card-unico">Acabamento limpo • Sem adição de jumbo</div>
         `;
       }
 
@@ -2427,11 +2476,13 @@
               <img src="${arquivoImg}" alt="Modelo ${srv.nome} ${rotuloGenero}" onload="ajustarEnquadramentoAutomatico(this)" onerror="this.style.display='none'" />
             </div>
             <div class="card-modelo-body">
-              <h3>${srv.nome}</h3>
-              <div class="tempo-modelo">${linhaEspecificacao}</div>
-              ${nota90Html}
+              <div class="card-modelo-topo">
+                <h3>${srv.nome}</h3>
+                <div class="tempo-modelo">${linhaEspecificacao}</div>
+                ${nota90Html}
 
-              ${renderizarBlocosPrecoCard(srv, idxGlobal)}
+                ${renderizarBlocosPrecoCard(srv, idxGlobal)}
+              </div>
 
               <button class="btn btn-ouro-glitter" style="width:100%;margin-top:4px;padding:8px 12px;font-size:0.84rem;" onclick="escolherServicoParaAgendar(${idxGlobal})">
                 Escolher este cabelo
@@ -2558,7 +2609,7 @@
         if (nomeLower === "lateral") {
           selTam.innerHTML = `<option value="curto" selected>Tamanho Único</option>`;
         } else {
-          const rotuloDesenhado = nomeLower === "tiara" ? "Desenhada" : "Desenhado";
+          const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
           selTam.innerHTML = `
             <option value="curto" selected>Simples</option>
             <option value="medio">${rotuloDesenhado}</option>
@@ -2608,7 +2659,7 @@
         return {
           srv,
           tam: expandido ? "Tamanho Expandido • Com Jumbo" : "Tamanho Médio • Sem Jumbo",
-          durMin: expandido ? (srv.jumboLongoMin || srv.longoMin || 360) : (srv.medioMin || 240),
+          durMin: expandido ? (srv.jumboLongoMin || srv.longoMin || 360) : (srv.medioMin || 360),
           preco: expandido ? 360 : 340
         };
       }
@@ -2619,16 +2670,16 @@
           return {
             srv,
             tam: "Tamanho Único • Sem Jumbo",
-            durMin: srv.curtoMin || 120,
+            durMin: srv.curtoMin || 40,
             preco: srv.precoCurto || 30
           };
         }
-        const rotuloDesenhado = nomeLower === "tiara" ? "Desenhada" : "Desenhado";
+        const rotuloDesenhado = nomeLower === "tiara" ? "Desenhado" : "Desenhada";
         const isDesenhado = tamKey === "medio";
         return {
           srv,
           tam: `${isDesenhado ? rotuloDesenhado : "Simples"} (Tamanho Único) • Sem Jumbo`,
-          durMin: isDesenhado ? (srv.medioMin || 120) : (srv.curtoMin || 120),
+          durMin: isDesenhado ? (srv.medioMin || 120) : (srv.curtoMin || 40),
           preco: isDesenhado ? (srv.precoMedio || 50) : (srv.precoCurto || 30)
         };
       }
