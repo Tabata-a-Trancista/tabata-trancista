@@ -3191,6 +3191,42 @@
         }, 140);
       }, { passive: true });
     })();
+
+    (function garantirTrocaAutomaticaRadioPop() {
+      let travaTrocaFaixa = false;
+      function avancarParaProximaFaixaSemRepetir() {
+        if (travaTrocaFaixa || siteEncerradoOuOculto) return;
+        const audio = document.getElementById("audio-radio-pop");
+        if (!audio) return;
+        travaTrocaFaixa = true;
+        try { audio.pause(); } catch (_) {}
+        proximaFaixaRadio(true);
+        setTimeout(() => { travaTrocaFaixa = false; }, 650);
+      }
+
+      function vincularMonitorTrocaAutomatica() {
+        const audio = document.getElementById("audio-radio-pop");
+        if (!audio || audio.dataset.autoNextBound === "1") return;
+        audio.dataset.autoNextBound = "1";
+        audio.loop = false;
+
+        audio.addEventListener("ended", () => {
+          avancarParaProximaFaixaSemRepetir();
+        });
+
+        audio.addEventListener("timeupdate", () => {
+          if (siteEncerradoOuOculto || audio.paused) return;
+          const dur = Number(audio.duration);
+          const cur = Number(audio.currentTime);
+          if (Number.isFinite(dur) && dur > 1.2 && Number.isFinite(cur) && cur >= dur - 0.35) {
+            avancarParaProximaFaixaSemRepetir();
+          }
+        });
+      }
+
+      vincularMonitorTrocaAutomatica();
+      setInterval(vincularMonitorTrocaAutomatica, 1500);
+    })();
   </script>
 </body>
 </html>
