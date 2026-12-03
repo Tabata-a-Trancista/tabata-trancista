@@ -29,13 +29,21 @@
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
+    html {
+      background-color: #070709;
+      scroll-behavior: smooth;
+    }
+
     body {
       background: radial-gradient(circle at top right, rgba(248, 214, 109, 0.11), transparent 45%),
                   linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-black) 100%);
+      background-color: #070709;
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
       overflow-x: hidden;
+      backface-visibility: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     @keyframes brilhoOuro {
@@ -123,7 +131,7 @@
       background-clip: text;
       color: transparent;
       animation: brilhoOuro 5s ease infinite;
-      filter: drop-shadow(0 0 8px rgba(248, 214, 109, 0.25));
+      filter: none;
     }
 
     .btn-ouro-glitter {
@@ -146,15 +154,23 @@
         radial-gradient(circle, rgba(255, 248, 200, 0.75) 1px, transparent 1.5px);
       background-size: 26px 26px, 38px 38px;
       background-position: 4px 6px, 16px 14px;
-      animation: glitterPulse 2.4s ease-in-out infinite;
+      animation: none;
+      opacity: 0.7;
+    }
+
+    body.rolando-suave .texto-ouro-glitter,
+    body.rolando-suave .btn-ouro-glitter {
+      animation-play-state: paused;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(7, 7, 9, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(7, 7, 9, 0.98);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transform: translateZ(0);
       border-bottom: 1px solid var(--border-gold);
       padding: 12px 20px;
     }
@@ -360,8 +376,7 @@
       background: var(--gold-grad);
       color: #09080b;
       border-color: transparent;
-    }
-
+    } 
     .container {
       max-width: 1160px;
       margin: 0 auto;
@@ -533,6 +548,9 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      contain: layout style paint;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
 
     .card-media {
@@ -554,6 +572,7 @@
       display: block;
       transform-origin: center 24%;
       transition: transform 0.2s ease;
+      backface-visibility: hidden;
     }
 
     .card-media img.ajuste-auto-cover,
@@ -987,6 +1006,52 @@
       margin-top: 2px;
     }
 
+    .aviso-divisoes-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--border-gold);
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      line-height: 1.35;
+      display: none;
+    }
+
+    .aviso-divisoes-box.show {
+      display: block;
+    }
+
+    .termos-obrigatorios-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .termo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.38;
+      cursor: pointer;
+    }
+
+    .termo-item input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold-bright);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
     .wpp-flutuante {
       position: fixed;
       right: 16px;
@@ -1296,94 +1361,6 @@
         font-size: 0.78rem;
       }
     }
-
-    .aviso-divisoes-box {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(212, 175, 55, 0.1);
-      border: 1px solid var(--border-gold);
-      font-size: 0.78rem;
-      color: var(--gold-bright);
-      line-height: 1.35;
-      display: none;
-    }
-
-    .aviso-divisoes-box.show {
-      display: block;
-    }
-
-    .termos-obrigatorios-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-gold);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .termo-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--text);
-      line-height: 1.38;
-      cursor: pointer;
-    }
-
-    .termo-item input[type="checkbox"] {
-      margin-top: 2px;
-      width: 16px;
-      height: 16px;
-      accent-color: var(--gold-bright);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    html {
-      background-color: #070709;
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background-color: #070709;
-      backface-visibility: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    header {
-      background: rgba(7, 7, 9, 0.98);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      transform: translateZ(0);
-    }
-
-    .card-modelo {
-      contain: layout style paint;
-      transform: translateZ(0);
-      backface-visibility: hidden;
-    }
-
-    .card-media img {
-      backface-visibility: hidden;
-    }
-
-    .texto-ouro-glitter {
-      filter: none;
-    }
-
-    .btn-ouro-glitter::after {
-      animation: none;
-      opacity: 0.7;
-    }
-
-    body.rolando-suave .texto-ouro-glitter,
-    body.rolando-suave .btn-ouro-glitter {
-      animation-play-state: paused;
-    }
   </style>
 </head>
 <body>
@@ -1691,7 +1668,6 @@
     </svg>
     <span>WhatsApp</span>
   </a>
-
   <script>
     const SB_URL = "https://fhgaezrrhddiydtqqoar.supabase.co";
     const SB_KEY = "sb_publishable_pvG6ItIdzc6uY3ZZ3z1hNA_eGECB_Ku";
@@ -2934,12 +2910,11 @@
 
     function formatarMoeda(valor) {
       const n = Number(valor || 0);
-      const frac = n > 0 && n < 1 ? 2 : 2;
       return n.toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL",
-        minimumFractionDigits: frac,
-        maximumFractionDigits: frac
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       });
     }
 
@@ -3574,7 +3549,7 @@
       document.getElementById("res-sinal").textContent = formatarMoeda(calc.valorSinal);
 
       const infoDia = estadoSite.dias[dataIso] || {};
-      obsEl.textContent = "";
+      obsEl.textContent = infoDia.observacao || "";
 
       const { slots, motivo } = gerarSlotsDisponiveis(dataIso, calc.duracaoMin);
       if (!slots.length) {
