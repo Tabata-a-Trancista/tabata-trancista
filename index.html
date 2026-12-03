@@ -1172,6 +1172,49 @@
       flex-shrink: 0;
       cursor: pointer;
     }
+
+    /* === OTIMIZAÇÃO DE ROLAGEM LISA (SEM PISCADA BRANCA) === */
+    html {
+      background-color: #070709;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #070709;
+      backface-visibility: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: rgba(7, 7, 9, 0.98);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transform: translateZ(0);
+    }
+
+    .card-modelo {
+      contain: layout style paint;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    .card-media img {
+      backface-visibility: hidden;
+    }
+
+    .texto-ouro-glitter {
+      filter: none;
+    }
+
+    .btn-ouro-glitter::after {
+      animation: none;
+      opacity: 0.7;
+    }
+
+    body.rolando-suave .texto-ouro-glitter,
+    body.rolando-suave .btn-ouro-glitter {
+      animation-play-state: paused;
+    }
   </style>
 </head>
 <body>
@@ -3134,6 +3177,19 @@
       configurarControlesPorServico();
       carregarDadosSupabase(false);
       setInterval(() => carregarDadosSupabase(false), 15000);
+    })();
+
+    (function otimizarRolagemSuave() {
+      let timerScroll = null;
+      window.addEventListener("scroll", () => {
+        if (!document.body.classList.contains("rolando-suave")) {
+          document.body.classList.add("rolando-suave");
+        }
+        clearTimeout(timerScroll);
+        timerScroll = setTimeout(() => {
+          document.body.classList.remove("rolando-suave");
+        }, 140);
+      }, { passive: true });
     })();
   </script>
 </body>
