@@ -340,32 +340,30 @@ function atualizarContadoresAutomaticosCatalogo() {
 }
 
 function injetarEstiloCurvaturaCatalogo() {
-  let style = document.getElementById("estilo-curvatura-catalogo");
-  if (!style) {
-    style = document.createElement("style");
-    style.id = "estilo-curvatura-catalogo";
-    document.head.appendChild(style);
-  }
+  if (document.getElementById("estilo-curvatura-catalogo")) return;
+  const style = document.createElement("style");
+  style.id = "estilo-curvatura-catalogo";
   style.textContent = `
     .card-media {
-      perspective: 620px;
+      perspective: 780px;
       overflow: hidden;
       border-radius: 14px 14px 0 0;
     }
     .card-media img.foto-modelo-curvada {
-      border-radius: 26px / 14px;
+      border-radius: 24px / 12px;
       transform-style: preserve-3d;
-      animation: girarSuaveProfundidade 5.5s ease-in-out infinite;
+      animation: girarSuaveProfundidade 8.5s ease-in-out infinite;
     }
     @keyframes girarSuaveProfundidade {
       0%, 100% {
-        transform: rotateY(-13deg) scale(1.03);
+        transform: rotateY(-5deg) scale(1.015);
       }
       50% {
-        transform: rotateY(13deg) scale(1.03);
+        transform: rotateY(5deg) scale(1.015);
       }
     }
   `;
+  document.head.appendChild(style);
 }
 
 function escolherNumeroValido(candidatos, fallback) {
@@ -376,6 +374,78 @@ function escolherNumeroValido(candidatos, fallback) {
     }
   }
   return fallback;
+}
+
+function corrigirOrdemPrecosTamanho(curto, medio, longo, fbCurto, fbMedio, fbLongo) {
+  let c = Number.isFinite(Number(curto)) ? Number(curto) : Number(fbCurto || 0);
+  let m = Number.isFinite(Number(medio)) ? Number(medio) : Number(fbMedio || 0);
+  let l = Number.isFinite(Number(longo)) ? Number(longo) : Number(fbLongo || 0);
+
+  if (c === 0.05 && m === 0.05 && l === 0.05) {
+    return { curto: 0.05, medio: 0.05, longo: 0.05 };
+  }
+
+  const fC = Number(fbCurto || 0);
+  const fM = Number(fbMedio || 0);
+  const fL = Number(fbLongo || 0);
+
+  if (fC > 0 && fM > 0 && fL > 0 && fC <= fM && fM <= fL) {
+    if (c <= 0) c = fC;
+    if (m <= 0 || m > l) {
+      if (fM >= c && fM <= (l > 0 ? l : fL)) {
+        m = fM;
+      } else if (l > c) {
+        m = Math.round(((c + l) / 2) / 5) * 5;
+      } else {
+        m = c;
+      }
+    }
+    if (l <= 0 || l < m) {
+      if (fL >= m) {
+        l = fL;
+      } else {
+        l = m + Math.max(20, fL - fM);
+      }
+    }
+    if (c > m) {
+      c = fC <= m ? fC : m;
+    }
+  } else {
+    if (c > m && m > 0) c = m;
+    if (m > l && l > 0) m = l;
+    if (c > l && l > 0) c = l;
+  }
+
+  return { curto: c, medio: m, longo: l };
+}
+
+function normalizarItemPrecos(item, padrao) {
+  const fb = padrao || item;
+  const semOrd = corrigirOrdemPrecosTamanho(
+    item.precoCurto,
+    item.precoMedio,
+    item.precoLongo,
+    fb.precoCurto,
+    fb.precoMedio,
+    fb.precoLongo
+  );
+  item.precoCurto = semOrd.curto;
+  item.precoMedio = semOrd.medio;
+  item.precoLongo = semOrd.longo;
+
+  const comOrd = corrigirOrdemPrecosTamanho(
+    item.precoJumboCurto,
+    item.precoJumboMedio,
+    item.precoJumboLongo,
+    fb.precoJumboCurto,
+    fb.precoJumboMedio,
+    fb.precoJumboLongo
+  );
+  item.precoJumboCurto = comOrd.curto;
+  item.precoJumboMedio = comOrd.medio;
+  item.precoJumboLongo = comOrd.longo;
+
+  return item;
 }
 
 function normalizarChaveModelo(v) {
@@ -400,7 +470,7 @@ function modeloMasculinoExcluido(nomeModelo) {
 function mesclarServicosComPadrao(servicosRemotos = []) {
   const base = SERVICOS_PADRAO
     .filter(padrao => !(padrao.genero === "masculino" && modeloMasculinoExcluido(padrao.nome)))
-    .map(padrao => ({ ...padrao }));
+    .map(padrao => normalizarItemPrecos({ ...padrao }, padrao));
 
   if (!Array.isArray(servicosRemotos) || servicosRemotos.length === 0) {
     return base;
@@ -444,7 +514,7 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     const chave = `${itemPadrao.genero}::${normalizarChaveModelo(itemPadrao.nome)}`;
     const grupo = grupos.get(chave);
     if (!grupo || grupo.linhas.length === 0) {
-      resultado.push(itemPadrao);
+      resultado.push(normalizarItemPrecos(itemPadrao, itemPadrao));
       return;
     }
     grupos.delete(chave);
@@ -577,7 +647,7 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
       }
     }
 
-    resultado.push(item);
+    resultado.push(normalizarItemPrecos(item, itemPadrao));
   });
 
   grupos.forEach(grupo => {
@@ -645,7 +715,7 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
       }
     });
 
-    resultado.push(novo);
+    resultado.push(normalizarItemPrecos(novo, novo));
   });
 
   return resultado;
@@ -715,7 +785,7 @@ function renderizarBlocosPrecoCard(srv, idxGlobal) {
     <div class="bloco-jumbo-cat">Com Jumbo (clique para agendar):</div>
     <div class="precos-mini">
       <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'com_jumbo')">Curto (${formatarDuracaoTexto(srv.jumboCurtoMin)})<br/>${formatarMoeda(srv.precoJumboCurto)}</button>
-      <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'com_jumbo')">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)})<br/>${formatarMoeda(srv.jumboMedioMin)}</button>
+      <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'com_jumbo')">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)})<br/>${formatarMoeda(srv.precoJumboMedio)}</button>
       <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'longo', 'com_jumbo')">Longo (${formatarDuracaoTexto(srv.jumboLongoMin)})<br/>${formatarMoeda(srv.precoJumboLongo)}</button>
     </div>
   `;
