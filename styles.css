@@ -80,6 +80,15 @@
       50% { height: 15px; opacity: 1; }
     }
 
+    @keyframes giroProfundidadeFoto {
+      0%, 100% {
+        transform: perspective(680px) rotateY(-8deg) scale(1.04);
+      }
+      50% {
+        transform: perspective(680px) rotateY(8deg) scale(1.04);
+      }
+    }
+
     .camada-brilhos-entrada {
       position: fixed;
       inset: 0;
@@ -535,6 +544,18 @@
       background: #09080b;
       border-bottom: 1px solid var(--border-gold);
       overflow: hidden;
+      perspective: 720px;
+    }
+
+    .card-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      box-shadow:
+        inset 18px 0 22px -12px rgba(7, 7, 9, 0.78),
+        inset -18px 0 22px -12px rgba(7, 7, 9, 0.78);
     }
 
     .card-media img {
@@ -545,8 +566,10 @@
       object-fit: cover;
       object-position: center 22%;
       display: block;
-      transform-origin: center 24%;
-      transition: transform 0.2s ease;
+      transform-origin: center center;
+      border-radius: 26px / 14px;
+      animation: giroProfundidadeFoto 6.5s ease-in-out infinite;
+      will-change: transform;
     }
 
     .card-media img.ajuste-auto-cover,
