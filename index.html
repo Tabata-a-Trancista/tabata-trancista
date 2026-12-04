@@ -429,7 +429,7 @@
       imgEl.style.height = "100%";
       imgEl.style.objectFit = "cover";
       imgEl.style.objectPosition = "center 22%";
-      imgEl.style.transformOrigin = "center 24%";
+      imgEl.style.transformOrigin = "center center";
 
       const distorcao = Math.max(ratioBox / ratioImg, ratioImg / ratioBox);
       const menorQueQuadro = imgEl.naturalWidth < boxW || imgEl.naturalHeight < boxH;
@@ -449,11 +449,11 @@
         const escalaNecessariaW = boxW / Math.max(1, imgEl.naturalWidth);
         const escalaNecessariaH = boxH / Math.max(1, imgEl.naturalHeight);
         const escalaMinima = Math.min(1.35, Math.max(escalaNecessariaW, escalaNecessariaH, zoomExtra));
-        imgEl.style.transform = `scale(${escalaMinima.toFixed(3)})`;
+        imgEl.style.setProperty("--zoom-foto", escalaMinima.toFixed(3));
       } else if (zoomExtra > 1) {
-        imgEl.style.transform = `scale(${zoomExtra.toFixed(3)})`;
+        imgEl.style.setProperty("--zoom-foto", zoomExtra.toFixed(3));
       } else {
-        imgEl.style.transform = "none";
+        imgEl.style.setProperty("--zoom-foto", "1.04");
       }
     }
 
