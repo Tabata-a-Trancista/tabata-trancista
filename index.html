@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tabata A Transcista — Agendamento &amp; Catálogo</title>
   <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d0c11" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -954,6 +957,12 @@
     atualizarResumoEHorarios();
     carregarDadosSupabase(false);
     setInterval(() => carregarDadosSupabase(false), 30000);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
