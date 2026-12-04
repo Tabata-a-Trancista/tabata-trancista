@@ -301,7 +301,7 @@ function resolverArquivoImagemCatalogo(nomeServico, genero = "feminino") {
   const g = genero === "masculino" ? "masculino" : "feminino";
   const chave = normalizarChaveModelo(nomeServico);
   if (g === "feminino" && chave === "stitch") {
-    return "modelo-feminino-stitch.png";
+    return "modelo-feminino-stich.png";
   }
   if (g === "masculino" && chave === "stitch") {
     return "modelo-masculino-stitch.png";
@@ -340,29 +340,32 @@ function atualizarContadoresAutomaticosCatalogo() {
 }
 
 function injetarEstiloCurvaturaCatalogo() {
-  if (document.getElementById("estilo-curvatura-catalogo")) return;
-  const style = document.createElement("style");
-  style.id = "estilo-curvatura-catalogo";
+  let style = document.getElementById("estilo-curvatura-catalogo");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "estilo-curvatura-catalogo";
+    document.head.appendChild(style);
+  }
   style.textContent = `
     .card-media {
-      perspective: 800px;
+      perspective: 620px;
       overflow: hidden;
       border-radius: 14px 14px 0 0;
     }
     .card-media img.foto-modelo-curvada {
-      border-radius: 20px / 10px;
-      animation: girarSuaveProfundidade 8s ease-in-out infinite;
+      border-radius: 26px / 14px;
+      transform-style: preserve-3d;
+      animation: girarSuaveProfundidade 5.5s ease-in-out infinite;
     }
     @keyframes girarSuaveProfundidade {
       0%, 100% {
-        transform: rotateY(-4deg) scale(1.015);
+        transform: rotateY(-13deg) scale(1.03);
       }
       50% {
-        transform: rotateY(4deg) scale(1.015);
+        transform: rotateY(13deg) scale(1.03);
       }
     }
   `;
-  document.head.appendChild(style);
 }
 
 function escolherNumeroValido(candidatos, fallback) {
