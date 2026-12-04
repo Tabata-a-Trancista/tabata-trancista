@@ -162,7 +162,7 @@ const SERVICOS_PADRAO = [
     precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
   },
 
-  // === MASCULINOS (14 + 1 TESTE PIX NO FINAL) ===
+  // === MASCULINOS (14 + 1 TESTE PIX NO FINAL = 15) ===
   {
     genero: "masculino", nome: "Boxeadora", notaMaterial: "S/ Jumbo e C/ Jumbo",
     curtoMin: 120, medioMin: 120, longoMin: 120,
@@ -275,6 +275,12 @@ const SERVICOS_PADRAO = [
   }
 ];
 
+const MODELOS_REMOTOS_BLOQUEADOS = [
+  "stitch braids",
+  "entrelacamento com fibra",
+  "entrelaçamento com fibra"
+];
+
 const MASCULINOS_EXCLUIDOS = [
   "gipsy braids",
   "goddess braids",
@@ -291,27 +297,68 @@ const MASCULINOS_EXCLUIDOS = [
   "faux locks"
 ];
 
+function resolverArquivoImagemCatalogo(nomeServico, genero = "feminino") {
+  const g = genero === "masculino" ? "masculino" : "feminino";
+  const chave = normalizarChaveModelo(nomeServico);
+  if (g === "feminino" && chave === "stitch") {
+    return "modelo-feminino-stitch.png";
+  }
+  if (g === "masculino" && chave === "stitch") {
+    return "modelo-masculino-stitch.png";
+  }
+  const base = `${g}-${nomeServico || "cabelo"}`
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `modelo-${base || "cabelo"}.png`;
+}
+
+function atualizarContadoresAutomaticosCatalogo() {
+  const todosValidos = estadoSite.servicos.filter(s => {
+    const gen = s.genero || "feminino";
+    if (gen === "masculino" && modeloMasculinoExcluido(s.nome)) return false;
+    return true;
+  });
+
+  const totalFem = todosValidos.filter(s => (s.genero || "feminino") === "feminino").length;
+  const totalMasc = todosValidos.filter(s => (s.genero || "feminino") === "masculino").length;
+
+  const btnFem = document.querySelector('.genero-btn[data-genero="feminino"]');
+  const btnMasc = document.querySelector('.genero-btn[data-genero="masculino"]');
+  if (btnFem) btnFem.textContent = `Modelos Femininos (${totalFem})`;
+  if (btnMasc) btnMasc.textContent = `Modelos Masculinos (${totalMasc})`;
+
+  const selGenAgenda = document.getElementById("sel-genero-agenda");
+  if (selGenAgenda) {
+    const optFem = selGenAgenda.querySelector('option[value="feminino"]');
+    const optMasc = selGenAgenda.querySelector('option[value="masculino"]');
+    if (optFem) optFem.textContent = `Cabelo Feminino (${totalFem} modelos)`;
+    if (optMasc) optMasc.textContent = `Cabelo Masculino (${totalMasc} modelos)`;
+  }
+}
+
 function injetarEstiloCurvaturaCatalogo() {
   if (document.getElementById("estilo-curvatura-catalogo")) return;
   const style = document.createElement("style");
   style.id = "estilo-curvatura-catalogo";
   style.textContent = `
     .card-media {
-      perspective: 650px;
+      perspective: 800px;
       overflow: hidden;
       border-radius: 14px 14px 0 0;
     }
     .card-media img.foto-modelo-curvada {
-      border-radius: 24px / 12px;
-      transform-style: preserve-3d;
-      animation: girarSuaveProfundidade 7s ease-in-out infinite;
+      border-radius: 20px / 10px;
+      animation: girarSuaveProfundidade 8s ease-in-out infinite;
     }
     @keyframes girarSuaveProfundidade {
       0%, 100% {
-        transform: rotateY(-6deg) scale(1.02);
+        transform: rotateY(-4deg) scale(1.015);
       }
       50% {
-        transform: rotateY(6deg) scale(1.02);
+        transform: rotateY(4deg) scale(1.015);
       }
     }
   `;
@@ -337,6 +384,11 @@ function normalizarChaveModelo(v) {
     .toLowerCase();
 }
 
+function modeloRemotoBloqueado(nomeModelo) {
+  const chave = normalizarChaveModelo(nomeModelo);
+  return MODELOS_REMOTOS_BLOQUEADOS.some(bl => chave === bl || chave.startsWith(bl + " "));
+}
+
 function modeloMasculinoExcluido(nomeModelo) {
   const chave = normalizarChaveModelo(nomeModelo);
   return MASCULINOS_EXCLUIDOS.some(ex => chave === ex || chave.startsWith(ex + " "));
@@ -359,6 +411,7 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
 
     const nomeBruto = String(rem.nome || rem.servico || "").trim();
     if (!nomeBruto) return;
+    if (modeloRemotoBloqueado(nomeBruto)) return;
 
     const catBruta = String(rem.genero || rem.categoria || "feminino").toLowerCase();
     const genero = catBruta.includes("masc") ? "masculino" : "feminino";
@@ -666,6 +719,7 @@ function renderizarBlocosPrecoCard(srv, idxGlobal) {
 }
 
 function renderizarCatalogo() {
+  atualizarContadoresAutomaticosCatalogo();
   injetarEstiloCurvaturaCatalogo();
   const grid = document.getElementById("grid-catalogo");
   if (!grid) return;
@@ -682,7 +736,7 @@ function renderizarCatalogo() {
   const markup = itensFiltrados.map(({ srv, idxGlobal }) => {
     const genero = srv.genero === "masculino" ? "masculino" : "feminino";
     const rotuloGenero = genero === "masculino" ? "Masculino" : "Feminino";
-    const arquivoImg = slugArquivoModelo(srv.nome, genero);
+    const arquivoImg = resolverArquivoImagemCatalogo(srv.nome, genero);
     const linhaEspecificacao = montarLinhaEspecificacaoCard(srv);
     const nota90Html = possuiLimite90Divisoes(srv.nome)
       ? `<div class="nota-90-card">cabelo até 90 divisões qualquer tamanho</div>`
