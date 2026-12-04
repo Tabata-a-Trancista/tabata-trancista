@@ -1082,7 +1082,9 @@ nav {
 }
 
 body.rolando-suave .texto-ouro-glitter,
-body.rolando-suave .btn-ouro-glitter {
+body.rolando-suave .btn-ouro-glitter,
+body.rolando-suave .card-media img,
+body.rolando-suave .card-media img.foto-modelo-curvada {
   animation-play-state: paused;
 }
 
