@@ -1,5 +1,5 @@
 const SERVICOS_PADRAO = [
-  // === FEMININOS (22 + 1 TESTE PIX) ===
+  // === FEMININOS (22) ===
   {
     genero: "feminino", nome: "Boxeadora", notaMaterial: "S/ Jumbo e C/ Jumbo",
     curtoMin: 120, medioMin: 120, longoMin: 120,
@@ -124,7 +124,7 @@ const SERVICOS_PADRAO = [
     precoJumboCurto: 80, precoJumboMedio: 100, precoJumboLongo: 140
   },
   {
-    genero: "feminino", nome: "stich", notaMaterial: "S/ Jumbo e C/ Jumbo",
+    genero: "feminino", nome: "Stitch", notaMaterial: "S/ Jumbo e C/ Jumbo",
     curtoMin: 480, medioMin: 480, longoMin: 480,
     precoCurto: 150, precoMedio: 180, precoLongo: 220,
     jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
@@ -146,7 +146,7 @@ const SERVICOS_PADRAO = [
     precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
   },
   {
-    genero: "feminino", nome: "Entrelace", notaMaterial: "Com Fibra • Sem Jumbo • 6h Qualquer Tamanho",
+    genero: "feminino", nome: "Entrelace com Fibra", notaMaterial: "Com Fibra • Sem Jumbo • 6h Qualquer Tamanho",
     semJumboObrigatorio: true,
     curtoMin: 360, medioMin: 360, longoMin: 360,
     precoCurto: 260, precoMedio: 320, precoLongo: 380,
@@ -161,16 +161,8 @@ const SERVICOS_PADRAO = [
     jumboCurtoMin: 360, jumboMedioMin: 360, jumboLongoMin: 360,
     precoJumboCurto: 230, precoJumboMedio: 270, precoJumboLongo: 330
   },
-  {
-    genero: "feminino", nome: "Teste Pix (R$ 0,05)", notaMaterial: "Teste Pix • Sem Jumbo",
-    semJumboObrigatorio: true,
-    curtoMin: 30, medioMin: 30, longoMin: 30,
-    precoCurto: 0.05, precoMedio: 0.05, precoLongo: 0.05,
-    jumboCurtoMin: 30, jumboMedioMin: 30, jumboLongoMin: 30,
-    precoJumboCurto: 0.05, precoJumboMedio: 0.05, precoJumboLongo: 0.05
-  },
 
-  // === MASCULINOS (14) ===
+  // === MASCULINOS (14 + 1 TESTE PIX NO FINAL) ===
   {
     genero: "masculino", nome: "Boxeadora", notaMaterial: "S/ Jumbo e C/ Jumbo",
     curtoMin: 120, medioMin: 120, longoMin: 120,
@@ -267,11 +259,19 @@ const SERVICOS_PADRAO = [
     precoJumboCurto: 80, precoJumboMedio: 100, precoJumboLongo: 140
   },
   {
-    genero: "masculino", nome: "stich", notaMaterial: "S/ Jumbo e C/ Jumbo • 8h Qualquer Tamanho",
+    genero: "masculino", nome: "Stitch", notaMaterial: "S/ Jumbo e C/ Jumbo • 8h Qualquer Tamanho",
     curtoMin: 480, medioMin: 480, longoMin: 480,
     precoCurto: 140, precoMedio: 170, precoLongo: 210,
     jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
     precoJumboCurto: 190, precoJumboMedio: 220, precoJumboLongo: 260
+  },
+  {
+    genero: "masculino", nome: "Teste Pix", notaMaterial: "Teste Pix • Sem Jumbo",
+    semJumboObrigatorio: true,
+    curtoMin: 30, medioMin: 30, longoMin: 30,
+    precoCurto: 0.05, precoMedio: 0.05, precoLongo: 0.05,
+    jumboCurtoMin: 30, jumboMedioMin: 30, jumboLongoMin: 30,
+    precoJumboCurto: 0.05, precoJumboMedio: 0.05, precoJumboLongo: 0.05
   }
 ];
 
@@ -282,6 +282,9 @@ const MASCULINOS_EXCLUIDOS = [
   "entrelacamento com fibra",
   "entrelaçamento com fibra",
   "entrelace",
+  "entrelace com fibra",
+  "interlace",
+  "interlace com fibra",
   "crochet braids com fibra",
   "crochet braids",
   "french curl",
@@ -294,23 +297,21 @@ function injetarEstiloCurvaturaCatalogo() {
   style.id = "estilo-curvatura-catalogo";
   style.textContent = `
     .card-media {
-      perspective: 700px;
+      perspective: 650px;
       overflow: hidden;
-      border-radius: 16px;
+      border-radius: 14px 14px 0 0;
     }
     .card-media img.foto-modelo-curvada {
-      border-radius: 26px / 14px;
-      box-shadow: inset 14px 0 18px -12px rgba(0, 0, 0, 0.55), inset -14px 0 18px -12px rgba(0, 0, 0, 0.55), 0 8px 18px rgba(0, 0, 0, 0.35);
+      border-radius: 24px / 12px;
       transform-style: preserve-3d;
-      will-change: transform;
-      animation: girarSuaveProfundidade 6.5s ease-in-out infinite;
+      animation: girarSuaveProfundidade 7s ease-in-out infinite;
     }
     @keyframes girarSuaveProfundidade {
       0%, 100% {
-        transform: rotateY(-7deg) scale(1.03);
+        transform: rotateY(-6deg) scale(1.02);
       }
       50% {
-        transform: rotateY(7deg) scale(1.03);
+        transform: rotateY(6deg) scale(1.02);
       }
     }
   `;
@@ -678,7 +679,7 @@ function renderizarCatalogo() {
       return true;
     });
 
-  const markup = itensFiltrados.map(({ srv, idxGlobal }, i) => {
+  const markup = itensFiltrados.map(({ srv, idxGlobal }) => {
     const genero = srv.genero === "masculino" ? "masculino" : "feminino";
     const rotuloGenero = genero === "masculino" ? "Masculino" : "Feminino";
     const arquivoImg = slugArquivoModelo(srv.nome, genero);
@@ -686,13 +687,12 @@ function renderizarCatalogo() {
     const nota90Html = possuiLimite90Divisoes(srv.nome)
       ? `<div class="nota-90-card">cabelo até 90 divisões qualquer tamanho</div>`
       : "";
-    const loadingAttr = i < 4 ? "eager" : "lazy";
 
     return `
       <article class="card-modelo">
         <div class="card-media">
           ${esbocoSvgMarkup(srv.nome, `${rotuloGenero} • Curto / Médio / Longo`)}
-          <img class="foto-modelo-curvada" src="${arquivoImg}" alt="Modelo ${srv.nome} ${rotuloGenero}" loading="${loadingAttr}" decoding="async" onload="ajustarEnquadramentoAutomatico(this)" onerror="this.style.display='none'" />
+          <img class="foto-modelo-curvada" src="${arquivoImg}" alt="Modelo ${srv.nome} ${rotuloGenero}" loading="eager" decoding="async" onload="ajustarEnquadramentoAutomatico(this)" onerror="this.style.display='none'" />
         </div>
         <div class="card-modelo-body">
           <div class="card-modelo-topo">
