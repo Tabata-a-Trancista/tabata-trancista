@@ -244,9 +244,13 @@ function encontrarClienteDuplicado(listaClientes, novoCliente) {
     const telExist = normalizarDigitos(c.telefone || c.whatsapp || c.celular || c.fone || "");
     const nomeExist = normalizarNomeCliente(c.nome || c.nome_completo || c.cliente || "");
 
-    if (cpfNovo && cpfExist && cpfNovo === cpfExist) return c;
+    if (cpfNovo) {
+      if (cpfExist && cpfNovo === cpfExist) return c;
+      continue;
+    }
+
     if (telNovo && telExist && telNovo === telExist) return c;
-    if (nomeNovo && nomeExist && nomeNovo === nomeExist) return c;
+    if (!telNovo && nomeNovo && nomeExist && nomeNovo === nomeExist) return c;
   }
   return null;
 }
@@ -277,14 +281,7 @@ async function sincronizarClienteSilenciosoPosPix(registro, estadoAtualObj) {
     });
 
     const agoraIso = new Date().toISOString();
-    if (duplicadoEstado) {
-      duplicadoEstado.nome = duplicadoEstado.nome || nomeLimpo;
-      duplicadoEstado.cpf = duplicadoEstado.cpf || cpfValor;
-      duplicadoEstado.telefone = duplicadoEstado.telefone || telValor;
-      if (endLimpo) duplicadoEstado.endereco = endLimpo;
-      if (prefLimpa) duplicadoEstado.preferencia = prefLimpa;
-      duplicadoEstado.atualizadoEm = agoraIso;
-    } else {
+    if (!duplicadoEstado) {
       listaEstado.push({
         nome: nomeLimpo,
         cpf: cpfValor,
@@ -313,23 +310,7 @@ async function sincronizarClienteSilenciosoPosPix(registro, estadoAtualObj) {
       telefone: telLimpo || registro.telefone
     });
 
-    if (existente) {
-      const idExist = existente.id ?? existente.uuid ?? existente.cliente_id;
-      if (idExist !== undefined && idExist !== null) {
-        const patchBody = {};
-        if (!existente.cpf && cpfValor) patchBody.cpf = cpfValor;
-        if (!existente.telefone && telValor) patchBody.telefone = telValor;
-        if (endLimpo) patchBody.endereco = endLimpo;
-        if (prefLimpa) patchBody.preferencia = prefLimpa;
-
-        if (Object.keys(patchBody).length > 0) {
-          await sbFetch(`agenda_clientes?id=eq.${encodeURIComponent(String(idExist))}`, {
-            method: "PATCH",
-            body: JSON.stringify(patchBody)
-          }).catch(() => null);
-        }
-      }
-    } else {
+    if (!existente) {
       const payloadNovo = {
         nome: nomeLimpo,
         cpf: cpfValor,
@@ -764,6 +745,7 @@ function renderizarQrVisual(pixData) {
 
 async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
   const idAg = `AG-${Date.now().toString().slice(-6)}`;
+  const paymentIdStr = String(paymentId || "").trim();
   const registro = {
     id: idAg,
     status: "Confirmado (Pix 50% pago)",
@@ -780,9 +762,9 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
     duracaoMin: calc.duracaoMin,
     folgaMin: 60,
     bloqueioDia: false,
-    valorTotal: calc.valorTotal,
-    valorSinal: calc.valorSinal,
-    paymentId: String(paymentId || ""),
+    valorTotal: Number(calc.valorTotal || 0),
+    valorSinal: Number(calc.valorSinal || 0),
+    paymentId: paymentIdStr,
     termosAceitos: v.termosAceitos || {
       alteracaoTamanhoEDivisoes: true,
       sinal50ECancelamento48h: true
@@ -805,36 +787,63 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
   }
 
   const registrosAtuais = Array.isArray(dadosAtual.registros) ? [...dadosAtual.registros] : [];
-  const jaExisteNoEstado = registrosAtuais.some(
-    x => String(x.paymentId || "") === String(registro.paymentId || "") && registro.paymentId
+  const jaExistePorPagamento = paymentIdStr && registrosAtuais.some(
+    x => String(x.paymentId || "").trim() === paymentIdStr
   );
-  if (!jaExisteNoEstado) {
+  const jaExisteNoMesmoHorario = registrosAtuais.some(
+    x => x.data === registro.data && x.horaInicio === registro.horaInicio
+  );
+
+  if (!jaExistePorPagamento && !jaExisteNoMesmoHorario) {
     registrosAtuais.push(registro);
+    dadosAtual.registros = registrosAtuais;
+    estadoSite.dadosConsolidados = dadosAtual;
+
+    await sbFetch("agenda_estado?id=eq.principal", {
+      method: "PATCH",
+      body: JSON.stringify({ dados: dadosAtual })
+    }).catch(() => null);
+  } else {
+    dadosAtual.registros = registrosAtuais;
+    estadoSite.dadosConsolidados = dadosAtual;
   }
-  dadosAtual.registros = registrosAtuais;
-  estadoSite.dadosConsolidados = dadosAtual;
 
-  await sbFetch("agenda_estado?id=eq.principal", {
-    method: "PATCH",
-    body: JSON.stringify({ dados: dadosAtual })
-  }).catch(() => null);
+  const clienteRotulo = paymentIdStr
+    ? `${registro.cliente} (${registro.telefone}) [PIX ${paymentIdStr}]`
+    : `${registro.cliente} (${registro.telefone})`;
 
-  await sbFetch("agenda_agendamentos", {
-    method: "POST",
-    headers: { "Prefer": "return=representation" },
-    body: JSON.stringify({
-      data: registro.data,
-      hora_inicio: registro.horaInicio,
-      hora_termino: registro.horaTermino,
-      duracao_min: registro.duracaoMin,
-      folga_min: registro.folgaMin,
-      bloqueio_dia: false,
-      servico: `${registro.servico} - ${registro.opcaoCabelo}`,
-      cliente: `${registro.cliente} (${registro.telefone}) [PIX ${registro.paymentId}]`
-    })
-  }).catch(() => null);
+  const agExistentesNoBanco = await sbFetch(
+    `agenda_agendamentos?select=id,data,hora_inicio,cliente&data=eq.${encodeURIComponent(registro.data)}&hora_inicio=eq.${encodeURIComponent(registro.horaInicio)}`
+  ).catch(() => null);
+
+  const jaGravadoNoBanco = Array.isArray(agExistentesNoBanco) && agExistentesNoBanco.some(item => {
+    const cliExist = String(item.cliente || "");
+    if (paymentIdStr && cliExist.includes(paymentIdStr)) return true;
+    return cliExist.toLowerCase().includes(String(registro.cliente || "").toLowerCase());
+  });
+
+  if (!jaGravadoNoBanco) {
+    await sbFetch("agenda_agendamentos", {
+      method: "POST",
+      headers: { "Prefer": "return=representation" },
+      body: JSON.stringify({
+        data: registro.data,
+        hora_inicio: registro.horaInicio,
+        hora_termino: registro.horaTermino,
+        duracao_min: registro.duracaoMin,
+        folga_min: registro.folgaMin,
+        bloqueio_dia: false,
+        servico: `${registro.servico} - ${registro.opcaoCabelo}`,
+        cliente: clienteRotulo
+      })
+    }).catch(() => null);
+  }
 
   await sincronizarClienteSilenciosoPosPix(registro, dadosAtual);
+
+  const emailDestino =
+    (typeof EMAIL_NOTIFICACAO_TABATA !== "undefined" && String(EMAIL_NOTIFICACAO_TABATA || "").trim()) ||
+    "tabataaretha91@gmail.com";
 
   await fetch(EMAIL_FUNCTION_URL, {
     method: "POST",
@@ -844,7 +853,10 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
       "Authorization": `Bearer ${SB_KEY}`
     },
     body: JSON.stringify({
-      para: EMAIL_NOTIFICACAO_TABATA,
+      para: emailDestino,
+      destinatario: emailDestino,
+      to: emailDestino,
+      email: emailDestino,
       assunto: `Novo Agendamento Confirmado (Pix) - ${registro.cliente} (${formatarDataBr(registro.data)} ${registro.horaInicio})`,
       agendamento: registro,
       comprovante: montarRecibo(registro)
