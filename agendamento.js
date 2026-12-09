@@ -625,6 +625,25 @@ function montarRecibo(r) {
   ].filter(Boolean).join("\n");
 }
 
+function montarHtmlEmailAgendamento(r, reciboTexto) {
+  const restante = Math.max(0, Number(r.valorTotal || 0) - Number(r.valorSinal || 0));
+  const linhasHtml = String(reciboTexto || "")
+    .split("\n")
+    .map(l => l.trim() ? `<p style="margin:4px 0;">${l.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>` : "")
+    .join("");
+  return `
+    <div style="font-family:Arial,sans-serif;line-height:1.5;color:#222;">
+      <h2 style="margin-bottom:8px;">Novo Agendamento Confirmado (Pix)</h2>
+      <p><strong>Cliente:</strong> ${r.cliente || ""} • <strong>WhatsApp:</strong> ${r.telefone || ""}</p>
+      <p><strong>Data/Hora:</strong> ${formatarDataBr(r.data)} às ${r.horaInicio || ""} (até ${r.horaTermino || ""})</p>
+      <p><strong>Serviço:</strong> ${r.servico || ""} (${r.opcaoCabelo || ""})</p>
+      <p><strong>Sinal Pago:</strong> ${formatarMoeda(r.valorSinal || 0)} • <strong>Total:</strong> ${formatarMoeda(r.valorTotal || 0)} • <strong>Restante:</strong> ${formatarMoeda(restante)}</p>
+      <hr style="margin:12px 0;border:none;border-top:1px solid #ddd;" />
+      ${linhasHtml}
+    </div>
+  `.trim();
+}
+
 function exibirRecibo(texto) {
   ultimoReciboTexto = texto;
   reciboJaBaixado = false;
@@ -749,17 +768,17 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
   const registro = {
     id: idAg,
     status: "Confirmado (Pix 50% pago)",
-    cliente: v.nome,
-    cpf: v.cpf,
-    telefone: v.tel,
-    endereco: v.end,
-    preferencia: v.pref,
-    servico: calc.nomeServicoCompleto,
-    opcaoCabelo: calc.opcaoCabelo,
-    data: v.dataIso,
-    horaInicio: horarioSelecionado,
-    horaTermino,
-    duracaoMin: calc.duracaoMin,
+    cliente: String(v.nome || "").trim(),
+    cpf: String(v.cpf || "").trim(),
+    telefone: String(v.tel || "").trim(),
+    endereco: String(v.end || "").trim(),
+    preferencia: String(v.pref || "").trim(),
+    servico: String(calc.nomeServicoCompleto || "").trim(),
+    opcaoCabelo: String(calc.opcaoCabelo || "").trim(),
+    data: String(v.dataIso || "").trim(),
+    horaInicio: String(horarioSelecionado || "").trim(),
+    horaTermino: String(horaTermino || "").trim(),
+    duracaoMin: Number(calc.duracaoMin || 120),
     folgaMin: 60,
     bloqueioDia: false,
     valorTotal: Number(calc.valorTotal || 0),
@@ -844,6 +863,9 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
   const emailDestino =
     (typeof EMAIL_NOTIFICACAO_TABATA !== "undefined" && String(EMAIL_NOTIFICACAO_TABATA || "").trim()) ||
     "tabataaretha91@gmail.com";
+  const reciboFormatado = montarRecibo(registro);
+  const assuntoEmail = `Novo Agendamento Confirmado (Pix) - ${registro.cliente} (${formatarDataBr(registro.data)} ${registro.horaInicio})`;
+  const htmlEmail = montarHtmlEmailAgendamento(registro, reciboFormatado);
 
   await fetch(EMAIL_FUNCTION_URL, {
     method: "POST",
@@ -857,9 +879,16 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
       destinatario: emailDestino,
       to: emailDestino,
       email: emailDestino,
-      assunto: `Novo Agendamento Confirmado (Pix) - ${registro.cliente} (${formatarDataBr(registro.data)} ${registro.horaInicio})`,
-      agendamento: registro,
-      comprovante: montarRecibo(registro)
+      assunto: assuntoEmail,
+      subject: assuntoEmail,
+      texto: reciboFormatado,
+      mensagem: reciboFormatado,
+      corpo: reciboFormatado,
+      body: reciboFormatado,
+      html: htmlEmail,
+      comprovante: reciboFormatado,
+      detalhes: reciboFormatado,
+      agendamento: registro
     })
   }).catch(() => null);
 
@@ -871,7 +900,7 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
   }
 
   ultimoResumoConfirmadoObj = registro;
-  exibirRecibo(montarRecibo(registro));
+  exibirRecibo(reciboFormatado);
   tocarAlertaSonoroAgenda();
   exibirBlocoPosPixConfirmado(registro);
   atualizarResumoEHorarios();
