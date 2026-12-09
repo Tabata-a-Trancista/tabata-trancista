@@ -589,6 +589,7 @@ function renderizarQrVisual(pixData) {
   const copiaColaInput = document.getElementById("pix-copia-cola");
 
   const codigoPix =
+    pixData.copiaCola ||
     pixData.qr_code ||
     pixData.br_code ||
     pixData.pix_copia_cola ||
@@ -597,10 +598,11 @@ function renderizarQrVisual(pixData) {
 
   copiaColaInput.value = codigoPix || "Aguardando código Pix...";
 
-  if (pixData.qr_code_base64) {
-    const srcBase64 = pixData.qr_code_base64.startsWith("data:image")
-      ? pixData.qr_code_base64
-      : `data:image/png;base64,${pixData.qr_code_base64}`;
+  const base64Raw = pixData.qrCodeBase64 || pixData.qr_code_base64 || "";
+  if (base64Raw) {
+    const srcBase64 = base64Raw.startsWith("data:image")
+      ? base64Raw
+      : `data:image/png;base64,${base64Raw}`;
     qrVisual.innerHTML = `<img src="${srcBase64}" alt="QR Code Pix" style="width:100%;height:100%;object-fit:contain;" />`;
     return;
   }
@@ -804,6 +806,8 @@ async function abrirGeradorQrCodePix() {
     renderizarQrVisual(pixObj);
 
     const paymentId = String(
+      data.paymentId ||
+      pixObj.paymentId ||
       pixObj.payment_id ||
       pixObj.id ||
       data.payment_id ||
