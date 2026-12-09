@@ -1,4 +1,4 @@
-const CACHE_NAME = "site-clientes-tabata-v2";
+const CACHE_NAME = "site-clientes-tabata-v3";
 const ARQUIVOS_BASE = [
   "./",
   "./index.html",
