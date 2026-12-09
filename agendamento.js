@@ -5,6 +5,8 @@ let mensagemWhatsappPosPixPronta = "";
 let intervaloPixTimer = null;
 let intervaloPollingPix = null;
 let pagamentoJaConfirmado = false;
+let reciboJaBaixado = false;
+let atendimentoJaFinalizado = false;
 
 function atualizarLayoutPixRecibo() {
   const wrap = document.getElementById("pix-recibo-lado-a-lado");
@@ -83,22 +85,138 @@ function exibirBlocoPosPixConfirmado(r) {
   const areaWpp = document.getElementById("area-aviso-wpp-pos-pix");
   if (!box) return;
   mensagemWhatsappPosPixPronta = montarReciboWhatsappConfirmado(r);
+  atendimentoJaFinalizado = false;
   if (areaWpp) {
     areaWpp.classList.remove("show");
   }
+  box.style.display = "";
+  box.querySelectorAll("button").forEach(btn => {
+    btn.disabled = false;
+    btn.style.opacity = "";
+    btn.style.pointerEvents = "";
+  });
   box.classList.add("show");
 }
 
-function finalizarAtendimentoPixConfirmado() {
+function resetarAgendaCompleta() {
+  pararTimersPix();
+  ultimoReciboTexto = "";
+  ultimoResumoConfirmadoObj = null;
+  mensagemWhatsappPosPixPronta = "";
+  pagamentoJaConfirmado = false;
+  reciboJaBaixado = false;
+  atendimentoJaFinalizado = false;
+  horarioSelecionado = "";
+
+  const qrBox = document.getElementById("qr-pagamento-box");
+  const qrVisual = document.getElementById("qr-visual");
+  const copiaColaInput = document.getElementById("pix-copia-cola");
+  const recBox = document.getElementById("recibo-box");
+  const recConteudo = document.getElementById("recibo-conteudo");
+  const posPixBox = document.getElementById("pos-pix-fluxo-box");
+  const areaWpp = document.getElementById("area-aviso-wpp-pos-pix");
+  const statusEl = document.getElementById("status-agendamento");
+
+  if (qrBox) qrBox.classList.remove("show");
+  if (qrVisual) qrVisual.textContent = "";
+  if (copiaColaInput) copiaColaInput.value = "";
+  if (recBox) recBox.classList.remove("show");
+  if (recConteudo) recConteudo.textContent = "";
+  if (posPixBox) {
+    posPixBox.classList.remove("show");
+    posPixBox.style.display = "";
+    posPixBox.querySelectorAll("button").forEach(btn => {
+      btn.disabled = false;
+      btn.style.opacity = "";
+      btn.style.pointerEvents = "";
+    });
+  }
+  if (areaWpp) areaWpp.classList.remove("show");
+  if (statusEl) {
+    statusEl.className = "status-msg";
+    statusEl.textContent = "";
+  }
+
+  if (recBox) {
+    recBox.querySelectorAll("button").forEach(btn => {
+      btn.disabled = false;
+      btn.style.opacity = "";
+      btn.style.pointerEvents = "";
+    });
+  }
+
+  ["cli-nome", "cli-cpf", "cli-tel", "cli-end", "cli-pref"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+
+  const chk1 = document.getElementById("aceite-tamanho-cabelo");
+  const chk2 = document.getElementById("aceite-sinal-50");
+  if (chk1) chk1.checked = false;
+  if (chk2) chk2.checked = false;
+
+  atualizarLayoutPixRecibo();
+  if (typeof atualizarResumoEHorarios === "function") {
+    atualizarResumoEHorarios();
+  }
+}
+
+function limparCadastroEpixMantendoRecibo() {
+  const qrBox = document.getElementById("qr-pagamento-box");
+  const qrVisual = document.getElementById("qr-visual");
+  const copiaColaInput = document.getElementById("pix-copia-cola");
+  const posPixBox = document.getElementById("pos-pix-fluxo-box");
+
+  if (qrBox) qrBox.classList.remove("show");
+  if (qrVisual) qrVisual.textContent = "";
+  if (copiaColaInput) copiaColaInput.value = "";
+
+  if (posPixBox) {
+    posPixBox.classList.remove("show");
+    posPixBox.style.display = "none";
+    posPixBox.querySelectorAll("button").forEach(btn => {
+      btn.disabled = true;
+      btn.style.opacity = "0.5";
+      btn.style.pointerEvents = "none";
+    });
+  }
+
+  ["cli-nome", "cli-cpf", "cli-tel", "cli-end", "cli-pref"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+
+  const chk1 = document.getElementById("aceite-tamanho-cabelo");
+  const chk2 = document.getElementById("aceite-sinal-50");
+  if (chk1) chk1.checked = false;
+  if (chk2) chk2.checked = false;
+
+  horarioSelecionado = "";
+  atualizarLayoutPixRecibo();
+}
+
+function executarAcaoFinalizarWhatsapp() {
+  if (atendimentoJaFinalizado) return;
   const texto = mensagemWhatsappPosPixPronta || (ultimoResumoConfirmadoObj ? montarReciboWhatsappConfirmado(ultimoResumoConfirmadoObj) : "");
   if (!texto) return;
+
+  atendimentoJaFinalizado = true;
+  limparCadastroEpixMantendoRecibo();
   window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+
+  if (reciboJaBaixado) {
+    setTimeout(() => {
+      resetarAgendaCompleta();
+    }, 250);
+  }
+}
+
+function finalizarAtendimentoPixConfirmado() {
+  executarAcaoFinalizarWhatsapp();
 }
 
 function avisarAgendamentoNoWhatsAppPosPix() {
-  const texto = mensagemWhatsappPosPixPronta || (ultimoResumoConfirmadoObj ? montarReciboWhatsappConfirmado(ultimoResumoConfirmadoObj) : "");
-  if (!texto) return;
-  window.open(`https://wa.me/${WHATSAPP_TABATA}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+  executarAcaoFinalizarWhatsapp();
 }
 
 function normalizarDigitos(v) {
@@ -528,13 +646,33 @@ function montarRecibo(r) {
 
 function exibirRecibo(texto) {
   ultimoReciboTexto = texto;
+  reciboJaBaixado = false;
+  const recBox = document.getElementById("recibo-box");
   document.getElementById("recibo-conteudo").textContent = texto;
-  document.getElementById("recibo-box").classList.add("show");
+  if (recBox) {
+    recBox.querySelectorAll("button").forEach(btn => {
+      btn.disabled = false;
+      btn.style.opacity = "";
+      btn.style.pointerEvents = "";
+    });
+    recBox.classList.add("show");
+  }
   atualizarLayoutPixRecibo();
 }
 
 function baixarRecibo() {
-  if (!ultimoReciboTexto) return;
+  if (reciboJaBaixado || !ultimoReciboTexto) return;
+  reciboJaBaixado = true;
+
+  const recBox = document.getElementById("recibo-box");
+  if (recBox) {
+    recBox.querySelectorAll("button").forEach(btn => {
+      btn.disabled = true;
+      btn.style.opacity = "0.5";
+      btn.style.pointerEvents = "none";
+    });
+  }
+
   const blob = new Blob([ultimoReciboTexto], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -542,6 +680,15 @@ function baixarRecibo() {
   a.download = "agendamento-tabata-transcista.txt";
   a.click();
   URL.revokeObjectURL(url);
+
+  if (atendimentoJaFinalizado) {
+    setTimeout(() => {
+      resetarAgendaCompleta();
+    }, 250);
+  } else {
+    if (recBox) recBox.classList.remove("show");
+    atualizarLayoutPixRecibo();
+  }
 }
 
 function pararTimersPix() {
@@ -691,7 +838,11 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
 
   await fetch(EMAIL_FUNCTION_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SB_KEY,
+      "Authorization": `Bearer ${SB_KEY}`
+    },
     body: JSON.stringify({
       para: EMAIL_NOTIFICACAO_TABATA,
       assunto: `Novo Agendamento Confirmado (Pix) - ${registro.cliente} (${formatarDataBr(registro.data)} ${registro.horaInicio})`,
@@ -745,6 +896,8 @@ async function abrirGeradorQrCodePix() {
 
   pararTimersPix();
   pagamentoJaConfirmado = false;
+  reciboJaBaixado = false;
+  atendimentoJaFinalizado = false;
   ultimoResumoConfirmadoObj = null;
   mensagemWhatsappPosPixPronta = "";
   document.getElementById("pos-pix-fluxo-box").classList.remove("show");
