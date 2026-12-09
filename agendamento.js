@@ -604,7 +604,7 @@ function montarRecibo(r) {
     : "Aceito";
 
   return [
-    "TABATA A TRANSCISTA — COMPROVANTE DE AGENDAMENTO",
+    "TABATA A TRANCISTA — COMPROVANTE DE AGENDAMENTO",
     `Código: ${r.id}`,
     `Status: ${r.status || "Confirmado"}`,
     `Cliente: ${r.cliente}`,
@@ -677,7 +677,7 @@ function baixarRecibo() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "agendamento-tabata-transcista.txt";
+  a.download = "agendamento-tabata-trancista.txt";
   a.click();
   URL.revokeObjectURL(url);
 
