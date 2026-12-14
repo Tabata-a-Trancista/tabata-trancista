@@ -22,7 +22,7 @@ const SERVICOS_PADRAO = [
     precoJumboCurto: 90, precoJumboMedio: 110, precoJumboLongo: 150
   },
   {
-    genero: "feminino", nome: "Ponytail", notaMaterial: "Somente C/ Jumbo", apenasJumbo: true,
+    genero: "feminino", nome: "Ponytail", notaMaterial: "Somente C/ Jumbo", apenasJumbo: true, semJumboObrigatorio: false,
     curtoMin: 300, medioMin: 300, longoMin: 300,
     precoCurto: 0, precoMedio: 0, precoLongo: 0,
     jumboCurtoMin: 300, jumboMedioMin: 300, jumboLongoMin: 300,
@@ -526,6 +526,7 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     let temSemAdicionalObrigatorio = false;
     let temVariacaoUnica = false;
     const temFauxLocks = item.modoEspecial === "faux_locks" || normalizarChaveModelo(item.nome) === "faux locks";
+    const ehPonytail = normalizarChaveModelo(item.nome) === "ponytail";
 
     grupo.linhas.forEach(rem => {
       const variacaoNorm = normalizarChaveModelo(rem.variacao || "");
@@ -634,7 +635,13 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
       }
     });
 
-    if (!temVariacaoUnica && !temFauxLocks) {
+    if (ehPonytail) {
+      item.apenasJumbo = true;
+      item.semJumboObrigatorio = false;
+      item.precoCurto = 0;
+      item.precoMedio = 0;
+      item.precoLongo = 0;
+    } else if (!temVariacaoUnica && !temFauxLocks) {
       if (temSomenteJumbo && !temSemJumbo) {
         item.apenasJumbo = true;
         item.semJumboObrigatorio = false;
@@ -656,28 +663,30 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     const tipoMedidaNorm = normalizarChaveModelo(primeira.tipo_medida || primeira.tipoMedida || "");
     const variacaoNorm = normalizarChaveModelo(primeira.variacao || "");
     const ehFaux = normalizarChaveModelo(grupo.nome) === "faux locks";
+    const ehPonytailGrupo = normalizarChaveModelo(grupo.nome) === "ponytail";
     const ehUnica = tipoMedidaNorm === "variacao_unica";
-    const ehSomenteJumbo = variacaoNorm.includes("somente") && variacaoNorm.includes("jumbo");
+    const ehSomenteJumbo = ehPonytailGrupo || (variacaoNorm.includes("somente") && variacaoNorm.includes("jumbo"));
     const ehSemAdicional =
-      variacaoNorm.includes("sem adicional de jumbo") ||
-      variacaoNorm.includes("sem adicional jumbo") ||
-      variacaoNorm.includes("sem/adicional/jumbo") ||
-      primeira.permite_jumbo === false;
+      !ehPonytailGrupo &&
+      (variacaoNorm.includes("sem adicional de jumbo") ||
+        variacaoNorm.includes("sem adicional jumbo") ||
+        variacaoNorm.includes("sem/adicional/jumbo") ||
+        primeira.permite_jumbo === false);
 
     const novo = {
       genero: grupo.genero,
       nome: grupo.nome,
-      notaMaterial: primeira.observacao || "",
+      notaMaterial: ehPonytailGrupo ? "Somente C/ Jumbo" : (primeira.observacao || ""),
       modoEspecial: ehFaux ? "faux_locks" : undefined,
       tamanhoUnico: ehUnica,
       apenasJumbo: ehSomenteJumbo,
       semJumboObrigatorio: ehSemAdicional && !ehSomenteJumbo,
-      curtoMin: escolherNumeroValido([primeira.curto_min, primeira.curtoMin], 120),
-      medioMin: escolherNumeroValido([primeira.medio_min, primeira.medioMin], 180),
-      longoMin: escolherNumeroValido([primeira.longo_min, primeira.longoMin], 240),
-      precoCurto: escolherNumeroValido([primeira.preco_curto, primeira.precoCurto], 0),
-      precoMedio: escolherNumeroValido([primeira.preco_medio, primeira.precoMedio], 0),
-      precoLongo: escolherNumeroValido([primeira.preco_longo, primeira.precoLongo], 0),
+      curtoMin: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.curto_min, primeira.curtoMin], 120),
+      medioMin: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.medio_min, primeira.medioMin], 180),
+      longoMin: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.longo_min, primeira.longoMin], 240),
+      precoCurto: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.preco_curto, primeira.precoCurto], 0),
+      precoMedio: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.preco_medio, primeira.precoMedio], 0),
+      precoLongo: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.preco_longo, primeira.precoLongo], 0),
       jumboCurtoMin: escolherNumeroValido([primeira.curto_min, primeira.curtoMin], 120),
       jumboMedioMin: escolherNumeroValido([primeira.medio_min, primeira.medioMin], 180),
       jumboLongoMin: escolherNumeroValido([primeira.longo_min, primeira.longoMin], 240),
@@ -689,14 +698,15 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     grupo.linhas.forEach(rem => {
       const vNorm = normalizarChaveModelo(rem.variacao || "");
       const ehJumboLinha =
-        !vNorm.includes("sem adicional") &&
-        (vNorm === "com jumbo" ||
-          vNorm.includes("somente") ||
-          vNorm.includes("com adicional") ||
-          vNorm.includes("com/adicional/jumbo") ||
-          vNorm.includes("expandido") ||
-          vNorm.includes("c/jumbo") ||
-          vNorm.includes("c/ jumbo"));
+        ehPonytailGrupo ||
+        (!vNorm.includes("sem adicional") &&
+          (vNorm === "com jumbo" ||
+            vNorm.includes("somente") ||
+            vNorm.includes("com adicional") ||
+            vNorm.includes("com/adicional/jumbo") ||
+            vNorm.includes("expandido") ||
+            vNorm.includes("c/jumbo") ||
+            vNorm.includes("c/ jumbo")));
 
       if (ehJumboLinha) {
         novo.jumboCurtoMin = escolherNumeroValido([rem.curto_min, rem.curtoMin], novo.jumboCurtoMin);
