@@ -447,9 +447,58 @@ function calcularCalculoAtual() {
 }
 
 function minParaHora(min) {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  const m = ((Number(min) || 0) % 1440 + 1440) % 1440;
+  const h = Math.floor(m / 60);
+  const minRest = m % 60;
+  return `${String(h).padStart(2, "0")}:${String(minRest).padStart(2, "0")}`;
+}
+
+function obterDataAnteriorIso(dataIso) {
+  const partes = String(dataIso || "").split("-").map(Number);
+  if (partes.length !== 3 || partes.some(isNaN)) return "";
+  const dt = new Date(partes[0], partes[1] - 1, partes[2]);
+  dt.setDate(dt.getDate() - 1);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+function calcularIntervaloBloqueioDia(ag, ehDiaPosteriorVirada = false) {
+  const agIniRaw = horaParaMin(ag.horaInicio);
+  if (agIniRaw === null) return null;
+
+  const agDur = Number(ag.duracaoMin || 120);
+  const agFolga = Number(ag.folgaMin ?? 60);
+  const agFimRaw = horaParaMin(ag.horaTermino);
+
+  let iniMin = agIniRaw;
+  let fimMin;
+
+  if (agFimRaw !== null) {
+    if (agFimRaw > agIniRaw) {
+      fimMin = agFimRaw;
+    } else if (agFimRaw < agIniRaw) {
+      // Virada da noite/madrugada (ex.: 16:00 -> 00:00 = 1440, ou 18:00 -> 02:00 = 1560)
+      fimMin = agFimRaw + 1440;
+    } else {
+      // Término igual ao início: usa duração padrão com virada se ultrapassar 24h
+      fimMin = agIniRaw + (agDur > 0 ? agDur : 1440);
+    }
+  } else {
+    fimMin = agIniRaw + Math.max(30, agDur);
+  }
+
+  const fimComFolga = fimMin + agFolga;
+
+  if (!ehDiaPosteriorVirada) {
+    return { inicio: iniMin, fim: fimComFolga };
+  }
+
+  // Se veio do dia anterior e não virou a meia-noite, não bloqueia o dia atual
+  if (fimComFolga <= 1440) return null;
+
+  return {
+    inicio: 0,
+    fim: fimComFolga - 1440
+  };
 }
 
 function gerarSlotsDisponiveis(dataIso, duracaoMin) {
@@ -472,6 +521,21 @@ function gerarSlotsDisponiveis(dataIso, duracaoMin) {
     return { slots: [], motivo: "Dia bloqueado na agenda." };
   }
 
+  const dataAnterior = obterDataAnteriorIso(dataIso);
+  const agsDiaAnterior = dataAnterior
+    ? estadoSite.agendamentos.filter(a => a.data === dataAnterior && !a.bloqueioDia)
+    : [];
+
+  const intervalosOcupados = [];
+  for (const ag of agsDia) {
+    const iv = calcularIntervaloBloqueioDia(ag, false);
+    if (iv) intervalosOcupados.push(iv);
+  }
+  for (const agAnt of agsDiaAnterior) {
+    const ivAnt = calcularIntervaloBloqueioDia(agAnt, true);
+    if (ivAnt) intervalosOcupados.push(ivAnt);
+  }
+
   const inicioExpediente = 8 * 60;
   const fimExpediente = 20 * 60;
   const passo = 30;
@@ -479,16 +543,8 @@ function gerarSlotsDisponiveis(dataIso, duracaoMin) {
 
   for (let inicio = inicioExpediente; inicio + duracaoMin <= fimExpediente; inicio += passo) {
     const termino = inicio + duracaoMin;
-    const conflito = agsDia.some(ag => {
-      const agIni = horaParaMin(ag.horaInicio);
-      const agFimBase = horaParaMin(ag.horaTermino);
-      if (agIni === null) return false;
-      const agDur = Number(ag.duracaoMin || 120);
-      const agFolga = Number(ag.folgaMin ?? 60);
-      const agFimComFolga = (agFimBase !== null ? agFimBase : (agIni + agDur)) + agFolga;
-      const meuFimComFolga = termino + 60;
-      return inicio < agFimComFolga && meuFimComFolga > agIni;
-    });
+    const meuFimComFolga = termino + 60;
+    const conflito = intervalosOcupados.some(iv => inicio < iv.fim && meuFimComFolga > iv.inicio);
     if (!conflito) {
       slots.push(minParaHora(inicio));
     }
