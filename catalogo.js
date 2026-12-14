@@ -22,7 +22,7 @@ const SERVICOS_PADRAO = [
     precoJumboCurto: 90, precoJumboMedio: 110, precoJumboLongo: 150
   },
   {
-    genero: "feminino", nome: "Ponytail", notaMaterial: "Somente C/ Jumbo", apenasJumbo: true, semJumboObrigatorio: false,
+    genero: "feminino", nome: "Ponytail", notaMaterial: "Com Jumbo", apenasJumbo: true, semJumboObrigatorio: false,
     curtoMin: 300, medioMin: 300, longoMin: 300,
     precoCurto: 0, precoMedio: 0, precoLongo: 0,
     jumboCurtoMin: 300, jumboMedioMin: 300, jumboLongoMin: 300,
@@ -202,7 +202,7 @@ const SERVICOS_PADRAO = [
     genero: "masculino", nome: "Boho Braids", notaMaterial: "Com Fibra • S/ Jumbo e C/ Jumbo • 8h Qualquer Tamanho",
     curtoMin: 480, medioMin: 480, longoMin: 480,
     precoCurto: 200, precoMedio: 240, precoLongo: 280,
-    jumboCurtoMin: 480, jumboMedioMin: 480, jumboLongoMin: 480,
+    jumboCurtoMin: 480, jumboMedioMin: 480, longoMin: 480,
     precoJumboCurto: 220, precoJumboMedio: 260, precoJumboLongo: 320
   },
   {
@@ -421,17 +421,28 @@ function corrigirOrdemPrecosTamanho(curto, medio, longo, fbCurto, fbMedio, fbLon
 
 function normalizarItemPrecos(item, padrao) {
   const fb = padrao || item;
-  const semOrd = corrigirOrdemPrecosTamanho(
-    item.precoCurto,
-    item.precoMedio,
-    item.precoLongo,
-    fb.precoCurto,
-    fb.precoMedio,
-    fb.precoLongo
-  );
-  item.precoCurto = semOrd.curto;
-  item.precoMedio = semOrd.medio;
-  item.precoLongo = semOrd.longo;
+  const ehPonytail = normalizarChaveModelo(item.nome) === "ponytail";
+
+  if (ehPonytail) {
+    item.apenasJumbo = true;
+    item.semJumboObrigatorio = false;
+    item.notaMaterial = "Com Jumbo";
+    item.precoCurto = 0;
+    item.precoMedio = 0;
+    item.precoLongo = 0;
+  } else {
+    const semOrd = corrigirOrdemPrecosTamanho(
+      item.precoCurto,
+      item.precoMedio,
+      item.precoLongo,
+      fb.precoCurto,
+      fb.precoMedio,
+      fb.precoLongo
+    );
+    item.precoCurto = semOrd.curto;
+    item.precoMedio = semOrd.medio;
+    item.precoLongo = semOrd.longo;
+  }
 
   const comOrd = corrigirOrdemPrecosTamanho(
     item.precoJumboCurto,
@@ -541,6 +552,23 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
       const pMedio = escolherNumeroValido([rem.preco_medio, rem.precoMedio], item.precoMedio);
       const pLongo = escolherNumeroValido([rem.preco_longo, rem.precoLongo], item.precoLongo);
 
+      if (ehPonytail) {
+        const jCurto = escolherNumeroValido([rem.jumbo_curto_min, rem.jumboCurtoMin, cMin], item.jumboCurtoMin);
+        const jMedio = escolherNumeroValido([rem.jumbo_medio_min, rem.jumboMedioMin, mMin], item.jumboMedioMin);
+        const jLongo = escolherNumeroValido([rem.jumbo_longo_min, rem.jumboLongoMin, lMin], item.jumboLongoMin);
+        const pjCurto = escolherNumeroValido([rem.preco_jumbo_curto, rem.precoJumboCurto, pCurto > 0 ? pCurto : null], item.precoJumboCurto);
+        const pjMedio = escolherNumeroValido([rem.preco_jumbo_medio, rem.precoJumboMedio, pMedio > 0 ? pMedio : null], item.precoJumboMedio);
+        const pjLongo = escolherNumeroValido([rem.preco_jumbo_longo, rem.precoJumboLongo, pLongo > 0 ? pLongo : null], item.precoJumboLongo);
+
+        if (jCurto > 0) item.jumboCurtoMin = jCurto;
+        if (jMedio > 0) item.jumboMedioMin = jMedio;
+        if (jLongo > 0) item.jumboLongoMin = jLongo;
+        if (pjCurto > 0) item.precoJumboCurto = pjCurto;
+        if (pjMedio > 0) item.precoJumboMedio = pjMedio;
+        if (pjLongo > 0) item.precoJumboLongo = pjLongo;
+        return;
+      }
+
       if (temFauxLocks) {
         item.modoEspecial = "faux_locks";
         if (variacaoNorm.includes("expandido") || variacaoNorm.includes("jumbo")) {
@@ -638,6 +666,7 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     if (ehPonytail) {
       item.apenasJumbo = true;
       item.semJumboObrigatorio = false;
+      item.notaMaterial = "Com Jumbo";
       item.precoCurto = 0;
       item.precoMedio = 0;
       item.precoLongo = 0;
@@ -676,23 +705,23 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     const novo = {
       genero: grupo.genero,
       nome: grupo.nome,
-      notaMaterial: ehPonytailGrupo ? "Somente C/ Jumbo" : (primeira.observacao || ""),
+      notaMaterial: ehPonytailGrupo ? "Com Jumbo" : (primeira.observacao || ""),
       modoEspecial: ehFaux ? "faux_locks" : undefined,
       tamanhoUnico: ehUnica,
       apenasJumbo: ehSomenteJumbo,
       semJumboObrigatorio: ehSemAdicional && !ehSomenteJumbo,
-      curtoMin: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.curto_min, primeira.curtoMin], 120),
-      medioMin: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.medio_min, primeira.medioMin], 180),
-      longoMin: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.longo_min, primeira.longoMin], 240),
+      curtoMin: ehPonytailGrupo ? 300 : escolherNumeroValido([primeira.curto_min, primeira.curtoMin], 120),
+      medioMin: ehPonytailGrupo ? 300 : escolherNumeroValido([primeira.medio_min, primeira.medioMin], 180),
+      longoMin: ehPonytailGrupo ? 300 : escolherNumeroValido([primeira.longo_min, primeira.longoMin], 240),
       precoCurto: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.preco_curto, primeira.precoCurto], 0),
       precoMedio: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.preco_medio, primeira.precoMedio], 0),
       precoLongo: ehPonytailGrupo ? 0 : escolherNumeroValido([primeira.preco_longo, primeira.precoLongo], 0),
-      jumboCurtoMin: escolherNumeroValido([primeira.curto_min, primeira.curtoMin], 120),
-      jumboMedioMin: escolherNumeroValido([primeira.medio_min, primeira.medioMin], 180),
-      jumboLongoMin: escolherNumeroValido([primeira.longo_min, primeira.longoMin], 240),
-      precoJumboCurto: escolherNumeroValido([primeira.preco_curto, primeira.precoCurto], 0),
-      precoJumboMedio: escolherNumeroValido([primeira.preco_medio, primeira.precoMedio], 0),
-      precoJumboLongo: escolherNumeroValido([primeira.preco_longo, primeira.precoLongo], 0)
+      jumboCurtoMin: escolherNumeroValido([primeira.curto_min, primeira.curtoMin], ehPonytailGrupo ? 300 : 120),
+      jumboMedioMin: escolherNumeroValido([primeira.medio_min, primeira.medioMin], ehPonytailGrupo ? 300 : 180),
+      jumboLongoMin: escolherNumeroValido([primeira.longo_min, primeira.longoMin], ehPonytailGrupo ? 300 : 240),
+      precoJumboCurto: escolherNumeroValido([primeira.preco_curto, primeira.precoCurto], ehPonytailGrupo ? 120 : 0),
+      precoJumboMedio: escolherNumeroValido([primeira.preco_medio, primeira.precoMedio], ehPonytailGrupo ? 140 : 0),
+      precoJumboLongo: escolherNumeroValido([primeira.preco_longo, primeira.precoLongo], ehPonytailGrupo ? 160 : 0)
     };
 
     grupo.linhas.forEach(rem => {
@@ -764,7 +793,7 @@ function renderizarBlocosPrecoCard(srv, idxGlobal) {
 
   if (srv.apenasJumbo) {
     return `
-      <div class="bloco-jumbo-cat">Somente Com Jumbo (clique para agendar):</div>
+      <div class="bloco-jumbo-cat">Com Jumbo (clique para agendar):</div>
       <div class="precos-mini">
         <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'curto', 'com_jumbo')">Curto (${formatarDuracaoTexto(srv.jumboCurtoMin)})<br/>${formatarMoeda(srv.precoJumboCurto)}</button>
         <button type="button" class="tag-preco" onclick="escolherOpcaoDireta(${idxGlobal}, 'medio', 'com_jumbo')">Médio (${formatarDuracaoTexto(srv.jumboMedioMin)})<br/>${formatarMoeda(srv.precoJumboMedio)}</button>
