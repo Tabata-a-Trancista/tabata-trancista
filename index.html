@@ -150,6 +150,26 @@
         </button>
       </div>
 
+      <div id="guia-tamanhos-catalogo" class="resumo-box" style="margin-bottom:18px;background:rgba(248,214,109,0.05);border:1px solid rgba(248,214,109,0.28);border-radius:14px;padding:14px 16px;">
+        <div id="guia-tamanhos-titulo" style="font-size:0.98rem;font-weight:900;color:var(--gold-bright);margin-bottom:8px;">
+          Tamanhos — Referência Feminina (Curto, Médio e Longo)
+        </div>
+        <div id="guia-tamanhos-itens" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:0.84rem;color:var(--muted);line-height:1.45;">
+          <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+            <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Curto (25 cm a 35 cm)</strong>
+            Na altura da nuca / ombros.
+          </div>
+          <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+            <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Médio (45 cm a 55 cm)</strong>
+            Na altura do meio das costas.
+          </div>
+          <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+            <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Longo (65 cm a 75+ cm)</strong>
+            Na altura da cintura / quadril.
+          </div>
+        </div>
+      </div>
+
       <div class="catalogo-grid" id="grid-catalogo"></div>
     </section>
 
@@ -400,6 +420,47 @@
     let generoCatalogoAtivo = "feminino";
     let catalogoJaComunicadoComAgenda = false;
 
+    function atualizarGuiaTamanhosCatalogo(genero = "feminino") {
+      const tituloEl = document.getElementById("guia-tamanhos-titulo");
+      const itensEl = document.getElementById("guia-tamanhos-itens");
+      if (!tituloEl || !itensEl) return;
+
+      if (genero === "masculino") {
+        tituloEl.textContent = "Tamanhos — Referência Masculina (Curto, Médio e Longo)";
+        itensEl.innerHTML = `
+          <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+            <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Curto (20 cm a 25 cm)</strong>
+            Cerca de 5 a 10 cm menor que o curto feminino (rente / acima do ombro).
+          </div>
+          <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+            <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Médio (38 cm a 45 cm)</strong>
+            Cerca de 5 a 10 cm menor que o médio feminino (acima do meio das costas).
+          </div>
+          <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+            <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Longo (65 cm a 75+ cm)</strong>
+            Mesmo comprimento do longo feminino (altura da cintura / quadril).
+          </div>
+        `;
+        return;
+      }
+
+      tituloEl.textContent = "Tamanhos — Referência Feminina (Curto, Médio e Longo)";
+      itensEl.innerHTML = `
+        <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+          <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Curto (25 cm a 35 cm)</strong>
+          Na altura da nuca / ombros.
+        </div>
+        <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+          <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Médio (45 cm a 55 cm)</strong>
+          Na altura do meio das costas.
+        </div>
+        <div style="background:rgba(13,12,17,0.55);padding:10px 12px;border-radius:10px;border:1px solid rgba(248,214,109,0.14);">
+          <strong style="color:var(--gold-bright);display:block;margin-bottom:2px;">Longo (65 cm a 75+ cm)</strong>
+          Na altura da cintura / quadril.
+        </div>
+      `;
+    }
+
     function estrelaSvgMarkup() {
       return `<svg viewBox="0 0 24 24" fill="#f8d66d" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 2L14.8 8.7L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.7L12 2Z"/>
@@ -606,6 +667,7 @@
       document.querySelectorAll(".genero-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.genero === generoCatalogoAtivo);
       });
+      atualizarGuiaTamanhosCatalogo(generoCatalogoAtivo);
       requestAnimationFrame(() => renderizarCatalogo());
     }
 
@@ -792,6 +854,7 @@
         }
         estadoSite.dias = mapaDias;
 
+        atualizarGuiaTamanhosCatalogo(generoCatalogoAtivo);
         renderizarCatalogo();
 
         const idxNum = servicoAnterior !== null ? Number(servicoAnterior) : null;
@@ -817,6 +880,7 @@
       } catch (err) {
         if (badgeCat) badgeCat.textContent = "Auto-atualizado";
         if (badgeAg) badgeAg.textContent = "Auto-atualizado";
+        atualizarGuiaTamanhosCatalogo(generoCatalogoAtivo);
         renderizarCatalogo();
         const idxNum = servicoAnterior !== null ? Number(servicoAnterior) : null;
         popularSelectServicos(generoAnterior, idxNum);
@@ -996,6 +1060,7 @@
     setInterval(atualizarRelogio, 1000);
     aplicarLimiteMinimoData();
     inicializarRadioPop();
+    atualizarGuiaTamanhosCatalogo("feminino");
     renderizarCatalogo();
     popularSelectServicos("feminino");
     configurarControlesPorServico();
