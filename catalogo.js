@@ -147,7 +147,7 @@ const SERVICOS_PADRAO = [
   },
   {
     genero: "feminino", nome: "Entrelace com Fibra", notaMaterial: "Com Fibra • Sem Jumbo • 6h Qualquer Tamanho",
-    semJumboObrigatorio: true,
+    semJumboObrigatorio: true, apenasJumbo: false,
     curtoMin: 360, medioMin: 360, longoMin: 360,
     precoCurto: 260, precoMedio: 320, precoLongo: 380,
     jumboCurtoMin: 360, jumboMedioMin: 360, jumboLongoMin: 360,
@@ -155,7 +155,7 @@ const SERVICOS_PADRAO = [
   },
   {
     genero: "feminino", nome: "Crochet Braids com Fibra", notaMaterial: "Com Fibra • Sem Jumbo • 6h Qualquer Tamanho",
-    semJumboObrigatorio: true,
+    semJumboObrigatorio: true, apenasJumbo: false,
     curtoMin: 360, medioMin: 360, longoMin: 360,
     precoCurto: 230, precoMedio: 270, precoLongo: 330,
     jumboCurtoMin: 360, jumboMedioMin: 360, jumboLongoMin: 360,
@@ -303,8 +303,25 @@ const MODELOS_VARIAVEIS_SIMPLES_DESENHADO = new Set([
   "tiara"
 ]);
 
+const MODELOS_SEM_ADICIONAL_JUMBO = new Set([
+  "entrelace com fibra",
+  "entrelacamento com fibra",
+  "entrelaçamento com fibra",
+  "entrelace",
+  "interlace",
+  "interlace com fibra",
+  "crochet braids com fibra",
+  "crochet braids"
+]);
+
 function ehModeloSimplesDesenhado(nomeModelo) {
   return MODELOS_VARIAVEIS_SIMPLES_DESENHADO.has(normalizarChaveModelo(nomeModelo));
+}
+
+function ehModeloSemAdicionalJumbo(nomeModelo) {
+  const chave = normalizarChaveModelo(nomeModelo);
+  if (MODELOS_SEM_ADICIONAL_JUMBO.has(chave)) return true;
+  return Array.from(MODELOS_SEM_ADICIONAL_JUMBO).some(m => chave.startsWith(m + " "));
 }
 
 function resolverArquivoImagemCatalogo(nomeServico, genero = "feminino") {
@@ -432,6 +449,7 @@ function corrigirOrdemPrecosTamanho(curto, medio, longo, fbCurto, fbMedio, fbLon
 function normalizarItemPrecos(item, padrao) {
   const fb = padrao || item;
   const ehPonytail = normalizarChaveModelo(item.nome) === "ponytail";
+  const travarSemJumbo = ehModeloSemAdicionalJumbo(item.nome);
 
   if (ehPonytail) {
     item.apenasJumbo = true;
@@ -459,6 +477,18 @@ function normalizarItemPrecos(item, padrao) {
     item.precoCurto = semOrd.curto;
     item.precoMedio = semOrd.medio;
     item.precoLongo = semOrd.longo;
+  }
+
+  if (travarSemJumbo) {
+    item.apenasJumbo = false;
+    item.semJumboObrigatorio = true;
+    item.jumboCurtoMin = item.curtoMin;
+    item.jumboMedioMin = item.medioMin;
+    item.jumboLongoMin = item.longoMin;
+    item.precoJumboCurto = item.precoCurto;
+    item.precoJumboMedio = item.precoMedio;
+    item.precoJumboLongo = item.precoLongo;
+    return item;
   }
 
   const comOrd = corrigirOrdemPrecosTamanho(
@@ -556,11 +586,14 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     const temFauxLocks = item.modoEspecial === "faux_locks" || normalizarChaveModelo(item.nome) === "faux locks";
     const ehPonytail = normalizarChaveModelo(item.nome) === "ponytail";
     const ehModeloVariavel = ehModeloSimplesDesenhado(item.nome);
+    const travarSemJumbo = ehModeloSemAdicionalJumbo(item.nome);
 
     grupo.linhas.forEach(rem => {
       const variacaoNorm = normalizarChaveModelo(rem.variacao || "");
       const tipoMedidaNorm = normalizarChaveModelo(rem.tipo_medida || rem.tipoMedida || "");
-      const permiteJumbo = rem.permite_jumbo !== undefined ? Boolean(rem.permite_jumbo) : !item.semJumboObrigatorio;
+      const permiteJumbo = travarSemJumbo
+        ? false
+        : (rem.permite_jumbo !== undefined ? Boolean(rem.permite_jumbo) : !item.semJumboObrigatorio);
 
       const cMin = escolherNumeroValido([rem.curto_min, rem.curtoMin], item.curtoMin);
       const mMin = escolherNumeroValido([rem.medio_min, rem.medioMin], item.medioMin);
@@ -653,12 +686,14 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
         return;
       }
 
-      const ehSomenteJumbo = variacaoNorm.includes("somente") && variacaoNorm.includes("jumbo");
+      const ehSomenteJumbo = !travarSemJumbo && variacaoNorm.includes("somente") && variacaoNorm.includes("jumbo");
       const ehSemAdicionalExtenso =
+        travarSemJumbo ||
         variacaoNorm.includes("sem adicional de jumbo") ||
         variacaoNorm.includes("sem adicional jumbo") ||
         variacaoNorm.includes("sem/adicional/jumbo");
       const ehComJumbo =
+        !travarSemJumbo &&
         !ehSemAdicionalExtenso &&
         (variacaoNorm === "com jumbo" ||
           variacaoNorm.includes("com adicional") ||
@@ -694,14 +729,16 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
         item.precoCurto = pCurto;
         item.precoMedio = pMedio;
         item.precoLongo = pLongo;
-        if (rem.preco_jumbo_curto !== undefined || rem.precoJumboCurto !== undefined) {
-          item.precoJumboCurto = escolherNumeroValido([rem.preco_jumbo_curto, rem.precoJumboCurto], item.precoJumboCurto);
-        }
-        if (rem.preco_jumbo_medio !== undefined || rem.precoJumboMedio !== undefined) {
-          item.precoJumboMedio = escolherNumeroValido([rem.preco_jumbo_medio, rem.precoJumboMedio], item.precoJumboMedio);
-        }
-        if (rem.preco_jumbo_longo !== undefined || rem.precoJumboLongo !== undefined) {
-          item.precoJumboLongo = escolherNumeroValido([rem.preco_jumbo_longo, rem.precoJumboLongo], item.precoJumboLongo);
+        if (!travarSemJumbo) {
+          if (rem.preco_jumbo_curto !== undefined || rem.precoJumboCurto !== undefined) {
+            item.precoJumboCurto = escolherNumeroValido([rem.preco_jumbo_curto, rem.precoJumboCurto], item.precoJumboCurto);
+          }
+          if (rem.preco_jumbo_medio !== undefined || rem.precoJumboMedio !== undefined) {
+            item.precoJumboMedio = escolherNumeroValido([rem.preco_jumbo_medio, rem.precoJumboMedio], item.precoJumboMedio);
+          }
+          if (rem.preco_jumbo_longo !== undefined || rem.precoJumboLongo !== undefined) {
+            item.precoJumboLongo = escolherNumeroValido([rem.preco_jumbo_longo, rem.precoJumboLongo], item.precoJumboLongo);
+          }
         }
       }
     });
@@ -713,6 +750,9 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
       item.precoCurto = 0;
       item.precoMedio = 0;
       item.precoLongo = 0;
+    } else if (travarSemJumbo) {
+      item.apenasJumbo = false;
+      item.semJumboObrigatorio = true;
     } else if (!temVariacaoUnica && !temFauxLocks) {
       if (temSomenteJumbo && !temSemJumbo) {
         item.apenasJumbo = true;
@@ -736,11 +776,13 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     const variacaoNorm = normalizarChaveModelo(primeira.variacao || "");
     const ehFaux = normalizarChaveModelo(grupo.nome) === "faux locks";
     const ehPonytailGrupo = normalizarChaveModelo(grupo.nome) === "ponytail";
+    const travarSemJumboGrupo = ehModeloSemAdicionalJumbo(grupo.nome);
     const ehUnica = tipoMedidaNorm === "variacao_unica" || ehModeloSimplesDesenhado(grupo.nome);
-    const ehSomenteJumbo = ehPonytailGrupo || (variacaoNorm.includes("somente") && variacaoNorm.includes("jumbo"));
+    const ehSomenteJumbo = !travarSemJumboGrupo && (ehPonytailGrupo || (variacaoNorm.includes("somente") && variacaoNorm.includes("jumbo")));
     const ehSemAdicional =
       !ehPonytailGrupo &&
-      (variacaoNorm.includes("sem adicional de jumbo") ||
+      (travarSemJumboGrupo ||
+        variacaoNorm.includes("sem adicional de jumbo") ||
         variacaoNorm.includes("sem adicional jumbo") ||
         variacaoNorm.includes("sem/adicional/jumbo") ||
         primeira.permite_jumbo === false);
@@ -770,15 +812,16 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     grupo.linhas.forEach(rem => {
       const vNorm = normalizarChaveModelo(rem.variacao || "");
       const ehJumboLinha =
-        ehPonytailGrupo ||
-        (!vNorm.includes("sem adicional") &&
-          (vNorm === "com jumbo" ||
-            vNorm.includes("somente") ||
-            vNorm.includes("com adicional") ||
-            vNorm.includes("com/adicional/jumbo") ||
-            vNorm.includes("expandido") ||
-            vNorm.includes("c/jumbo") ||
-            vNorm.includes("c/ jumbo")));
+        !travarSemJumboGrupo &&
+        (ehPonytailGrupo ||
+          (!vNorm.includes("sem adicional") &&
+            (vNorm === "com jumbo" ||
+              vNorm.includes("somente") ||
+              vNorm.includes("com adicional") ||
+              vNorm.includes("com/adicional/jumbo") ||
+              vNorm.includes("expandido") ||
+              vNorm.includes("c/jumbo") ||
+              vNorm.includes("c/ jumbo"))));
 
       if (ehJumboLinha) {
         novo.jumboCurtoMin = escolherNumeroValido([rem.curto_min, rem.curtoMin], novo.jumboCurtoMin);
@@ -845,7 +888,7 @@ function renderizarBlocosPrecoCard(srv, idxGlobal) {
     `;
   }
 
-  if (srv.semJumboObrigatorio) {
+  if (srv.semJumboObrigatorio || ehModeloSemAdicionalJumbo(srv.nome)) {
     return `
       <div class="bloco-jumbo-cat">Sem Jumbo (clique para agendar):</div>
       <div class="precos-mini">
