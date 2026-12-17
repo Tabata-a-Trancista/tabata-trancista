@@ -52,9 +52,36 @@ function extrairFaixaTamanho(opcaoCabeloTexto) {
   return opcaoCabeloTexto || "Padrão";
 }
 
+function calcularInfoTerminoPrevisto(horaInicioStr, duracaoMin) {
+  const iniMin = horaParaMin(horaInicioStr);
+  const dur = Number(duracaoMin || 0);
+  if (iniMin === null || !Number.isFinite(dur) || dur <= 0) {
+    return {
+      horaTermino: "A combinar",
+      passaMeiaNoite: false,
+      avisoMadrugada: ""
+    };
+  }
+  const totalMinDesdeZero = iniMin + dur;
+  const horaTermino = minParaHora(totalMinDesdeZero);
+  const passaMeiaNoite = totalMinDesdeZero >= 1440;
+  const avisoMadrugada = passaMeiaNoite
+    ? `Atenção: previsão de término após a meia-noite (às ${horaTermino} da madrugada).`
+    : "";
+
+  return {
+    horaTermino,
+    passaMeiaNoite,
+    avisoMadrugada
+  };
+}
+
 function montarReciboWhatsappConfirmado(r) {
   const restante = Math.max(0, Number(r.valorTotal || 0) - Number(r.valorSinal || 0));
   const faixaTamanho = extrairFaixaTamanho(r.opcaoCabelo || r.servico);
+  const infoTerm = calcularInfoTerminoPrevisto(r.horaInicio, r.duracaoMin);
+  const horaTermFmt = r.horaTermino || infoTerm.horaTermino;
+  const avisoTerm = r.avisoMadrugada || infoTerm.avisoMadrugada;
   const termoTamanhoResumo = r.termosAceitos && r.termosAceitos.alteracaoTamanhoEDivisoes
     ? "Aceito (alteração de tamanho e divisões até 90 / acréscimo se exceder)"
     : "Não informado";
@@ -70,7 +97,8 @@ function montarReciboWhatsappConfirmado(r) {
     `Tipo do cabelo: ${r.servico}`,
     `Tamanho do cabelo: ${faixaTamanho}${r.opcaoCabelo ? ` (${r.opcaoCabelo})` : ""}`,
     r.preferencia ? `Preferência / Cor: ${r.preferencia}` : null,
-    `Data e horário: ${formatarDataBr(r.data)} às ${r.horaInicio}${r.horaTermino ? ` (término previsto ${r.horaTermino})` : ""}`,
+    `Data e horário: ${formatarDataBr(r.data)} às ${r.horaInicio}${horaTermFmt ? ` (término previsto ${horaTermFmt})` : ""}`,
+    avisoTerm ? `Aviso de término: ${avisoTerm}` : null,
     `Valor do sinal (50%): ${formatarMoeda(r.valorSinal)}`,
     `Valor total do serviço: ${formatarMoeda(r.valorTotal)}`,
     `Valor restante no dia: ${formatarMoeda(restante)}`,
@@ -537,12 +565,13 @@ function gerarSlotsDisponiveis(dataIso, duracaoMin) {
   }
 
   const inicioExpediente = 8 * 60;
-  const fimExpediente = 20 * 60;
+  const ultimoInicioPermitido = 18 * 60;
   const passo = 30;
+  const durValida = Math.max(30, Number(duracaoMin || 120));
   const slots = [];
 
-  for (let inicio = inicioExpediente; inicio + duracaoMin <= fimExpediente; inicio += passo) {
-    const termino = inicio + duracaoMin;
+  for (let inicio = inicioExpediente; inicio <= ultimoInicioPermitido; inicio += passo) {
+    const termino = inicio + durValida;
     const meuFimComFolga = termino + 60;
     const conflito = intervalosOcupados.some(iv => inicio < iv.fim && meuFimComFolga > iv.inicio);
     if (!conflito) {
@@ -551,7 +580,7 @@ function gerarSlotsDisponiveis(dataIso, duracaoMin) {
   }
 
   if (!slots.length) {
-    return { slots: [], motivo: "Sem horários livres para essa duração neste dia." };
+    return { slots: [], motivo: "Sem horários livres neste dia." };
   }
   return { slots, motivo: "" };
 }
@@ -585,6 +614,19 @@ function atualizarResumoEHorarios() {
       ${h}
     </button>
   `).join("");
+
+  atualizarAvisoTerminoNaTela(calc.duracaoMin);
+}
+
+function atualizarAvisoTerminoNaTela(duracaoMin) {
+  const obsEl = document.getElementById("obs-do-dia");
+  if (!obsEl) return;
+  const infoTerm = calcularInfoTerminoPrevisto(horarioSelecionado, duracaoMin);
+  if (infoTerm.passaMeiaNoite && infoTerm.avisoMadrugada) {
+    obsEl.textContent = infoTerm.avisoMadrugada;
+  } else {
+    obsEl.textContent = "";
+  }
 }
 
 function selecionarHorario(h) {
@@ -592,6 +634,8 @@ function selecionarHorario(h) {
   document.querySelectorAll(".slot-btn").forEach(btn => {
     btn.classList.toggle("selected", btn.textContent.trim() === h);
   });
+  const calc = calcularCalculoAtual();
+  atualizarAvisoTerminoNaTela(calc.duracaoMin);
 }
 
 function mostrarStatus(msg, tipo = "ok") {
@@ -652,6 +696,9 @@ function validarFormulario(exigirHorario = true) {
 
 function montarRecibo(r) {
   const restante = Math.max(0, Number(r.valorTotal || 0) - Number(r.valorSinal || 0));
+  const infoTerm = calcularInfoTerminoPrevisto(r.horaInicio, r.duracaoMin);
+  const horaTermFmt = r.horaTermino || infoTerm.horaTermino;
+  const avisoTerm = r.avisoMadrugada || infoTerm.avisoMadrugada;
   const termo1Txt = r.termosAceitos && r.termosAceitos.alteracaoTamanhoEDivisoes
     ? "Aceito (alteração de tamanho e divisões até 90 / acréscimo se exceder)"
     : "Aceito";
@@ -670,7 +717,8 @@ function montarRecibo(r) {
     `Serviço: ${r.servico} (${r.opcaoCabelo})`,
     r.preferencia ? `Preferência/Jumbo: ${r.preferencia}` : null,
     `Data: ${formatarDataBr(r.data)}`,
-    `Horário: ${r.horaInicio} às ${r.horaTermino} (inclui 1h de intervalo pós-serviço)`,
+    `Horário: ${r.horaInicio} às ${horaTermFmt} (inclui 1h de intervalo pós-serviço)`,
+    avisoTerm ? `Aviso: ${avisoTerm}` : null,
     `Valor total: ${formatarMoeda(r.valorTotal)}`,
     `Sinal pago (50%): ${formatarMoeda(r.valorSinal)}`,
     `Restante no dia: ${formatarMoeda(restante)}`,
@@ -818,7 +866,7 @@ function renderizarQrVisual(pixData) {
   }
 }
 
-async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
+async function persistirAgendamentoConfirmado(v, calc, horaTermino, avisoMadrugada, paymentId) {
   const idAg = `AG-${Date.now().toString().slice(-6)}`;
   const paymentIdStr = String(paymentId || "").trim();
   const registro = {
@@ -834,6 +882,7 @@ async function persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId) {
     data: String(v.dataIso || "").trim(),
     horaInicio: String(horarioSelecionado || "").trim(),
     horaTermino: String(horaTermino || "").trim(),
+    avisoMadrugada: String(avisoMadrugada || "").trim(),
     duracaoMin: Number(calc.duracaoMin || 120),
     folgaMin: 60,
     bloqueioDia: false,
@@ -988,8 +1037,9 @@ async function abrirGeradorQrCodePix() {
     return;
   }
 
-  const inicioMin = horaParaMin(horarioSelecionado);
-  const horaTermino = minParaHora(inicioMin + calc.duracaoMin);
+  const infoTerm = calcularInfoTerminoPrevisto(horarioSelecionado, calc.duracaoMin);
+  const horaTermino = infoTerm.horaTermino;
+  const avisoMadrugada = infoTerm.avisoMadrugada;
 
   pararTimersPix();
   pagamentoJaConfirmado = false;
@@ -1042,6 +1092,7 @@ async function abrirGeradorQrCodePix() {
           data: v.dataIso,
           horaInicio: horarioSelecionado,
           horaTermino,
+          avisoMadrugada,
           duracaoMin: calc.duracaoMin
         }
       })
@@ -1084,7 +1135,7 @@ async function abrirGeradorQrCodePix() {
           document.getElementById("timer-pix").textContent = "Pagamento confirmado!";
           pollingEl.textContent = "Pix aprovado! Agendamento confirmado e registrado na agenda.";
           mostrarStatus("PAGAMENTO CONFIRMADO", "ok");
-          await persistirAgendamentoConfirmado(v, calc, horaTermino, paymentId);
+          await persistirAgendamentoConfirmado(v, calc, horaTermino, avisoMadrugada, paymentId);
         } else if (statusAtual === "cancelled" || statusAtual === "cancelado" || statusAtual === "rejected" || statusAtual === "expired") {
           pararTimersPix();
           pollingEl.textContent = `Pagamento ${statusAtual}. Gere um novo QR Code para tentar novamente.`;
@@ -1110,8 +1161,11 @@ function finalizarNoWhatsApp() {
 
   const calc = calcularCalculoAtual();
   const horaRef = horarioSelecionado || "A combinar";
-  const inicioMin = horaParaMin(horarioSelecionado);
-  const horaTermino = inicioMin !== null ? minParaHora(inicioMin + calc.duracaoMin) : "A combinar";
+  const infoTerm = horarioSelecionado
+    ? calcularInfoTerminoPrevisto(horarioSelecionado, calc.duracaoMin)
+    : { horaTermino: "A combinar", passaMeiaNoite: false, avisoMadrugada: "" };
+  const horaTermino = infoTerm.horaTermino;
+  const avisoMadrugada = infoTerm.avisoMadrugada;
 
   const r = {
     id: `WPP-${Date.now().toString().slice(-6)}`,
@@ -1126,6 +1180,7 @@ function finalizarNoWhatsApp() {
     data: v.dataIso,
     horaInicio: horaRef,
     horaTermino,
+    avisoMadrugada,
     duracaoMin: calc.duracaoMin,
     valorTotal: calc.valorTotal,
     valorSinal: calc.valorSinal,
@@ -1147,6 +1202,7 @@ function finalizarNoWhatsApp() {
     r.preferencia ? `• Preferência/Jumbo: ${r.preferencia}` : null,
     `• Data: ${formatarDataBr(r.data)}`,
     `• Horário: ${r.horaInicio}${horaTermino !== "A combinar" ? ` às ${horaTermino}` : ""}`,
+    avisoMadrugada ? `• Aviso: ${avisoMadrugada}` : null,
     `• Valor total: ${formatarMoeda(r.valorTotal)}`,
     `• Sinal (50%): ${formatarMoeda(r.valorSinal)} (Titular Pix: ${TITULAR_PIX_NOME})`,
     "• Aceites marcados no site: alteração de tamanho/divisões (até 90) e sinal de 50% / cancelamento em até 48h."
