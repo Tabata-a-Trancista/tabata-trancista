@@ -297,6 +297,16 @@ const MASCULINOS_EXCLUIDOS = [
   "faux locks"
 ];
 
+const MODELOS_VARIAVEIS_SIMPLES_DESENHADO = new Set([
+  "topo",
+  "topo todo",
+  "tiara"
+]);
+
+function ehModeloSimplesDesenhado(nomeModelo) {
+  return MODELOS_VARIAVEIS_SIMPLES_DESENHADO.has(normalizarChaveModelo(nomeModelo));
+}
+
 function resolverArquivoImagemCatalogo(nomeServico, genero = "feminino") {
   const g = genero === "masculino" ? "masculino" : "feminino";
   const chave = normalizarChaveModelo(nomeServico);
@@ -430,6 +440,13 @@ function normalizarItemPrecos(item, padrao) {
     item.precoCurto = 0;
     item.precoMedio = 0;
     item.precoLongo = 0;
+  } else if (item.tamanhoUnico) {
+    const cVal = Number.isFinite(Number(item.precoCurto)) ? Number(item.precoCurto) : Number(fb.precoCurto || 0);
+    const mVal = Number.isFinite(Number(item.precoMedio)) ? Number(item.precoMedio) : Number(fb.precoMedio || cVal);
+    const lVal = Number.isFinite(Number(item.precoLongo)) ? Number(item.precoLongo) : mVal;
+    item.precoCurto = cVal;
+    item.precoMedio = mVal;
+    item.precoLongo = lVal;
   } else {
     const semOrd = corrigirOrdemPrecosTamanho(
       item.precoCurto,
@@ -538,6 +555,7 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     let temVariacaoUnica = false;
     const temFauxLocks = item.modoEspecial === "faux_locks" || normalizarChaveModelo(item.nome) === "faux locks";
     const ehPonytail = normalizarChaveModelo(item.nome) === "ponytail";
+    const ehModeloVariavel = ehModeloSimplesDesenhado(item.nome);
 
     grupo.linhas.forEach(rem => {
       const variacaoNorm = normalizarChaveModelo(rem.variacao || "");
@@ -588,10 +606,35 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
         return;
       }
 
-      if (tipoMedidaNorm === "variacao_unica" || item.tamanhoUnico) {
+      if (ehModeloVariavel || tipoMedidaNorm === "variacao_unica" || item.tamanhoUnico) {
         temVariacaoUnica = true;
         item.tamanhoUnico = true;
         item.semJumboObrigatorio = true;
+
+        if (ehModeloVariavel) {
+          const ehDesenhado = variacaoNorm.includes("desenh");
+          const ehSimples = variacaoNorm.includes("simples");
+          const tempoUnicoLinha = escolherNumeroValido(
+            [rem.curto_min, rem.curtoMin, rem.medio_min, rem.medioMin],
+            ehDesenhado ? item.medioMin : item.curtoMin
+          );
+          const precoUnicoLinha = escolherNumeroValido(
+            [rem.preco_curto, rem.precoCurto, rem.preco_medio, rem.precoMedio],
+            ehDesenhado ? item.precoMedio : item.precoCurto
+          );
+
+          if (ehDesenhado && !ehSimples) {
+            item.medioMin = tempoUnicoLinha;
+            item.longoMin = tempoUnicoLinha;
+            item.precoMedio = precoUnicoLinha;
+            item.precoLongo = precoUnicoLinha;
+          } else {
+            item.curtoMin = tempoUnicoLinha;
+            item.precoCurto = precoUnicoLinha;
+          }
+          return;
+        }
+
         if (variacaoNorm.includes("desenh")) {
           item.medioMin = mMin;
           item.longoMin = lMin;
@@ -693,7 +736,7 @@ function mesclarServicosComPadrao(servicosRemotos = []) {
     const variacaoNorm = normalizarChaveModelo(primeira.variacao || "");
     const ehFaux = normalizarChaveModelo(grupo.nome) === "faux locks";
     const ehPonytailGrupo = normalizarChaveModelo(grupo.nome) === "ponytail";
-    const ehUnica = tipoMedidaNorm === "variacao_unica";
+    const ehUnica = tipoMedidaNorm === "variacao_unica" || ehModeloSimplesDesenhado(grupo.nome);
     const ehSomenteJumbo = ehPonytailGrupo || (variacaoNorm.includes("somente") && variacaoNorm.includes("jumbo"));
     const ehSemAdicional =
       !ehPonytailGrupo &&
