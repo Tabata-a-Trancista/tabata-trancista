@@ -8,6 +8,27 @@ let pagamentoJaConfirmado = false;
 let reciboJaBaixado = false;
 let atendimentoJaFinalizado = false;
 
+const AVISO_DURACAO_PROXIMO_AGENDAMENTO =
+  "Cabelos com duração que excedem o horário do próximo agendamento (incluindo intervalo) não ficarão disponíveis.";
+
+function garantirElementoAvisoDuracao() {
+  const obsEl = document.getElementById("obs-do-dia");
+  if (!obsEl || !obsEl.parentNode) return null;
+
+  let avisoDurEl = document.getElementById("aviso-duracao-agenda");
+  if (!avisoDurEl) {
+    avisoDurEl = document.createElement("div");
+    avisoDurEl.id = "aviso-duracao-agenda";
+    avisoDurEl.style.marginTop = "6px";
+    avisoDurEl.style.fontSize = "0.84rem";
+    avisoDurEl.style.lineHeight = "1.35";
+    avisoDurEl.style.color = "var(--muted, #b8b8c2)";
+    obsEl.insertAdjacentElement("afterend", avisoDurEl);
+  }
+  avisoDurEl.textContent = AVISO_DURACAO_PROXIMO_AGENDAMENTO;
+  return avisoDurEl;
+}
+
 function atualizarLayoutPixRecibo() {
   const wrap = document.getElementById("pix-recibo-lado-a-lado");
   const qrBox = document.getElementById("qr-pagamento-box");
@@ -513,14 +534,12 @@ function calcularIntervaloBloqueioDia(ag, ehDiaPosteriorVirada = false) {
     };
   }
 
-  // Virada para o dia seguinte: só aplica descanso de 6h caso o término caia na madrugada
   const fimAbsoluto = fimMin <= iniMin ? fimMin + 1440 : fimMin;
   if (fimAbsoluto <= 1440) return null;
 
   const minMadrugada = fimAbsoluto - 1440;
-  // Prazo máximo considerado de madrugada para descanso de 6h: até 04:00 (240 min)
   const minMadrugadaEfetivo = Math.min(minMadrugada, 4 * 60);
-  const descansoMadrugadaMin = 6 * 60; // 6 horas de descanso (ex.: 04:00 -> 10:00)
+  const descansoMadrugadaMin = 6 * 60;
 
   return {
     inicio: 0,
@@ -596,6 +615,7 @@ function atualizarResumoEHorarios() {
   document.getElementById("res-sinal").textContent = formatarMoeda(calc.valorSinal);
 
   obsEl.textContent = "";
+  garantirElementoAvisoDuracao();
 
   const { slots, motivo } = gerarSlotsDisponiveis(dataIso, calc.duracaoMin);
   if (!slots.length) {
@@ -619,6 +639,7 @@ function atualizarResumoEHorarios() {
 
 function atualizarAvisoTerminoNaTela(duracaoMin) {
   const obsEl = document.getElementById("obs-do-dia");
+  garantirElementoAvisoDuracao();
   if (!obsEl) return;
   const infoTerm = calcularInfoTerminoPrevisto(horarioSelecionado, duracaoMin);
   if (infoTerm.passaMeiaNoite && infoTerm.avisoMadrugada) {
