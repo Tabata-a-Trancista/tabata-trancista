@@ -497,35 +497,34 @@ function calcularIntervaloBloqueioDia(ag, ehDiaPosteriorVirada = false) {
   const agFolga = Number(ag.folgaMin ?? 60);
   const agFimRaw = horaParaMin(ag.horaTermino);
 
-  let iniMin = agIniRaw;
+  const iniMin = agIniRaw;
   let fimMin;
 
-  if (agFimRaw !== null) {
-    if (agFimRaw > agIniRaw) {
-      fimMin = agFimRaw;
-    } else if (agFimRaw < agIniRaw) {
-      // Virada da noite/madrugada (ex.: 16:00 -> 00:00 = 1440, ou 18:00 -> 02:00 = 1560)
-      fimMin = agFimRaw + 1440;
-    } else {
-      // Término igual ao início: usa duração padrão com virada se ultrapassar 24h
-      fimMin = agIniRaw + (agDur > 0 ? agDur : 1440);
-    }
+  if (agFimRaw !== null && agFimRaw > agIniRaw) {
+    fimMin = agFimRaw;
   } else {
     fimMin = agIniRaw + Math.max(30, agDur);
   }
 
-  const fimComFolga = fimMin + agFolga;
-
   if (!ehDiaPosteriorVirada) {
-    return { inicio: iniMin, fim: fimComFolga };
+    return {
+      inicio: iniMin,
+      fim: fimMin + agFolga
+    };
   }
 
-  // Se veio do dia anterior e não virou a meia-noite, não bloqueia o dia atual
-  if (fimComFolga <= 1440) return null;
+  // Virada para o dia seguinte: só aplica descanso de 6h caso o término caia na madrugada
+  const fimAbsoluto = fimMin <= iniMin ? fimMin + 1440 : fimMin;
+  if (fimAbsoluto <= 1440) return null;
+
+  const minMadrugada = fimAbsoluto - 1440;
+  // Prazo máximo considerado de madrugada para descanso de 6h: até 04:00 (240 min)
+  const minMadrugadaEfetivo = Math.min(minMadrugada, 4 * 60);
+  const descansoMadrugadaMin = 6 * 60; // 6 horas de descanso (ex.: 04:00 -> 10:00)
 
   return {
     inicio: 0,
-    fim: fimComFolga - 1440
+    fim: minMadrugadaEfetivo + descansoMadrugadaMin
   };
 }
 
